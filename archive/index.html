@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자료실 · 박명민</title>
+<meta name="description" content="박명민의 탐구와 제작 기록">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../">myeongmin<b>.</b></a>
+    <nav aria-label="주요 메뉴">
+      <a href="../#about">ABOUT</a>
+      <a href="../work/">WORK</a>
+      <a href="../research/">RESEARCH</a>
+      <a href="../archive/" aria-current="page">ARCHIVE</a>
+      <a href="../#contact">CONTACT</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="page-head">
+    <span class="label red">ARCHIVE</span>
+    <h1>자료실</h1>
+    <p class="lede">발표나 수업에서 링크 · QR로 안내한 자료를 여기서 내려받을 수 있습니다. 자료 코드를 알면 바로 이동합니다.</p>
+  </section>
+  <section class="sec" aria-labelledby="h-code">
+    <div class="sec-head"><span class="label">SHORT LINK</span><h2 id="h-code">자료 코드로 찾기</h2></div>
+    <div class="sec-body">
+      <form class="lookup" id="lookup">
+        <label for="code">/t/</label>
+        <input id="code" name="code" type="text" placeholder="자료 코드 (예: example)" autocomplete="off" spellcheck="false">
+        <button type="submit">이동</button>
+      </form>
+      <p class="lookup-msg" id="lookup-msg">자료마다 짧은 주소 <span class="mono">/t/코드</span>가 있어 QR로 바로 열 수 있습니다.</p>
+    </div>
+  </section>
+  <section class="sec" aria-labelledby="h-files">
+    <div class="sec-head"><span class="label">FILES</span><h2 id="h-files">자료 목록</h2></div>
+    <div class="sec-body files">
+      <div class="row head"><span>CODE</span><span>자료</span><span>분류</span><span>날짜</span></div>
+      <div class="row" id="example"><span class="code">example</span><span><span class="ph-inline">자료 이름 · 파일 형식</span></span><span>발표 자료</span><span class="date">YYYY.MM.DD</span></div>
+      <div class="row"><span class="code">—</span><span class="ph">새 자료 자리. 파일을 files/ 폴더에 넣고 한 줄 추가합니다.</span><span></span><span></span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="sign">박명민의 탐구와 제작 기록</p>
+      <p class="copy">© 2026 박명민. 팀 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="../research/">RESEARCH · 탐구 전시</a>
+      <a href="../work/">WORK · 전체 작업</a>
+      <a href="../archive/">ARCHIVE · 자료실</a>
+      <a href="../rules/">RULES · 게시 원칙</a>
+      <a href="../#about">ABOUT · 소개</a>
+      <a href="../#contact">CONTACT · 연락</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

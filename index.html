@@ -11,63 +11,159 @@
 <link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./">박명민</a>
+    <a class="logo" href="./">myeongmin<b>.</b></a>
     <nav aria-label="주요 메뉴">
-      <a href="./" aria-current="page">홈</a>
-      <a href="./projects/">프로젝트</a>
-      <a href="./about/">소개</a>
-      <a href="./rules/">게시 원칙</a>
+      <a href="#about">ABOUT</a>
+      <a href="./work/">WORK</a>
+      <a href="./research/">RESEARCH</a>
+      <a href="./archive/">ARCHIVE</a>
+      <a href="#contact">CONTACT</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main id="main" class="wrap">
   <section class="hero">
     <div>
-      <span class="eyebrow">PERSONAL SITE · REV 2026.11</span>
-      <h1>박명민의 탐구 기록</h1>
-      <div class="lede"><div class="ph">메인 소개 문단을 적을 자리입니다. 어떤 것을 만들고 연구하는지 두세 문장으로.</div></div>
+      <span class="label red">HELLO! I'M</span>
+      <h1>박명민</h1>
+      <p class="roles"><span class="bar" aria-hidden="true"></span><span class="role" data-roles="기계공학을 꿈꾸는 학생|만들어 보며 배우는 메이커|측정하고 분석하는 탐구자">기계공학을 꿈꾸는 학생</span></p>
+      <div class="lede"><div class="ph">한두 문장 자기소개 자리. 무엇을 만들고 연구하는지.</div></div>
     </div>
     <div class="titleblock" aria-label="표제란">
-      <div class="row"><div class="k">작성</div><div class="v">박명민</div></div>
-      <div class="row"><div class="k">진로</div><div class="v">기계공학</div></div>
-      <div class="row"><div class="k">동아리</div><div class="v">Mechanix · CAD 설계</div></div>
-      <div class="row"><div class="k">도구</div><div class="v">Fusion 360 · OpenSCAD · Python · Bambu Studio</div></div>
-      <div class="row"><div class="k">개정</div><div class="v rev">REV 2026.11 · 프로젝트 0건</div></div>
+      <div class="row"><div class="k">NAME</div><div class="v">박명민</div></div>
+      <div class="row"><div class="k">MAJOR</div><div class="v">기계공학 지망</div></div>
+      <div class="row"><div class="k">CLUB</div><div class="v">Mechanix · CAD 설계</div></div>
+      <div class="row"><div class="k">GITHUB</div><div class="v"><a href="https://github.com/audals420-ui">audals420-ui</a></div></div>
+      <div class="row"><div class="k">REV</div><div class="v rev">2026.11 · 작업 3건</div></div>
     </div>
   </section>
 
-  <section class="sec">
-    <div class="shortcuts">
-      <a href="projects/"><span class="mono">01</span><strong>프로젝트</strong><span>탐구와 제작 기록을 부품표로 모아 봅니다</span></a>
-      <a href="about/"><span class="mono">02</span><strong>소개</strong><span>관심 분야와 활동 이력</span></a>
-      <a href="rules/"><span class="mono">03</span><strong>게시 원칙</strong><span>팀 연구 자료를 올리는 기준</span></a>
+  <section class="sec" id="about" aria-labelledby="h-about">
+    <div class="sec-head"><span class="label">01 · ABOUT ME</span><h2 id="h-about">소개</h2></div>
+    <div class="sec-body about-grid">
+      <div class="prose">
+        <div class="ph">자기소개 문단 자리. 어떤 계기로 공학에 관심을 갖게 됐는지, 지금 무엇에 집중하는지.</div>
+        <div class="ph">전공 로드맵 자리. 지금까지의 탐구가 기계공학과 어떻게 이어지는지, 앞으로 무엇을 배우고 만들지.</div>
+      </div>
+      <dl class="facts">
+        <div><dt>FOCUS</dt><dd><span class="ph-inline">관심 분야</span></dd></div>
+        <div><dt>NOW</dt><dd><span class="ph-inline">지금 하는 일</span></dd></div>
+        <div><dt>NEXT</dt><dd><span class="ph-inline">다음 목표</span></dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-recent">
-    <div class="sec-head"><h2 id="h-recent">최근 프로젝트</h2><span class="mono">RECENT</span><a class="more" href="projects/">전체 보기 →</a></div>
-  <div class="bom-head" aria-hidden="true"><span>NO.</span><span>프로젝트</span><span>분야</span><span>핵심 방법</span><span>상태</span></div>
-  <a class="bom-row" href="./projects/example/">
-    <span class="no">01</span>
-    <span><span class="name">프로젝트 제목<span class="tag-example">예시</span></span><span class="sub">한 줄 요약</span></span>
-    <span class="cell">분야</span>
-    <span class="cell">핵심 방법</span>
-    <span class="state"><span class="dot plan"></span>계획</span>
-  </a>
-  <div class="add-row"><span class="mono">02</span><span>새 프로젝트 자리. 프로젝트를 추가하면 여기에 한 줄씩 늘어납니다.</span></div>
+  <section class="sec" aria-labelledby="h-do">
+    <div class="sec-head"><span class="label">02 · WHAT I DO</span><h2 id="h-do">하는 일</h2></div>
+    <div class="sec-body areas">
+      <a href="research/"><span class="label red">RESEARCH</span><h3>탐구</h3><p>대회와 수업에서 한 탐구를 영상 · 문서와 함께 전시합니다.</p><span class="go">탐구 전시 →</span></a>
+      <a href="work/"><span class="label red">ENGINEERING</span><h3>개발 · 제작</h3><p>직접 만든 웹 도구와 장치, 설계 과정을 정리합니다.</p><span class="go">전체 작업 →</span></a>
+      <a href="archive/"><span class="label red">ARCHIVE</span><h3>자료</h3><p>발표 자료, 보고서, 코드를 내려받을 수 있게 모아 둡니다.</p><span class="go">자료실 →</span></a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-career">
+    <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2></div>
+    <div class="sec-body timeline">
+      <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><span class="ph-inline">지금 진행 중인 활동</span></span></div>
+      <div><span class="when">YYYY.MM</span><span class="kind">대회 · 수상</span><span class="what"><span class="ph-inline">대회 이름과 결과</span></span></div>
+      <div><span class="when">YYYY.MM</span><span class="kind">탐구</span><span class="what"><span class="ph-inline">R&amp;E · 주제탐구</span></span></div>
+      <div><span class="when">YYYY.MM</span><span class="kind">동아리</span><span class="what"><span class="ph-inline">동아리 활동</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-work">
+    <div class="sec-head"><span class="label">04 · MY WORK</span><h2 id="h-work">작업</h2><a class="more" href="work/">전체 보기 →</a></div>
+    <div class="sec-body">
+  <div class="cards">
+    <article class="card">
+      <span class="no">01</span>
+      <div>
+        <span class="label red">ENGINEERING</span>
+        <h3><a href="engineering/compass/">충곽 3년 나침반</a></h3>
+        <p class="sum">세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가·공부 로드맵과 마감 병목을 보여 주는 웹 도구</p>
+        <div class="links"><a href="engineering/compass/">프로젝트 보기 →</a><a href="apps/compass/">앱 열기 ↗</a></div>
+      </div>
+      <p class="meta"><span class="label">ROLE</span>개인 프로젝트</p>
+      <p class="meta"><span class="label">TOOLS</span>HTML · CSS · JavaScript</p>
+      <span class="status"><span class="dot done"></span>완료</span>
+    </article>
+    <article class="card">
+      <span class="no">02</span>
+      <div>
+        <span class="label red">ENGINEERING</span>
+        <h3><a href="engineering/planner/">수행평가 플래너</a></h3>
+        <p class="sum">cbgpu를 참고해 만드는 수행평가 우선순위 · 일정 플래너 웹앱</p>
+        <div class="links"><a href="engineering/planner/">프로젝트 보기 →</a><a href="apps/planner/">앱 열기 ↗</a></div>
+      </div>
+      <p class="meta"><span class="label">ROLE</span>개인 프로젝트</p>
+      <p class="meta"><span class="label">TOOLS</span>HTML · CSS · JavaScript</p>
+      <span class="status"><span class="dot doing"></span>진행 중</span>
+    </article>
+    <article class="card">
+      <span class="no">03</span>
+      <div>
+        <span class="label red">RESEARCH</span>
+        <h3><a href="research/example/">탐구 전시 예시</a></h3>
+        <p class="sum">대회 출품작을 영상 · 문서와 함께 보여 주는 전시 페이지 틀</p>
+        <div class="links"><a href="research/example/">프로젝트 보기 →</a></div>
+      </div>
+      <p class="meta"><span class="label">ROLE</span>예시</p>
+      <p class="meta"><span class="label">TOOLS</span>—</p>
+      <span class="status"><span class="dot plan"></span>자리</span>
+    </article>
+  </div>
+  <div class="more-row"><span>더 많은 작업은 전체 목록에서 볼 수 있습니다.</span><a class="btn" href="work/">전체 작업 보기 →</a></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-stack">
+    <div class="sec-head"><span class="label">05 · TECH STACK</span><h2 id="h-stack">쓰는 도구</h2></div>
+    <div class="sec-body tags">
+      <span>Fusion 360</span><span>OpenSCAD</span><span>Bambu Studio</span><span>3D 프린팅</span><span>레이저 커팅</span>
+      <span>Python</span><span>HTML · CSS · JS</span><span>Three.js</span>
+    </div>
+  </section>
+
+  <section class="sec" id="contact" aria-labelledby="h-contact">
+    <div class="sec-head"><span class="label">06 · CONTACT</span><h2 id="h-contact">연락</h2></div>
+    <div class="sec-body">
+      <div class="contact">
+        <div>
+          <h3>함께 만들거나 이야기하고 싶다면</h3>
+          <p>탐구 협업, 자료 요청, 게시물 수정 요청 모두 아래로 연락해 주세요.</p>
+        </div>
+        <dl>
+          <div><dt>EMAIL</dt><dd><span class="ph-inline">공개용 이메일</span></dd></div>
+          <div><dt>GITHUB</dt><dd><a href="https://github.com/audals420-ui">github.com/audals420-ui</a></dd></div>
+        </dl>
+      </div>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 박명민. 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</span>
-    <span><a href="./rules/">게시 원칙</a> · <span class="ph-inline">공개용 이메일</span></span>
+    <div>
+      <p class="sign">박명민의 탐구와 제작 기록</p>
+      <p class="copy">© 2026 박명민. 팀 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="./research/">RESEARCH · 탐구 전시</a>
+      <a href="./work/">WORK · 전체 작업</a>
+      <a href="./archive/">ARCHIVE · 자료실</a>
+      <a href="./rules/">RULES · 게시 원칙</a>
+      <a href="#about">ABOUT · 소개</a>
+      <a href="#contact">CONTACT · 연락</a>
+    </nav>
   </div>
 </footer>
 
+<script src="./assets/site.js"></script>
 </body>
 </html>

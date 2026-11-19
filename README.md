@@ -1,21 +1,28 @@
 # 박명민 홈페이지
 
-탐구와 제작 기록을 정리하는 개인 홈페이지입니다. GitHub Pages로 배포합니다.
+탐구와 제작 기록을 정리하는 개인 홈페이지입니다. GitHub Pages(`audals420-ui.github.io`)로 배포합니다.
 
 ## 구조
 
 ```
-index.html                  홈
-projects/index.html         프로젝트 목록 (부품표)
-projects/example/index.html 프로젝트 페이지 템플릿 (예시)
-about/index.html            소개 · 전공 로드맵 · 활동 이력
-rules/index.html            게시 원칙
-404.html                    없는 주소
-assets/style.css            공통 스타일
+index.html                     메인 (소개 · 하는 일 · 경력 · 작업 · 도구 · 연락)
+work/                          전체 작업 목록
+engineering/compass/           충곽 3년 나침반 프로젝트 페이지
+engineering/planner/           수행평가 플래너 프로젝트 페이지 (준비 중)
+apps/compass/                  충곽 3년 나침반 앱
+apps/planner/                  수행평가 플래너 앱 자리
+research/                      탐구 전시 목록
+research/example/              탐구 전시 페이지 틀 (예시)
+archive/                       자료실 (자료 코드로 찾기)
+t/<코드>/                      자료 짧은 주소 (QR용) → 자료실로 이동
+files/                         자료 파일 보관
+rules/                         게시 원칙
+404.html                       없는 주소
+assets/style.css, site.js      공통 스타일 · 스크립트
 ```
 
-## 새 프로젝트 추가
+## 추가하는 법
 
-1. `projects/example/` 폴더를 복사해 `projects/<영문-이름>/`으로 만든다.
-2. 새 폴더의 `index.html`에서 점선 빈칸(`class="ph"`)을 내용으로 바꾼다.
-3. `projects/index.html`과 홈의 목록에 한 줄을 추가한다.
+- 탐구 전시: `research/example/`을 복사해 `research/<영문-이름>/`으로 만들고 빈칸을 채운 뒤 `research/index.html`에 카드를 추가
+- 개발 작업: `engineering/compass/`를 복사해 같은 방식으로 추가, 메인과 `work/` 목록에 카드 추가
+- 자료: 파일을 `files/`에 넣고 `archive/` 목록에 한 줄, `t/<코드>/index.html` 이동 페이지 추가

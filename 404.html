@@ -11,34 +11,47 @@
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/">박명민</a>
+    <a class="logo" href="/">myeongmin<b>.</b></a>
     <nav aria-label="주요 메뉴">
-      <a href="/">홈</a>
-      <a href="/projects/">프로젝트</a>
-      <a href="/about/">소개</a>
-      <a href="/rules/">게시 원칙</a>
+      <a href="/#about">ABOUT</a>
+      <a href="/work/">WORK</a>
+      <a href="/research/">RESEARCH</a>
+      <a href="/archive/">ARCHIVE</a>
+      <a href="/#contact">CONTACT</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main id="main" class="wrap">
   <section class="notfound">
-    <span class="eyebrow">404 · NOT FOUND</span>
+    <span class="label red">404 · NOT FOUND</span>
     <h1>찾는 페이지가 없습니다</h1>
-    <p>주소가 바뀌었거나 아직 만들지 않은 페이지입니다.</p>
-    <p><a href="/">홈으로 가기 →</a></p>
+    <p>주소가 바뀌었거나 아직 만들지 않은 페이지입니다. 자료 코드를 입력했다면 자료실에서 목록을 확인해 주세요.</p>
+    <p><a class="btn" href="/">홈으로</a> <a class="btn" href="/archive/">자료실</a></p>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 박명민. 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</span>
-    <span><a href="/rules/">게시 원칙</a> · <span class="ph-inline">공개용 이메일</span></span>
+    <div>
+      <p class="sign">박명민의 탐구와 제작 기록</p>
+      <p class="copy">© 2026 박명민. 팀 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="/research/">RESEARCH · 탐구 전시</a>
+      <a href="/work/">WORK · 전체 작업</a>
+      <a href="/archive/">ARCHIVE · 자료실</a>
+      <a href="/rules/">RULES · 게시 원칙</a>
+      <a href="/#about">ABOUT · 소개</a>
+      <a href="/#contact">CONTACT · 연락</a>
+    </nav>
   </div>
 </footer>
 
+<script src="/assets/site.js"></script>
 </body>
 </html>

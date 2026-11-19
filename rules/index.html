@@ -11,37 +11,52 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="../">박명민</a>
+    <a class="logo" href="../">myeongmin<b>.</b></a>
     <nav aria-label="주요 메뉴">
-      <a href="../">홈</a>
-      <a href="../projects/">프로젝트</a>
-      <a href="../about/">소개</a>
-      <a href="../rules/" aria-current="page">게시 원칙</a>
+      <a href="../#about">ABOUT</a>
+      <a href="../work/">WORK</a>
+      <a href="../research/">RESEARCH</a>
+      <a href="../archive/">ARCHIVE</a>
+      <a href="../#contact">CONTACT</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="sec" aria-labelledby="h-rules">
-    <div class="sec-head"><h2 id="h-rules">게시 원칙</h2><span class="mono">NOTES</span></div>
-    <div class="sec-body"><div class="rules">
-      <div><span class="mono">01</span><div><h3>팀 연구는 동의를 받고</h3><p>함께한 연구는 팀원 모두가 동의한 내용만 올리고, 팀원 이름은 본인이 원할 때만 적습니다.</p></div></div>
-      <div><span class="mono">02</span><div><h3>저작권은 만든 사람에게</h3><p>보고서, 사진, 영상의 저작권은 함께 연구한 팀에 있습니다. 대회 주최 측 자료는 출처를 밝힙니다.</p></div></div>
-      <div><span class="mono">03</span><div><h3>개인정보는 올리지 않음</h3><p>학교, 반, 전화번호 같은 정보는 싣지 않고 공개용 이메일 하나로만 연락을 받습니다.</p></div></div>
-      <div><span class="mono">04</span><div><h3>내려 달라는 요청은 먼저 처리</h3><p>사진이나 이름, 자료에 문제가 있다고 알려 주시면 먼저 내리고 그다음 확인합니다.</p></div></div>
-    </div></div>
+<main id="main" class="wrap">
+  <section class="page-head">
+    <span class="label red">RULES</span>
+    <h1>게시 원칙</h1>
+    <p class="lede">이 사이트에 탐구 자료를 올릴 때 지키는 기준입니다.</p>
   </section>
+  <section class="sec"><div class="rules">
+    <div><span class="mono">01</span><div><h3>팀 연구는 동의를 받고</h3><p>함께한 연구는 팀원 모두가 동의한 내용만 올리고, 팀원 이름은 본인이 원할 때만 적습니다.</p></div></div>
+    <div><span class="mono">02</span><div><h3>저작권은 만든 사람에게</h3><p>보고서, 사진, 영상의 저작권은 함께 연구한 팀에 있습니다. 대회 주최 측 자료와 참고한 서비스는 출처를 밝힙니다.</p></div></div>
+    <div><span class="mono">03</span><div><h3>개인정보는 올리지 않음</h3><p>학교, 반, 전화번호 같은 정보는 싣지 않고 공개용 이메일 하나로만 연락을 받습니다.</p></div></div>
+    <div><span class="mono">04</span><div><h3>내려 달라는 요청은 먼저 처리</h3><p>사진이나 이름, 자료에 문제가 있다고 알려 주시면 먼저 내리고 그다음 확인합니다.</p></div></div>
+  </div></section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 박명민. 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</span>
-    <span><a href="../rules/">게시 원칙</a> · <span class="ph-inline">공개용 이메일</span></span>
+    <div>
+      <p class="sign">박명민의 탐구와 제작 기록</p>
+      <p class="copy">© 2026 박명민. 팀 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="../research/">RESEARCH · 탐구 전시</a>
+      <a href="../work/">WORK · 전체 작업</a>
+      <a href="../archive/">ARCHIVE · 자료실</a>
+      <a href="../rules/">RULES · 게시 원칙</a>
+      <a href="../#about">ABOUT · 소개</a>
+      <a href="../#contact">CONTACT · 연락</a>
+    </nav>
   </div>
 </footer>
 
+<script src="../assets/site.js"></script>
 </body>
 </html>
