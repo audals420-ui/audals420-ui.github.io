@@ -23,24 +23,45 @@
       <a href="./archive/">ARCHIVE</a>
       <a href="#contact">CONTACT</a>
     </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="overlay">MENU ＋</button>
   </div>
 </header>
+<div class="overlay" id="overlay" hidden>
+  <div class="o-top"><a class="logo" href="./">myeongmin<b>.</b></a><button class="o-close" type="button" aria-label="메뉴 닫기">×</button></div>
+  <span class="label">EXPLORE THE INDEX</span>
+  <ol>
+    <li><a href="#about"><span>01</span>ABOUT</a></li>
+    <li><a href="./work/"><span>02</span>WORK</a></li>
+    <li><a href="./research/"><span>03</span>RESEARCH</a></li>
+    <li><a href="./archive/"><span>04</span>ARCHIVE</a></li>
+    <li><a href="#contact"><span>05</span>CONTACT</a></li>
+  </ol>
+</div>
 
 <main id="main" class="wrap">
   <section class="hero">
     <div>
-      <span class="label red">HELLO! I'M</span>
-      <h1>박명민</h1>
-      <p class="roles"><span class="bar" aria-hidden="true"></span><span class="role" data-roles="기계공학을 꿈꾸는 학생|만들어 보며 배우는 메이커|측정하고 분석하는 탐구자">기계공학을 꿈꾸는 학생</span></p>
-      <div class="lede"><div class="ph">한두 문장 자기소개 자리. 무엇을 만들고 연구하는지.</div></div>
+      <span class="label red rise">HELLO! I'M</span>
+      <h1 class="rise d1">박명민</h1>
+      <p class="roles rise d2"><span class="bar" aria-hidden="true"></span><span class="role" data-roles="기계공학을 꿈꾸는 학생|만들어 보며 배우는 메이커|측정하고 분석하는 탐구자">기계공학을 꿈꾸는 학생</span></p>
+      <p class="intro rise d3">궁금한 현상은 직접 재 보고, 필요한 도구는 직접 만듭니다. 탐구와 제작 과정을 이곳에 한 장씩 기록합니다.</p>
+      <div class="cta rise d3"><a class="btn primary" href="work/">작업 보기 →</a><a class="btn" href="#contact">연락하기</a></div>
     </div>
-    <div class="titleblock" aria-label="표제란">
-      <div class="row"><div class="k">NAME</div><div class="v">박명민</div></div>
-      <div class="row"><div class="k">MAJOR</div><div class="v">기계공학 지망</div></div>
-      <div class="row"><div class="k">CLUB</div><div class="v">Mechanix · CAD 설계</div></div>
-      <div class="row"><div class="k">GITHUB</div><div class="v"><a href="https://github.com/audals420-ui">audals420-ui</a></div></div>
-      <div class="row"><div class="k">REV</div><div class="v rev">2026.11 · 작업 3건</div></div>
-    </div>
+    <figure class="sheet rise d2" aria-label="도면 시트: 돌아가는 스퍼 기어">
+      <div class="view">
+        <canvas id="gear" aria-hidden="true"></canvas>
+        <span class="corner tl">VIEW A · ISOMETRIC</span>
+        <span class="corner tr">SPUR GEAR · Z = 16</span>
+        <span class="corner bl">SCALE 1 : 1</span>
+      </div>
+      <div class="titleblock">
+        <div class="row"><div class="k">NAME</div><div class="v">박명민</div></div>
+        <div class="row"><div class="k">MAJOR</div><div class="v">기계공학 지망</div></div>
+        <div class="row"><div class="k">CLUB</div><div class="v">Mechanix · CAD</div></div>
+        <div class="row"><div class="k">GITHUB</div><div class="v"><a href="https://github.com/audals420-ui">audals420-ui</a></div></div>
+        <div class="row wide"><div class="k">REV</div><div class="v rev">2026.11 · 작업 3건</div></div>
+      </div>
+    </figure>
   </section>
 
   <section class="sec" id="about" aria-labelledby="h-about">
@@ -83,38 +104,38 @@
   <div class="cards">
     <article class="card">
       <span class="no">01</span>
+      <a class="thumb" href="engineering/compass/" tabindex="-1" aria-hidden="true"><img src="assets/img/compass/01-week.webp" alt="" loading="lazy" width="440" height="275"></a>
       <div>
         <span class="label red">ENGINEERING</span>
         <h3><a href="engineering/compass/">충곽 3년 나침반</a></h3>
         <p class="sum">세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가·공부 로드맵과 마감 병목을 보여 주는 웹 도구</p>
         <div class="links"><a href="engineering/compass/">프로젝트 보기 →</a><a href="apps/compass/">앱 열기 ↗</a></div>
       </div>
-      <p class="meta"><span class="label">ROLE</span>개인 프로젝트</p>
-      <p class="meta"><span class="label">TOOLS</span>HTML · CSS · JavaScript</p>
+      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">TOOLS</span>HTML · CSS · JavaScript</p>
       <span class="status"><span class="dot done"></span>완료</span>
     </article>
     <article class="card">
       <span class="no">02</span>
+      <div class="thumb ph" aria-hidden="true">화면 캡처 자리</div>
       <div>
         <span class="label red">ENGINEERING</span>
         <h3><a href="engineering/planner/">수행평가 플래너</a></h3>
         <p class="sum">cbgpu를 참고해 만드는 수행평가 우선순위 · 일정 플래너 웹앱</p>
         <div class="links"><a href="engineering/planner/">프로젝트 보기 →</a><a href="apps/planner/">앱 열기 ↗</a></div>
       </div>
-      <p class="meta"><span class="label">ROLE</span>개인 프로젝트</p>
-      <p class="meta"><span class="label">TOOLS</span>HTML · CSS · JavaScript</p>
+      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">TOOLS</span>HTML · CSS · JavaScript</p>
       <span class="status"><span class="dot doing"></span>진행 중</span>
     </article>
     <article class="card">
       <span class="no">03</span>
+      <div class="thumb ph" aria-hidden="true">화면 캡처 자리</div>
       <div>
         <span class="label red">RESEARCH</span>
         <h3><a href="research/example/">탐구 전시 예시</a></h3>
         <p class="sum">대회 출품작을 영상 · 문서와 함께 보여 주는 전시 페이지 틀</p>
         <div class="links"><a href="research/example/">프로젝트 보기 →</a></div>
       </div>
-      <p class="meta"><span class="label">ROLE</span>예시</p>
-      <p class="meta"><span class="label">TOOLS</span>—</p>
+      <p class="meta"><span class="label">ROLE</span>예시<span class="label" style="margin-top:8px">TOOLS</span>—</p>
       <span class="status"><span class="dot plan"></span>자리</span>
     </article>
   </div>
