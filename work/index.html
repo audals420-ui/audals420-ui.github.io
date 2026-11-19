@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>전체 작업 · 박명민</title>
 <meta name="description" content="박명민의 탐구와 제작 기록">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -42,48 +43,64 @@
   <section class="page-head">
     <span class="label red">ALL WORK</span>
     <h1>전체 작업</h1>
-    <p class="lede">탐구(RESEARCH)와 개발 · 제작(ENGINEERING)을 한곳에 모았습니다.</p>
+    <p class="lede">직접 만든 도구와 탐구를 한곳에 모았습니다. 분야로 거르거나 목록으로 바꿔 볼 수 있어요.</p>
   </section>
   <section class="sec" aria-labelledby="h-all">
-    <div class="sec-head"><span class="label">3 ITEMS</span><h2 id="h-all">작업 목록</h2></div>
-    <div class="sec-body"><div class="cards">
-    <article class="card">
-      <span class="no">01</span>
-      <a class="thumb" href="../engineering/compass/" tabindex="-1" aria-hidden="true"><img src="../assets/img/compass/01-week.webp" alt="" loading="lazy" width="440" height="275"></a>
-      <div>
-        <span class="label red">ENGINEERING</span>
-        <h3><a href="../engineering/compass/">충곽 3년 나침반</a></h3>
-        <p class="sum">세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가·공부 로드맵과 마감 병목을 보여 주는 웹 도구</p>
-        <div class="links"><a href="../engineering/compass/">프로젝트 보기 →</a><a href="../apps/compass/">앱 열기 ↗</a></div>
+    <div class="w-toolbar">
+      <div class="seg" role="group" aria-label="분야 거르기">
+        <button type="button" data-filter="ALL" aria-pressed="true">전체 <span>4</span></button>
+        <button type="button" data-filter="ENGINEERING" aria-pressed="false">개발 · 제작 <span>3</span></button>
+        <button type="button" data-filter="RESEARCH" aria-pressed="false">탐구 <span>1</span></button>
       </div>
-      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">TOOLS</span>HTML · CSS · JavaScript</p>
-      <span class="status"><span class="dot done"></span>완료</span>
-    </article>
-    <article class="card">
-      <span class="no">02</span>
-      <div class="thumb ph" aria-hidden="true">화면 캡처 자리</div>
-      <div>
-        <span class="label red">ENGINEERING</span>
-        <h3><a href="../engineering/planner/">수행평가 플래너</a></h3>
-        <p class="sum">cbgpu를 참고해 만드는 수행평가 우선순위 · 일정 플래너 웹앱</p>
-        <div class="links"><a href="../engineering/planner/">프로젝트 보기 →</a><a href="../apps/planner/">앱 열기 ↗</a></div>
+      <div class="seg" role="group" aria-label="보기 방식">
+        <button type="button" data-view="grid" aria-pressed="true">카드</button>
+        <button type="button" data-view="list" aria-pressed="false">목록</button>
       </div>
-      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">TOOLS</span>HTML · CSS · JavaScript</p>
-      <span class="status"><span class="dot doing"></span>진행 중</span>
-    </article>
-    <article class="card">
-      <span class="no">03</span>
-      <div class="thumb ph" aria-hidden="true">화면 캡처 자리</div>
-      <div>
-        <span class="label red">RESEARCH</span>
-        <h3><a href="../research/example/">탐구 전시 예시</a></h3>
-        <p class="sum">대회 출품작을 영상 · 문서와 함께 보여 주는 전시 페이지 틀</p>
-        <div class="links"><a href="../research/example/">프로젝트 보기 →</a></div>
-      </div>
-      <p class="meta"><span class="label">ROLE</span>예시<span class="label" style="margin-top:8px">TOOLS</span>—</p>
-      <span class="status"><span class="dot plan"></span>자리</span>
-    </article>
-    </div></div>
+    </div>
+    <h2 id="h-all" class="sr-only">작업 목록</h2>
+    <div class="w-grid" id="works">
+      <article class="w-card" data-cat="ENGINEERING">
+        <a class="w-thumb" href="../engineering/blueprint/" tabindex="-1" aria-hidden="true"><img src="../assets/img/blueprint/today.webp" alt="" loading="lazy" width="800" height="500"><span class="w-no">01</span></a>
+        <div class="w-body">
+          <div class="w-meta"><span class="label red">ENGINEERING</span><span class="label">2026.11</span></div>
+          <h3><a href="../engineering/blueprint/">충곽 블루프린트</a></h3>
+          <p>충곽 3년 나침반의 3년 설계도와 수행평가 플래너의 우선순위 정렬을 합친 계획 도구. 마감에서 거꾸로 계산해 오늘 할 일을 정해 줍니다.</p>
+          <div class="w-tags"><span>JavaScript</span><span>역산 배분</span><span>선택 정렬</span><span>SVG 차트</span></div>
+          <div class="w-foot"><span class="status"><span class="dot doing"></span>운영 중</span><span class="w-role">개인 프로젝트</span><a class="w-app" href="../apps/blueprint/">앱 열기 ↗</a></div>
+        </div>
+      </article>
+      <article class="w-card" data-cat="ENGINEERING">
+        <a class="w-thumb" href="../engineering/compass/" tabindex="-1" aria-hidden="true"><img src="../assets/img/compass/01-week.webp" alt="" loading="lazy" width="800" height="500"><span class="w-no">02</span></a>
+        <div class="w-body">
+          <div class="w-meta"><span class="label red">ENGINEERING</span><span class="label">2026.10</span></div>
+          <h3><a href="../engineering/compass/">충곽 3년 나침반</a></h3>
+          <p>세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가 · 공부 로드맵과 마감 병목을 보여 주는 웹 도구</p>
+          <div class="w-tags"><span>HTML · CSS · JS</span><span>jsdom 테스트</span><span>axe-core</span></div>
+          <div class="w-foot"><span class="status"><span class="dot done"></span>완료</span><span class="w-role">개인 프로젝트</span><a class="w-app" href="../apps/compass/">앱 열기 ↗</a></div>
+        </div>
+      </article>
+      <article class="w-card" data-cat="ENGINEERING">
+        <a class="w-thumb" href="../engineering/planner/" tabindex="-1" aria-hidden="true"><img src="../assets/img/blueprint/matrix.webp" alt="" loading="lazy" width="800" height="500"><span class="w-no">03</span></a>
+        <div class="w-body">
+          <div class="w-meta"><span class="label red">ENGINEERING</span><span class="label">2026.07</span></div>
+          <h3><a href="../engineering/planner/">수행평가 플래너</a></h3>
+          <p>3×3 아이젠하워 매트릭스와 최댓값 선택 정렬로 수행평가 우선순위를 정하는 정보 수행평가 프로젝트. 지금은 블루프린트에 합쳐졌습니다.</p>
+          <div class="w-tags"><span>Python</span><span>HTML</span><span>선택 정렬</span></div>
+          <div class="w-foot"><span class="status"><span class="dot done"></span>블루프린트로 통합</span><span class="w-role">정보 수행평가</span></div>
+        </div>
+      </article>
+      <article class="w-card" data-cat="RESEARCH">
+        <a class="w-thumb" href="../research/example/" tabindex="-1" aria-hidden="true"><span class="ph-fill">화면 캡처 자리</span><span class="w-no">04</span></a>
+        <div class="w-body">
+          <div class="w-meta"><span class="label red">RESEARCH</span><span class="label">—</span></div>
+          <h3><a href="../research/example/">탐구 전시 예시</a></h3>
+          <p>대회 출품작을 영상 · 문서와 함께 보여 주는 전시 페이지 틀</p>
+          <div class="w-tags"><span>전시 페이지 틀</span></div>
+          <div class="w-foot"><span class="status"><span class="dot plan"></span>자리</span><span class="w-role">예시</span></div>
+        </div>
+      </article>
+    </div>
+    <p class="w-empty" id="w-empty" hidden>이 분야의 작업은 아직 없어요.</p>
   </section>
 </main>
 

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>수행평가 플래너 · 박명민</title>
 <meta name="description" content="박명민의 탐구와 제작 기록">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -41,11 +42,11 @@
 <main id="main" class="wrap">
   <a class="back" href="../../work/">← ALL WORK</a>
   <section class="page-head">
-    <div class="chips"><span class="label red">ENGINEERING</span><span class="chip on"><span class="status"><span class="dot doing"></span>진행 중</span></span></div>
+    <div class="chips"><span class="label red">ENGINEERING</span><span class="chip on"><span class="status"><span class="dot done"></span>블루프린트로 통합</span></span></div>
     <h1>수행평가 플래너</h1>
-    <p class="lede">cbgpu를 참고해 만드는 수행평가 우선순위 · 일정 플래너 웹앱</p>
-    <div class="chips"><span class="chip">개인 프로젝트</span><span class="chip">HTML · CSS · JavaScript</span></div>
-    <div class="actions"><a class="btn primary" href="../../apps/planner/">앱 열기 ↗</a></div>
+    <p class="lede">3×3 아이젠하워 매트릭스와 최댓값 선택 정렬로 수행평가 우선순위를 정하는 정보 수행평가 프로젝트. 지금은 블루프린트에 합쳐졌습니다.</p>
+    <div class="chips"><span class="chip">정보 수행평가</span><span class="chip">2026.07</span><span class="chip">Python</span><span class="chip">HTML</span><span class="chip">선택 정렬</span></div>
+    <div class="actions"><a class="btn primary" href="../../apps/blueprint/">블루프린트에서 써 보기 ↗</a></div>
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -66,7 +67,8 @@
     <div>
       <section class="sec" id="intro" aria-labelledby="h-intro">
         <div class="sec-head"><span class="label">01</span><h2 id="h-intro">프로젝트 소개</h2></div>
-        <div class="sec-body prose"><div class="ph">무엇을 만들었고 누가 쓰는지</div></div>
+        <div class="sec-body prose"><p>정보 수행평가로 만든 <strong>시간 관리 프로그램</strong>입니다. 수행평가를 중요도와 긴급도로 나누고, 최댓값 선택 정렬로 무엇부터 할지 순서를 정합니다. 학교 선배 팀이 만든 cbgpu를 참고했습니다.</p>
+        <div class="banner-note">이 프로그램의 기능은 지금 <a href="../blueprint/">충곽 블루프린트</a>에 합쳐져 있습니다. 매트릭스와 우선순위 정렬은 블루프린트에서 써 볼 수 있어요.</div></div>
       </section>
       <section class="sec" id="problem" aria-labelledby="h-problem">
         <div class="sec-head"><span class="label">02</span><h2 id="h-problem">문제</h2></div>
@@ -74,7 +76,12 @@
       </section>
       <section class="sec" id="requirements" aria-labelledby="h-requirements">
         <div class="sec-head"><span class="label">03</span><h2 id="h-requirements">요구사항</h2></div>
-        <div class="sec-body prose"><div class="ph">꼭 되어야 했던 기능과 조건</div></div>
+        <div class="sec-body prose"><ul class="checks">
+          <li>다차원 데이터와 중첩 제어구조, 알고리즘 하나 사용 (과제 조건)</li>
+          <li>아이젠하워 매트릭스를 2×2에서 3×3으로 확장</li>
+          <li>남은 기간에 따른 연속 가중치, D-1 비상 승격</li>
+          <li>투두 리스트와 일정 플래너 중심</li>
+        </ul></div>
       </section>
       <section class="sec" id="architecture" aria-labelledby="h-architecture">
         <div class="sec-head"><span class="label">04</span><h2 id="h-architecture">구조</h2></div>
@@ -86,7 +93,7 @@
       </section>
       <section class="sec" id="implementation" aria-labelledby="h-implementation">
         <div class="sec-head"><span class="label">06</span><h2 id="h-implementation">구현</h2></div>
-        <div class="sec-body prose"><div class="ph">핵심 알고리즘과 코드 설명</div></div>
+        <div class="sec-body prose"><p>처음에는 BFS를 생각했지만, 과제 사이에 선후 관계가 있을 수도 없을 수도 있어 <strong>최댓값 선택 정렬</strong>로 바꿨습니다.</p></div>
       </section>
       <section class="sec" id="challenges" aria-labelledby="h-challenges">
         <div class="sec-head"><span class="label">07</span><h2 id="h-challenges">어려웠던 점</h2></div>
@@ -107,8 +114,8 @@
       <section class="sec" aria-labelledby="h-res">
         <div class="sec-head"><span class="label">RESOURCES</span><h2 id="h-res">관련 자료</h2></div>
         <div class="resources">
-          <a href="../../apps/planner/">앱 열기 ↗</a>
-          <span class="ph-inline">GitHub 저장소 · 보고서 · 발표 자료</span>
+          
+          <a href="../blueprint/">충곽 블루프린트에서 써 보기 →</a>
         </div>
       </section>
     </div>

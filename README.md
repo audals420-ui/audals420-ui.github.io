@@ -7,10 +7,12 @@
 ```
 index.html                     메인 (소개 · 하는 일 · 경력 · 작업 · 도구 · 연락)
 work/                          전체 작업 목록
+engineering/blueprint/         충곽 블루프린트 프로젝트 페이지
 engineering/compass/           충곽 3년 나침반 프로젝트 페이지
-engineering/planner/           수행평가 플래너 프로젝트 페이지 (준비 중)
+engineering/planner/           수행평가 플래너 프로젝트 페이지 (블루프린트로 통합)
+apps/blueprint/                충곽 블루프린트 앱 (나침반 + 플래너)
 apps/compass/                  충곽 3년 나침반 앱
-apps/planner/                  수행평가 플래너 앱 자리
+apps/planner/                  → apps/blueprint/로 이동
 research/                      탐구 전시 목록
 research/example/              탐구 전시 페이지 틀 (예시)
 archive/                       자료실 (자료 코드로 찾기)
@@ -19,7 +21,10 @@ files/                         자료 파일 보관
 rules/                         게시 원칙
 404.html                       없는 주소
 assets/style.css, site.js      공통 스타일 · 스크립트
+tools/build_site.py            페이지 생성기 (python3 tools/build_site.py)
 ```
+
+공통 머리 · 바닥과 작업 목록은 `tools/build_site.py`에서 고친 뒤 다시 실행하면 모든 페이지에 반영됩니다. 앱(`apps/`) 파일은 생성기가 건드리지 않습니다.
 
 ## 추가하는 법
 

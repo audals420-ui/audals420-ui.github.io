@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>박명민</title>
 <meta name="description" content="박명민의 탐구와 제작 기록">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -59,7 +60,7 @@
         <div class="row"><div class="k">MAJOR</div><div class="v">기계공학 지망</div></div>
         <div class="row"><div class="k">CLUB</div><div class="v">Mechanix · CAD</div></div>
         <div class="row"><div class="k">GITHUB</div><div class="v"><a href="https://github.com/audals420-ui">audals420-ui</a></div></div>
-        <div class="row wide"><div class="k">REV</div><div class="v rev">2026.11 · 작업 3건</div></div>
+        <div class="row wide"><div class="k">REV</div><div class="v rev">2026.11 · 작업 4건</div></div>
       </div>
     </figure>
   </section>
@@ -104,27 +105,27 @@
   <div class="cards">
     <article class="card">
       <span class="no">01</span>
+      <a class="thumb" href="engineering/blueprint/" tabindex="-1" aria-hidden="true"><img src="assets/img/blueprint/today.webp" alt="" loading="lazy" width="440" height="275"></a>
+      <div>
+        <span class="label red">ENGINEERING</span>
+        <h3><a href="engineering/blueprint/">충곽 블루프린트</a></h3>
+        <p class="sum">충곽 3년 나침반의 3년 설계도와 수행평가 플래너의 우선순위 정렬을 합친 계획 도구. 마감에서 거꾸로 계산해 오늘 할 일을 정해 줍니다.</p>
+        <div class="links"><a href="engineering/blueprint/">프로젝트 보기 →</a><a href="apps/blueprint/">앱 열기 ↗</a></div>
+      </div>
+      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">YEAR</span>2026.11</p>
+      <span class="status"><span class="dot doing"></span>운영 중</span>
+    </article>
+    <article class="card">
+      <span class="no">02</span>
       <a class="thumb" href="engineering/compass/" tabindex="-1" aria-hidden="true"><img src="assets/img/compass/01-week.webp" alt="" loading="lazy" width="440" height="275"></a>
       <div>
         <span class="label red">ENGINEERING</span>
         <h3><a href="engineering/compass/">충곽 3년 나침반</a></h3>
-        <p class="sum">세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가·공부 로드맵과 마감 병목을 보여 주는 웹 도구</p>
+        <p class="sum">세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가 · 공부 로드맵과 마감 병목을 보여 주는 웹 도구</p>
         <div class="links"><a href="engineering/compass/">프로젝트 보기 →</a><a href="apps/compass/">앱 열기 ↗</a></div>
       </div>
-      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">TOOLS</span>HTML · CSS · JavaScript</p>
+      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">YEAR</span>2026.10</p>
       <span class="status"><span class="dot done"></span>완료</span>
-    </article>
-    <article class="card">
-      <span class="no">02</span>
-      <div class="thumb ph" aria-hidden="true">화면 캡처 자리</div>
-      <div>
-        <span class="label red">ENGINEERING</span>
-        <h3><a href="engineering/planner/">수행평가 플래너</a></h3>
-        <p class="sum">cbgpu를 참고해 만드는 수행평가 우선순위 · 일정 플래너 웹앱</p>
-        <div class="links"><a href="engineering/planner/">프로젝트 보기 →</a><a href="apps/planner/">앱 열기 ↗</a></div>
-      </div>
-      <p class="meta"><span class="label">ROLE</span>개인 프로젝트<span class="label" style="margin-top:8px">TOOLS</span>HTML · CSS · JavaScript</p>
-      <span class="status"><span class="dot doing"></span>진행 중</span>
     </article>
     <article class="card">
       <span class="no">03</span>
@@ -135,7 +136,7 @@
         <p class="sum">대회 출품작을 영상 · 문서와 함께 보여 주는 전시 페이지 틀</p>
         <div class="links"><a href="research/example/">프로젝트 보기 →</a></div>
       </div>
-      <p class="meta"><span class="label">ROLE</span>예시<span class="label" style="margin-top:8px">TOOLS</span>—</p>
+      <p class="meta"><span class="label">ROLE</span>예시<span class="label" style="margin-top:8px">YEAR</span>—</p>
       <span class="status"><span class="dot plan"></span>자리</span>
     </article>
   </div>
@@ -143,11 +144,26 @@
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-stack">
-    <div class="sec-head"><span class="label">05 · TECH STACK</span><h2 id="h-stack">쓰는 도구</h2></div>
-    <div class="sec-body tags">
-      <span>Fusion 360</span><span>OpenSCAD</span><span>Bambu Studio</span><span>3D 프린팅</span><span>레이저 커팅</span>
-      <span>Python</span><span>HTML · CSS · JS</span><span>Three.js</span>
+  <section class="sec" id="plan" aria-labelledby="h-plan">
+    <div class="sec-head"><span class="label">05 · FUTURE PLAN</span><h2 id="h-plan">미래 계획</h2><a class="more" href="apps/blueprint/">앱 전체 화면 ↗</a></div>
+    <div class="sec-body plan">
+      <div class="plan-text">
+        <span class="label red">CHUNGKWAK BLUEPRINT</span>
+        <h3>충곽 블루프린트</h3>
+        <p class="plan-lede">3년 설계도와 이번 주 작업 지시서를 한 화면에. 충곽 3년 나침반과 수행평가 플래너를 하나로 합쳤습니다.</p>
+        <ol class="plan-list">
+          <li><b>3년 설계도</b><span>학기마다 탐구 · 대회 · 공부 · 진로 목표를 세워 둡니다.</span></li>
+          <li><b>역산 배분</b><span>마감 전날부터 거꾸로 하루 최대 2.5시간씩 채워 오늘 할 일을 정합니다.</span></li>
+          <li><b>병목 차트</b><span>마감 주에 몰아서 할 때와 나눠서 할 때의 주별 부하를 비교합니다.</span></li>
+          <li><b>우선순위 정렬</b><span>연속 긴급도와 3×3 매트릭스로 점수를 매기고, D-1이면 비상으로 올립니다.</span></li>
+        </ol>
+        <div class="cta"><a class="btn primary" href="apps/blueprint/">앱 열기 ↗</a><a class="btn" href="engineering/blueprint/">만든 과정 보기</a></div>
+      </div>
+      <figure class="device">
+        <div class="device-bar"><i></i><i></i><i></i><span>audals420-ui.github.io/apps/blueprint</span></div>
+        <iframe src="apps/blueprint/?embed=1" title="충곽 블루프린트 미리보기" loading="lazy"></iframe>
+        <img class="device-fallback" src="assets/img/blueprint/today.webp" alt="충곽 블루프린트 오늘 화면" loading="lazy" width="1280" height="800">
+      </figure>
     </div>
   </section>
 

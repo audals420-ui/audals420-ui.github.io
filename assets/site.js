@@ -108,6 +108,29 @@
     if (reduce) draw(performance.now()); else requestAnimationFrame(loop);
   }
 
+
+  /* ---------- 전체 작업: 분야 거르기 · 보기 전환 ---------- */
+  var grid = document.getElementById("works");
+  if (grid) {
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(".w-card"));
+    var empty = document.getElementById("w-empty");
+    function setPressed(sel, btn) { document.querySelectorAll(sel).forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); }); }
+    document.querySelectorAll("[data-filter]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var f = b.getAttribute("data-filter"), shown = 0;
+        cards.forEach(function (c) { var on = f === "ALL" || c.getAttribute("data-cat") === f; c.hidden = !on; if (on) shown++; });
+        empty.hidden = shown > 0; setPressed("[data-filter]", b);
+      });
+    });
+    function setView(v) {
+      grid.classList.toggle("list", v === "list");
+      setPressed("[data-view]", document.querySelector('[data-view="' + v + '"]'));
+      try { localStorage.setItem("works-view", v); } catch (e) {}
+    }
+    document.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", function () { setView(b.getAttribute("data-view")); }); });
+    try { var v = localStorage.getItem("works-view"); if (v === "list") setView("list"); } catch (e) {}
+  }
+
   /* ---------- 자료실: 자료 코드로 이동 (/t/코드/) ---------- */
   var form = document.getElementById("lookup");
   if (form) {
