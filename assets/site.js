@@ -112,14 +112,14 @@
   /* ---------- 전체 작업: 분야 거르기 · 보기 전환 ---------- */
   var grid = document.getElementById("works");
   if (grid) {
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".w-card"));
+    var cards = Array.prototype.slice.call(document.querySelectorAll("[data-cat]"));
     var empty = document.getElementById("w-empty");
     function setPressed(sel, btn) { document.querySelectorAll(sel).forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); }); }
     document.querySelectorAll("[data-filter]").forEach(function (b) {
       b.addEventListener("click", function () {
         var f = b.getAttribute("data-filter"), shown = 0;
         cards.forEach(function (c) { var on = f === "ALL" || c.getAttribute("data-cat") === f; c.hidden = !on; if (on) shown++; });
-        empty.hidden = shown > 0; setPressed("[data-filter]", b);
+        setPressed("[data-filter]", b);
       });
     });
     function setView(v) {
@@ -129,6 +129,20 @@
     }
     document.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", function () { setView(b.getAttribute("data-view")); }); });
     try { var v = localStorage.getItem("works-view"); if (v === "list") setView("list"); } catch (e) {}
+  }
+
+
+  /* ---------- 상세 페이지: 지금 읽는 섹션을 목차에 표시 ---------- */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var map = {};
+    tocLinks.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { tocLinks.forEach(function (a) { a.classList.remove("on"); }); if (map[e.target.id]) map[e.target.id].classList.add("on"); }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
 
   /* ---------- 자료실: 자료 코드로 이동 (/t/코드/) ---------- */

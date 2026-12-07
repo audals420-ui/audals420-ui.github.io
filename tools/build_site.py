@@ -1,7 +1,10 @@
 """박명민 홈페이지 정적 페이지 생성기
 공통 머리·바닥을 한 곳에서 관리하고, 각 페이지 본문만 아래에 정의한다."""
 import shutil
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_data import R, SUBJECTS
 
 ROOT = Path(__file__).resolve().parent.parent  # 저장소 루트
 NAME = "박명민"
@@ -13,6 +16,11 @@ FONTS = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/p
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
          '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&'
          'family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">')
+
+KATEX = """
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\\\(',right:'\\\\)',display:false},{left:'\\\\[',right:'\\\\]',display:true}]})"></script>"""
 
 NAV = [("about", "#about", "ABOUT"), ("work", "work/", "WORK"),
        ("research", "research/", "RESEARCH"), ("archive", "archive/", "ARCHIVE"),
@@ -41,7 +49,7 @@ def page(title, depth, current, body, desc=None):
                           for i, (k, h, label) in enumerate(NAV, 1))
     foot = "\n      ".join(f'<a href="{href(h)}">{label}</a>' for h, label in FOOT)
     full = NAME if title is None else f"{title} · {NAME}"
-    desc = desc or f"{NAME}의 탐구와 제작 기록"
+    desc = desc or f"기계공학을 꿈꾸는 {NAME}의 홈페이지. 직접 만든 도구와 과목별 탐구 기록을 모았습니다."
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -49,8 +57,14 @@ def page(title, depth, current, body, desc=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{full}</title>
 <meta name="description" content="{desc}">
+<meta property="og:title" content="{full}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{pre}assets/favicon.svg" type="image/svg+xml">
 {FONTS}
-<link rel="stylesheet" href="{pre}assets/style.css">
+<link rel="stylesheet" href="{pre}assets/style.css">{KATEX if "\\(" in body else ""}
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -111,10 +125,9 @@ WORKS = [
          summary="3×3 아이젠하워 매트릭스와 최댓값 선택 정렬로 수행평가 우선순위를 정하는 정보 수행평가 프로젝트. 지금은 블루프린트에 합쳐졌습니다.",
          role="정보 수행평가", tools=["Python", "HTML", "선택 정렬"],
          status=("done", "블루프린트로 통합"), thumb="assets/img/blueprint/matrix.webp", featured=False),
-    dict(no="04", title="탐구 전시 예시", area="RESEARCH", page="research/example/", app=None, year="—",
-         summary="대회 출품작을 영상 · 문서와 함께 보여 주는 전시 페이지 틀",
-         role="예시", tools=["전시 페이지 틀"], status=("plan", "자리"), thumb=None, featured=True),
 ]
+SUBJ = dict(SUBJECTS)
+FEATURED_R = ["snack-acoustic-ndt", "samara-autorotation", "keratin-carbon-capture"]
 AREA_KO = {"ENGINEERING": "개발 · 제작", "RESEARCH": "탐구"}
 
 
@@ -140,6 +153,35 @@ def work_cards(pre, only_featured=False):
       <p class="meta"><span class="label">ROLE</span>{w["role"]}<span class="label" style="margin-top:8px">YEAR</span>{w["year"]}</p>
       <span class="status"><span class="dot {s}"></span>{st}</span>
     </article>""")
+    if only_featured:
+        byid = {r["id"]: r for r in R}
+        for j, rid in enumerate(FEATURED_R, len(items) + 1):
+            r = byid[rid]; s, st = r["status"]
+            out.append(f"""    <article class="card">
+      <span class="no">{j:02d}</span>
+      <a class="thumb tile" href="{pre}research/{r["id"]}/" tabindex="-1" aria-hidden="true"><span>{SUBJ[r["subject"]]}</span><i>{r["kind"]}</i></a>
+      <div>
+        <span class="label red">RESEARCH · {SUBJ[r["subject"]]}</span>
+        <h3><a href="{pre}research/{r["id"]}/">{r["title"]}</a></h3>
+        <p class="sum">{r["summary"]}</p>
+        <div class="links"><a href="{pre}research/{r["id"]}/">탐구 보기 →</a></div>
+      </div>
+      <p class="meta"><span class="label">TYPE</span>{r["kind"]}<span class="label" style="margin-top:8px">YEAR</span>{r["when"]}</p>
+      <span class="status"><span class="dot {s}"></span>{st}</span>
+    </article>""")
+    return "\n".join(out)
+
+
+def r_rows(pre, items):
+    out = []
+    for r in items:
+        s, st = r["status"]
+        out.append(f"""      <a class="r-row" href="{pre}research/{r["id"]}/">
+        <span class="r-title"><b>{r["title"]}</b><span>{r["summary"]}</span></span>
+        <span class="r-kind">{r["kind"]}</span>
+        <span class="r-when">{r["when"]}</span>
+        <span class="status"><span class="dot {s}"></span>{st}</span>
+      </a>""")
     return "\n".join(out)
 
 
@@ -151,7 +193,7 @@ def work_gallery(pre):
                  if w["thumb"] else '<span class="ph-fill">화면 캡처 자리</span>')
         tags = "".join(f"<span>{t}</span>" for t in w["tools"])
         app = f'<a class="w-app" href="{pre}{w["app"]}">앱 열기 ↗</a>' if w["app"] else ""
-        out.append(f"""      <article class="w-card" data-cat="{w["area"]}">
+        out.append(f"""      <article class="w-card">
         <a class="w-thumb" href="{pre}{w["page"]}" tabindex="-1" aria-hidden="true">{thumb}<span class="w-no">{w["no"]}</span></a>
         <div class="w-body">
           <div class="w-meta"><span class="label red">{w["area"]}</span><span class="label">{w["year"]}</span></div>
@@ -185,7 +227,7 @@ home = f"""  <section class="hero">
         <div class="row"><div class="k">MAJOR</div><div class="v">기계공학 지망</div></div>
         <div class="row"><div class="k">CLUB</div><div class="v">Mechanix · CAD</div></div>
         <div class="row"><div class="k">GITHUB</div><div class="v"><a href="{GITHUB}">audals420-ui</a></div></div>
-        <div class="row wide"><div class="k">REV</div><div class="v rev">{REV} · 작업 {len(WORKS)}건</div></div>
+        <div class="row wide"><div class="k">REV</div><div class="v rev">{REV} · 작업 {len(WORKS)}건 · 탐구 {len(R)}건</div></div>
       </div>
     </figure>
   </section>
@@ -208,7 +250,7 @@ home = f"""  <section class="hero">
   <section class="sec" aria-labelledby="h-do">
     <div class="sec-head"><span class="label">02 · WHAT I DO</span><h2 id="h-do">하는 일</h2></div>
     <div class="sec-body areas">
-      <a href="research/"><span class="label red">RESEARCH</span><h3>탐구</h3><p>대회와 수업에서 한 탐구를 영상 · 문서와 함께 전시합니다.</p><span class="go">탐구 전시 →</span></a>
+      <a href="research/"><span class="label red">RESEARCH</span><h3>탐구</h3><p>대회와 수업에서 한 탐구 {len(R)}건을 과목별로 나눠 전시합니다.</p><span class="go">탐구 전시 →</span></a>
       <a href="work/"><span class="label red">ENGINEERING</span><h3>개발 · 제작</h3><p>직접 만든 웹 도구와 장치, 설계 과정을 정리합니다.</p><span class="go">전체 작업 →</span></a>
       <a href="archive/"><span class="label red">ARCHIVE</span><h3>자료</h3><p>발표 자료, 보고서, 코드를 내려받을 수 있게 모아 둡니다.</p><span class="go">자료실 →</span></a>
     </div>
@@ -217,10 +259,12 @@ home = f"""  <section class="hero">
   <section class="sec" aria-labelledby="h-career">
     <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2></div>
     <div class="sec-body timeline">
-      <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><span class="ph-inline">지금 진행 중인 활동</span></span></div>
-      <div><span class="when">YYYY.MM</span><span class="kind">대회 · 수상</span><span class="what"><span class="ph-inline">대회 이름과 결과</span></span></div>
-      <div><span class="when">YYYY.MM</span><span class="kind">탐구</span><span class="what"><span class="ph-inline">R&amp;E · 주제탐구</span></span></div>
-      <div><span class="when">YYYY.MM</span><span class="kind">동아리</span><span class="what"><span class="ph-inline">동아리 활동</span></span></div>
+      <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><a href="research/diy-lidar/">자작 라이다 v0</a> 제작, <a href="research/cansat-reaction-sphere/">이중 구형 캔위성</a> 탐구 준비, 새 과학전람회 주제 선정</span></div>
+      <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제72회 충북과학전람회 학생부 물리 부문 출품 · <a href="research/snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></span></div>
+      <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제3회 융합탐구 321체 대회 발표 · <a href="research/keratin-carbon-capture/">셔틀콕 깃털 케라틴 탄소 포집</a></span></div>
+      <div><span class="when">2026</span><span class="kind">R&amp;E</span><span class="what"><a href="research/samara-autorotation/">단풍 시과 자동회전</a>, <a href="research/worldcup-fuzzy-analytics/">월드컵 경기 퍼지 분석</a></span></div>
+      <div><span class="when">2026</span><span class="kind">개발</span><span class="what"><a href="engineering/compass/">충곽 3년 나침반</a>, <a href="engineering/blueprint/">충곽 블루프린트</a> 제작</span></div>
+      <div><span class="when">2026~</span><span class="kind">동아리</span><span class="what">Mechanix · Fusion 360 CAD 설계</span></div>
     </div>
   </section>
 
@@ -230,7 +274,7 @@ home = f"""  <section class="hero">
   <div class="cards">
 {work_cards("", only_featured=True)}
   </div>
-  <div class="more-row"><span>더 많은 작업은 전체 목록에서 볼 수 있습니다.</span><a class="btn" href="work/">전체 작업 보기 →</a></div>
+  <div class="more-row"><span>탐구 {len(R)}건은 과목별 탐구 전시에서, 만든 도구는 전체 작업에서 볼 수 있습니다.</span><span class="cta" style="margin:0"><a class="btn" href="research/">탐구 전시 →</a><a class="btn" href="work/">전체 작업 →</a></span></div>
     </div>
   </section>
 
@@ -274,19 +318,17 @@ home = f"""  <section class="hero">
   </section>"""
 
 # ===================== WORK =====================
-n_eng = sum(1 for w in WORKS if w["area"] == "ENGINEERING")
-n_res = sum(1 for w in WORKS if w["area"] == "RESEARCH")
 work = f"""  <section class="page-head">
     <span class="label red">ALL WORK</span>
     <h1>전체 작업</h1>
-    <p class="lede">직접 만든 도구와 탐구를 한곳에 모았습니다. 분야로 거르거나 목록으로 바꿔 볼 수 있어요.</p>
+    <p class="lede">직접 만든 도구 {len(WORKS)}건과 탐구 {len(R)}건을 한곳에 모았습니다.</p>
   </section>
   <section class="sec" aria-labelledby="h-all">
     <div class="w-toolbar">
       <div class="seg" role="group" aria-label="분야 거르기">
-        <button type="button" data-filter="ALL" aria-pressed="true">전체 <span>{len(WORKS)}</span></button>
-        <button type="button" data-filter="ENGINEERING" aria-pressed="false">개발 · 제작 <span>{n_eng}</span></button>
-        <button type="button" data-filter="RESEARCH" aria-pressed="false">탐구 <span>{n_res}</span></button>
+        <button type="button" data-filter="ALL" aria-pressed="true">전체 <span>{len(WORKS) + len(R)}</span></button>
+        <button type="button" data-filter="ENGINEERING" aria-pressed="false">개발 · 제작 <span>{len(WORKS)}</span></button>
+        <button type="button" data-filter="RESEARCH" aria-pressed="false">탐구 <span>{len(R)}</span></button>
       </div>
       <div class="seg" role="group" aria-label="보기 방식">
         <button type="button" data-view="grid" aria-pressed="true">카드</button>
@@ -294,10 +336,18 @@ work = f"""  <section class="page-head">
       </div>
     </div>
     <h2 id="h-all" class="sr-only">작업 목록</h2>
-    <div class="w-grid" id="works">
+    <div data-cat="ENGINEERING">
+      <div class="group-head"><span class="label red">ENGINEERING</span><h3>개발 · 제작</h3></div>
+      <div class="w-grid" id="works">
 {work_gallery("../")}
+      </div>
     </div>
-    <p class="w-empty" id="w-empty" hidden>이 분야의 작업은 아직 없어요.</p>
+    <div data-cat="RESEARCH" class="group">
+      <div class="group-head"><span class="label red">RESEARCH</span><h3>탐구</h3><a class="more" href="../research/">과목별로 보기 →</a></div>
+      <div class="r-list">
+{r_rows("../", R)}
+      </div>
+    </div>
   </section>"""
 
 # ===================== 개발 상세 (선배 사이트 형식) =====================
@@ -514,65 +564,78 @@ planner_app = """<!DOCTYPE html>
 </head><body><p>수행평가 플래너는 충곽 블루프린트로 합쳐졌습니다. <a href="../blueprint/">이동하기 →</a></p></body></html>
 """
 
-# ===================== 탐구 전시 (선생님 사이트 형식) =====================
+# ===================== 탐구 전시 (선생님 사이트 형식, 과목별) =====================
+by_subj = {k: [r for r in R if r["subject"] == k] for k, _ in SUBJECTS}
+subj_nav = "\n      ".join(f'<a href="#{k}">{ko}<span>{len(by_subj[k])}</span></a>' for k, ko in SUBJECTS if by_subj[k])
+subj_secs = "\n".join(f"""  <section class="sec subj" id="{k}" aria-labelledby="h-{k}">
+    <div class="sec-head"><span class="label">{k.upper()} · {len(by_subj[k])}건</span><h2 id="h-{k}">{ko}</h2></div>
+    <div class="r-list">
+{r_rows("../", by_subj[k])}
+    </div>
+  </section>""" for k, ko in SUBJECTS if by_subj[k])
+n_done = sum(1 for r in R if r["status"][0] == "done")
+n_doing = sum(1 for r in R if r["status"][0] == "doing")
 research = f"""  <section class="page-head">
     <span class="label red">RESEARCH</span>
     <h1>탐구 전시</h1>
-    <p class="lede">대회 출품작과 탐구를 장치 영상, 전시 부스, 문서와 함께 한 작품씩 보여 줍니다.</p>
+    <p class="lede">대회 출품작부터 수행평가, 아직 구상 중인 주제까지 탐구 {len(R)}건을 과목별로 나눴습니다. 한 작품씩 질문, 방법, 결과, 한계를 정리합니다.</p>
+    <div class="chips"><span class="chip on">전체 {len(R)}</span><span class="chip"><span class="status"><span class="dot done"></span>완료 {n_done}</span></span><span class="chip"><span class="status"><span class="dot doing"></span>진행 중 {n_doing}</span></span><span class="chip"><span class="status"><span class="dot plan"></span>구상 · 계획 {len(R) - n_done - n_doing}</span></span></div>
   </section>
-  <section class="sec" aria-labelledby="h-ex">
-    <div class="sec-head"><span class="label">EXHIBITS</span><h2 id="h-ex">전시 작품</h2></div>
-    <div class="sec-body exhibits">
-      <a class="exhibit" href="example/">
-        <div class="media ph">대표 사진 · 영상 썸네일</div>
-        <div class="body"><span class="label red">예시 · 대회명 · 부문</span><h3>탐구 제목</h3><p>한 줄 요약</p></div>
-      </a>
-      <div class="exhibit">
-        <div class="media ph">다음 작품 자리</div>
-        <div class="body"><span class="label">NEXT</span><h3 class="ph-inline" style="width:max-content">새 전시 작품</h3><p>research/example/ 폴더를 복사해 만듭니다.</p></div>
-      </div>
-    </div>
-  </section>"""
+  <nav class="subj-nav" aria-label="과목">
+      {subj_nav}
+  </nav>
+{subj_secs}"""
 
-EX_SECTIONS = [
-    ("summary", "요약", "무엇을 만들고 무엇을 측정했는지, 결과 한 문단"),
-    ("booth", "전시 부스", "부스 사진, 전시 차트(포스터)"),
-    ("device", "장치 작동", "장치 구성 사진과 작동 설명"),
-    ("videos", "영상", "실험 · 작동 영상"),
-    ("docs", "문서", "작품설명서 PDF, 요약본 내려받기"),
-]
-ex_toc = "\n        ".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _ in EX_SECTIONS)
-ex_body = []
-for i, (k, t, h) in enumerate(EX_SECTIONS, 1):
-    if k in ("booth", "videos"):
-        inner = ('<div class="media-grid">'
-                 f'<figure><div class="media ph">{"부스 사진" if k == "booth" else "영상 1"}</div><figcaption>설명</figcaption></figure>'
-                 f'<figure><div class="media ph">{"전시 차트" if k == "booth" else "영상 2"}</div><figcaption>설명</figcaption></figure>'
-                 '</div>')
-    else:
-        inner = ph(h)
-    ex_body.append(f"""      <section class="sec" id="{k}" aria-labelledby="h-{k}">
-        <div class="sec-head"><span class="label">{i:02d}</span><h2 id="h-{k}">{t}</h2></div>
-        <div class="sec-body">{inner}</div>
-      </section>""")
-exhibit = f"""  <a class="back" href="../">← RESEARCH</a>
+
+def ul(items):
+    return "<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+
+
+def exhibit_page(r):
+    lst = by_subj[r["subject"]]; i = lst.index(r)
+    prev_r = lst[i - 1] if i > 0 else None
+    next_r = lst[i + 1] if i < len(lst) - 1 else None
+    s, st = r["status"]
+    secs = [
+        ("question", "탐구 질문", f'<p class="question">{r["question"]}</p>'),
+        ("method", "방법", '<ol class="steps">' + "".join(f"<li>{x}</li>" for x in r["method"]) + "</ol>"),
+        ("results", "결과", (ul(r["results"]) if r["results"] else ph("결과를 적을 자리: 측정값, 그래프, 관찰한 것")) + r.get("extra", "")),
+        ("limits", "한계와 피드백", ul(r["limits"]) if r["limits"] else ph("한계와 받은 피드백을 적을 자리")),
+        ("next", "다음 단계", ul(r["next"]) if r["next"] else ph("이어서 할 일을 적을 자리")),
+        ("media", "사진 · 영상", '<div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div>'),
+        ("docs", "문서", ph("보고서 PDF, 발표 자료, 코드를 내려받게 할 자리")),
+    ]
+    toc = "\n        ".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _ in secs)
+    body = "\n".join(f"""      <section class="sec" id="{k}" aria-labelledby="h-{k}">
+        <div class="sec-head"><span class="label">{n:02d}</span><h2 id="h-{k}">{t}</h2></div>
+        <div class="sec-body prose">{h}</div>
+      </section>""" for n, (k, t, h) in enumerate(secs, 1))
+    specs = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in r["meta"])
+    also = "".join(f'<span class="chip">{a}</span>' for a in r["also"])
+    pn = '<nav class="pn" aria-label="같은 과목의 다른 탐구">'
+    pn += (f'<a href="../{prev_r["id"]}/"><span class="label">← 이전</span><b>{prev_r["title"]}</b></a>' if prev_r else "<span></span>")
+    pn += (f'<a class="nx" href="../{next_r["id"]}/"><span class="label">다음 →</span><b>{next_r["title"]}</b></a>' if next_r else "<span></span>")
+    pn += "</nav>"
+    return f"""  <a class="back" href="../#{r["subject"]}">← RESEARCH · {SUBJ[r["subject"]]}</a>
   <section class="page-head">
-    <span class="label red">예시 · 대회명 · 부문 · 수상</span>
-    <h1>탐구 제목</h1>
-    <p class="lede">한 줄 요약. 이 작품이 무엇을 하는지.</p>
-    <div class="chips"><span class="chip">팀 · 지도교원</span><span class="chip">전시 일정</span></div>
+    <div class="chips"><span class="label red">{SUBJ[r["subject"]]} · {r["kind"]}</span><span class="chip on"><span class="status"><span class="dot {s}"></span>{st}</span></span><span class="chip">{r["when"]}</span>{also}</div>
+    <h1>{r["title"]}</h1>
+    <p class="lede">{r["summary"]}</p>
+    <dl class="specs">{specs}</dl>
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
       <span class="label">ON THIS PAGE</span>
       <ol>
-        {ex_toc}
+        {toc}
       </ol>
     </nav>
     <div>
-{chr(10).join(ex_body)}
+{body}
+      {pn}
     </div>
   </div>"""
+
 
 # ===================== 자료실 (선생님 사이트 형식) =====================
 archive = """  <section class="page-head">
@@ -612,7 +675,7 @@ t_example = """<!DOCTYPE html>
 RULES = [
     ("팀 연구는 동의를 받고", "함께한 연구는 팀원 모두가 동의한 내용만 올리고, 팀원 이름은 본인이 원할 때만 적습니다."),
     ("저작권은 만든 사람에게", "보고서, 사진, 영상의 저작권은 함께 연구한 팀에 있습니다. 대회 주최 측 자료와 참고한 서비스는 출처를 밝힙니다."),
-    ("개인정보는 올리지 않음", "학교, 반, 전화번호 같은 정보는 싣지 않고 공개용 이메일 하나로만 연락을 받습니다."),
+    ("개인정보는 올리지 않음", "반, 전화번호, 팀원과 선생님 이름 같은 정보는 싣지 않고 공개용 이메일 하나로만 연락을 받습니다."),
     ("내려 달라는 요청은 먼저 처리", "사진이나 이름, 자료에 문제가 있다고 알려 주시면 먼저 내리고 그다음 확인합니다."),
 ]
 rules = """  <section class="page-head">
@@ -638,16 +701,19 @@ for old in ["about", "projects"]:
 
 files = {
     "index.html": page(None, 0, None, home),
-    "work/index.html": page("전체 작업", 1, "work", work),
-    "engineering/compass/index.html": page("충곽 3년 나침반", 2, "work", compass),
-    "engineering/planner/index.html": page("수행평가 플래너", 2, "work", planner),
-    "engineering/blueprint/index.html": page("충곽 블루프린트", 2, "work", blueprint),
-    "research/index.html": page("탐구 전시", 1, "research", research),
-    "research/example/index.html": page("탐구 제목 (예시)", 2, "research", exhibit),
-    "archive/index.html": page("자료실", 1, "archive", archive),
-    "rules/index.html": page("게시 원칙", 1, None, rules),
+    "work/index.html": page("전체 작업", 1, "work", work, desc=f"{NAME}이 만든 도구와 탐구를 한곳에 모은 전체 작업 목록"),
+    "engineering/compass/index.html": page("충곽 3년 나침반", 2, "work", compass, desc=WORKS[1]["summary"]),
+    "engineering/planner/index.html": page("수행평가 플래너", 2, "work", planner, desc=WORKS[2]["summary"]),
+    "engineering/blueprint/index.html": page("충곽 블루프린트 만든 과정", 2, "work", blueprint, desc=WORKS[0]["summary"]),
+    "research/index.html": page("탐구 전시", 1, "research", research, desc=f"{NAME}의 탐구 {len(R)}건을 물리, 화학, 생명과학, 지구과학, 수학, 정보, 공학으로 나눠 정리한 전시"),
+    "archive/index.html": page("자료실", 1, "archive", archive, desc="발표와 수업에서 안내한 자료를 자료 코드로 찾아 내려받는 곳"),
+    "rules/index.html": page("게시 원칙", 1, None, rules, desc="이 사이트에 탐구 자료를 올릴 때 지키는 기준: 팀원 동의, 저작권, 개인정보"),
     "404.html": page("페이지 없음", -1, None, notfound),
 }
+import re
+for r in R:
+    files[f"research/{r['id']}/index.html"] = page(re.sub(r"&amp;", "&", r["title"]).replace("&", "&amp;"), 2, "research", exhibit_page(r), desc=re.sub(r"<[^>]+>", "", r["summary"]))
+shutil.rmtree(ROOT / "research/example", ignore_errors=True)
 for rel, html in files.items():
     p = ROOT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -658,4 +724,7 @@ for rel, html in files.items():
 (ROOT / "files/.gitkeep").write_text("", encoding="utf-8")
 (ROOT / "apps/compass").mkdir(parents=True, exist_ok=True)
 (ROOT / "apps/planner/index.html").write_text(planner_app, encoding="utf-8")
+urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/compass/"] + [k[:-10] for k in files if k.count("/") == 2]
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://audals420-ui.github.io/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+(ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://audals420-ui.github.io/sitemap.xml\n", encoding="utf-8")
 print("built", len(files) + 2, "pages")

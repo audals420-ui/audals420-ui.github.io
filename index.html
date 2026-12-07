@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>박명민</title>
-<meta name="description" content="박명민의 탐구와 제작 기록">
+<meta name="description" content="기계공학을 꿈꾸는 박명민의 홈페이지. 직접 만든 도구와 과목별 탐구 기록을 모았습니다.">
+<meta property="og:title" content="박명민">
+<meta property="og:description" content="기계공학을 꿈꾸는 박명민의 홈페이지. 직접 만든 도구와 과목별 탐구 기록을 모았습니다.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +66,7 @@
         <div class="row"><div class="k">MAJOR</div><div class="v">기계공학 지망</div></div>
         <div class="row"><div class="k">CLUB</div><div class="v">Mechanix · CAD</div></div>
         <div class="row"><div class="k">GITHUB</div><div class="v"><a href="https://github.com/audals420-ui">audals420-ui</a></div></div>
-        <div class="row wide"><div class="k">REV</div><div class="v rev">2026.11 · 작업 4건</div></div>
+        <div class="row wide"><div class="k">REV</div><div class="v rev">2026.11 · 작업 3건 · 탐구 23건</div></div>
       </div>
     </figure>
   </section>
@@ -83,7 +89,7 @@
   <section class="sec" aria-labelledby="h-do">
     <div class="sec-head"><span class="label">02 · WHAT I DO</span><h2 id="h-do">하는 일</h2></div>
     <div class="sec-body areas">
-      <a href="research/"><span class="label red">RESEARCH</span><h3>탐구</h3><p>대회와 수업에서 한 탐구를 영상 · 문서와 함께 전시합니다.</p><span class="go">탐구 전시 →</span></a>
+      <a href="research/"><span class="label red">RESEARCH</span><h3>탐구</h3><p>대회와 수업에서 한 탐구 23건을 과목별로 나눠 전시합니다.</p><span class="go">탐구 전시 →</span></a>
       <a href="work/"><span class="label red">ENGINEERING</span><h3>개발 · 제작</h3><p>직접 만든 웹 도구와 장치, 설계 과정을 정리합니다.</p><span class="go">전체 작업 →</span></a>
       <a href="archive/"><span class="label red">ARCHIVE</span><h3>자료</h3><p>발표 자료, 보고서, 코드를 내려받을 수 있게 모아 둡니다.</p><span class="go">자료실 →</span></a>
     </div>
@@ -92,10 +98,12 @@
   <section class="sec" aria-labelledby="h-career">
     <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2></div>
     <div class="sec-body timeline">
-      <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><span class="ph-inline">지금 진행 중인 활동</span></span></div>
-      <div><span class="when">YYYY.MM</span><span class="kind">대회 · 수상</span><span class="what"><span class="ph-inline">대회 이름과 결과</span></span></div>
-      <div><span class="when">YYYY.MM</span><span class="kind">탐구</span><span class="what"><span class="ph-inline">R&amp;E · 주제탐구</span></span></div>
-      <div><span class="when">YYYY.MM</span><span class="kind">동아리</span><span class="what"><span class="ph-inline">동아리 활동</span></span></div>
+      <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><a href="research/diy-lidar/">자작 라이다 v0</a> 제작, <a href="research/cansat-reaction-sphere/">이중 구형 캔위성</a> 탐구 준비, 새 과학전람회 주제 선정</span></div>
+      <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제72회 충북과학전람회 학생부 물리 부문 출품 · <a href="research/snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></span></div>
+      <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제3회 융합탐구 321체 대회 발표 · <a href="research/keratin-carbon-capture/">셔틀콕 깃털 케라틴 탄소 포집</a></span></div>
+      <div><span class="when">2026</span><span class="kind">R&amp;E</span><span class="what"><a href="research/samara-autorotation/">단풍 시과 자동회전</a>, <a href="research/worldcup-fuzzy-analytics/">월드컵 경기 퍼지 분석</a></span></div>
+      <div><span class="when">2026</span><span class="kind">개발</span><span class="what"><a href="engineering/compass/">충곽 3년 나침반</a>, <a href="engineering/blueprint/">충곽 블루프린트</a> 제작</span></div>
+      <div><span class="when">2026~</span><span class="kind">동아리</span><span class="what">Mechanix · Fusion 360 CAD 설계</span></div>
     </div>
   </section>
 
@@ -129,18 +137,42 @@
     </article>
     <article class="card">
       <span class="no">03</span>
-      <div class="thumb ph" aria-hidden="true">화면 캡처 자리</div>
+      <a class="thumb tile" href="research/snack-acoustic-ndt/" tabindex="-1" aria-hidden="true"><span>물리</span><i>과학전람회</i></a>
       <div>
-        <span class="label red">RESEARCH</span>
-        <h3><a href="research/example/">탐구 전시 예시</a></h3>
-        <p class="sum">대회 출품작을 영상 · 문서와 함께 보여 주는 전시 페이지 틀</p>
-        <div class="links"><a href="research/example/">프로젝트 보기 →</a></div>
+        <span class="label red">RESEARCH · 물리</span>
+        <h3><a href="research/snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></h3>
+        <p class="sum">봉지를 흔들 때 나는 소리를 푸리에 변환해, 뜯지 않고 속 과자가 얼마나 부서졌는지 알아보는 탐구</p>
+        <div class="links"><a href="research/snack-acoustic-ndt/">탐구 보기 →</a></div>
       </div>
-      <p class="meta"><span class="label">ROLE</span>예시<span class="label" style="margin-top:8px">YEAR</span>—</p>
-      <span class="status"><span class="dot plan"></span>자리</span>
+      <p class="meta"><span class="label">TYPE</span>과학전람회<span class="label" style="margin-top:8px">YEAR</span>2026</p>
+      <span class="status"><span class="dot done"></span>출품 완료</span>
+    </article>
+    <article class="card">
+      <span class="no">04</span>
+      <a class="thumb tile" href="research/samara-autorotation/" tabindex="-1" aria-hidden="true"><span>물리</span><i>R&amp;E</i></a>
+      <div>
+        <span class="label red">RESEARCH · 물리</span>
+        <h3><a href="research/samara-autorotation/">단풍 시과 자동회전 R&amp;E</a></h3>
+        <p class="sum">단풍나무 씨앗(시과)의 날개 형상이 자동회전에 미치는 영향과, 옆바람 속에서도 회전을 유지하는 조건을 찾는 연구</p>
+        <div class="links"><a href="research/samara-autorotation/">탐구 보기 →</a></div>
+      </div>
+      <p class="meta"><span class="label">TYPE</span>R&amp;E<span class="label" style="margin-top:8px">YEAR</span>2026</p>
+      <span class="status"><span class="dot doing"></span>진행 중</span>
+    </article>
+    <article class="card">
+      <span class="no">05</span>
+      <a class="thumb tile" href="research/keratin-carbon-capture/" tabindex="-1" aria-hidden="true"><span>화학</span><i>융합탐구 대회</i></a>
+      <div>
+        <span class="label red">RESEARCH · 화학</span>
+        <h3><a href="research/keratin-carbon-capture/">셔틀콕 깃털 케라틴 탄소 포집</a></h3>
+        <p class="sum">버려지는 배드민턴 셔틀콕 깃털의 케라틴으로 바이오차 표면을 개질해 이산화탄소 흡착량을 높인 융합 탐구</p>
+        <div class="links"><a href="research/keratin-carbon-capture/">탐구 보기 →</a></div>
+      </div>
+      <p class="meta"><span class="label">TYPE</span>융합탐구 대회<span class="label" style="margin-top:8px">YEAR</span>2026</p>
+      <span class="status"><span class="dot done"></span>대회 발표</span>
     </article>
   </div>
-  <div class="more-row"><span>더 많은 작업은 전체 목록에서 볼 수 있습니다.</span><a class="btn" href="work/">전체 작업 보기 →</a></div>
+  <div class="more-row"><span>탐구 23건은 과목별 탐구 전시에서, 만든 도구는 전체 작업에서 볼 수 있습니다.</span><span class="cta" style="margin:0"><a class="btn" href="research/">탐구 전시 →</a><a class="btn" href="work/">전체 작업 →</a></span></div>
     </div>
   </section>
 

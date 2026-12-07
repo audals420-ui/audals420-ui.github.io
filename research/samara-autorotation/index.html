@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단풍 시과 자동회전 R&amp;E · 박명민</title>
+<meta name="description" content="단풍나무 씨앗(시과)의 날개 형상이 자동회전에 미치는 영향과, 옆바람 속에서도 회전을 유지하는 조건을 찾는 연구">
+<meta property="og:title" content="단풍 시과 자동회전 R&amp;E · 박명민">
+<meta property="og:description" content="단풍나무 씨앗(시과)의 날개 형상이 자동회전에 미치는 영향과, 옆바람 속에서도 회전을 유지하는 조건을 찾는 연구">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../../">myeongmin<b>.</b></a>
+    <nav aria-label="주요 메뉴">
+      <a href="../../#about">ABOUT</a>
+      <a href="../../work/">WORK</a>
+      <a href="../../research/" aria-current="page">RESEARCH</a>
+      <a href="../../archive/">ARCHIVE</a>
+      <a href="../../#contact">CONTACT</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="overlay">MENU ＋</button>
+  </div>
+</header>
+<div class="overlay" id="overlay" hidden>
+  <div class="o-top"><a class="logo" href="../../">myeongmin<b>.</b></a><button class="o-close" type="button" aria-label="메뉴 닫기">×</button></div>
+  <span class="label">EXPLORE THE INDEX</span>
+  <ol>
+    <li><a href="../../#about"><span>01</span>ABOUT</a></li>
+    <li><a href="../../work/"><span>02</span>WORK</a></li>
+    <li><a href="../../research/"><span>03</span>RESEARCH</a></li>
+    <li><a href="../../archive/"><span>04</span>ARCHIVE</a></li>
+    <li><a href="../../#contact"><span>05</span>CONTACT</a></li>
+  </ol>
+</div>
+
+<main id="main" class="wrap">
+  <a class="back" href="../#physics">← RESEARCH · 물리</a>
+  <section class="page-head">
+    <div class="chips"><span class="label red">물리 · R&amp;E</span><span class="chip on"><span class="status"><span class="dot doing"></span>진행 중</span></span><span class="chip">2026</span><span class="chip">공학 · 제작</span></div>
+    <h1>단풍 시과 자동회전 R&amp;E</h1>
+    <p class="lede">단풍나무 씨앗(시과)의 날개 형상이 자동회전에 미치는 영향과, 옆바람 속에서도 회전을 유지하는 조건을 찾는 연구</p>
+    <dl class="specs"><div><dt>구분</dt><dd>R&amp;E</dd></div><div><dt>변수</dt><dd>가로세로비 · 피치각 · 무게중심</dd></div><div><dt>도구</dt><dd>Python · trimesh · 3D프린팅</dd></div><div><dt>이론</dt><dd>날개요소 운동량 이론</dd></div></dl>
+  </section>
+  <div class="detail">
+    <nav class="toc" aria-label="이 페이지 목차">
+      <span class="label">ON THIS PAGE</span>
+      <ol>
+        <li><a href="#question">탐구 질문</a></li>
+        <li><a href="#method">방법</a></li>
+        <li><a href="#results">결과</a></li>
+        <li><a href="#limits">한계와 피드백</a></li>
+        <li><a href="#next">다음 단계</a></li>
+        <li><a href="#media">사진 · 영상</a></li>
+        <li><a href="#docs">문서</a></li>
+      </ol>
+    </nav>
+    <div>
+      <section class="sec" id="question" aria-labelledby="h-question">
+        <div class="sec-head"><span class="label">01</span><h2 id="h-question">탐구 질문</h2></div>
+        <div class="sec-body prose"><p class="question">시과는 떨어지면서 스스로 회전해 천천히 내려온다. 날개의 가로세로비, 피치각, 무게중심 위치가 이 자동회전에 어떤 영향을 주는가? 옆바람이 불 때 회전이 깨지는 임계 조건은 무엇인가?</p></div>
+      </section>
+      <section class="sec" id="method" aria-labelledby="h-method">
+        <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
+        <div class="sec-body prose"><ol class="steps"><li>선행 논문 세 편(Nave 2021, 2013년 국내 고교 R&amp;E, Vincent 2020)을 비교 분석해 연구 공백을 찾았다.</li><li>Python과 trimesh로 변수를 바꿀 수 있는 3D 시과 모델을 만들고 3D프린터로 시제품을 출력한다.</li><li>자유낙하 실험과 옆바람 실험 장치를 설계한다.</li><li>날개요소 운동량 이론(BEM)으로 회전을 모델링한다.</li><li>풍동을 직접 만드는 방안을 검토 중이다(아크릴 챔버, 120 mm 쿨링팬 배열, 단면적 2500 cm²).</li></ol></div>
+      </section>
+      <section class="sec" id="results" aria-labelledby="h-results">
+        <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
+        <div class="sec-body prose"><ul><li>선행 연구 분석에서 세 가지 문제를 찾았다: 지배 방정식에 옆바람 항이 없음, 비틀림각을 일관되게 다루지 않음, 앞전 와류(leading-edge vortex) 메커니즘이 빠져 있음.</li><li>연구 방향을 <strong>실제 시과가 옆바람에서 휘면서 자전을 유지하는 메커니즘</strong>(날개의 유연성)으로 잡았다.</li><li>주제를 공학 응용형으로 다듬어, 자동회전을 유지하는 쪽의 연구로 진행하기로 했다.</li></ul></div>
+      </section>
+      <section class="sec" id="limits" aria-labelledby="h-limits">
+        <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
+        <div class="sec-body prose"><ul><li>풍동을 쓸 수 있을지가 아직 정해지지 않았다.</li><li>정량 변수를 어떻게 측정할지 실험 절차를 확정해야 한다.</li></ul></div>
+      </section>
+      <section class="sec" id="next" aria-labelledby="h-next">
+        <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
+        <div class="sec-body prose"><ul><li>풍동 확보 또는 자체 제작</li><li>시제품 낙하 · 옆바람 실험과 모델 비교</li></ul></div>
+      </section>
+      <section class="sec" id="media" aria-labelledby="h-media">
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">사진 · 영상</h2></div>
+        <div class="sec-body prose"><div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div></div>
+      </section>
+      <section class="sec" id="docs" aria-labelledby="h-docs">
+        <div class="sec-head"><span class="label">07</span><h2 id="h-docs">문서</h2></div>
+        <div class="sec-body prose"><div class="ph">보고서 PDF, 발표 자료, 코드를 내려받게 할 자리</div></div>
+      </section>
+      <nav class="pn" aria-label="같은 과목의 다른 탐구"><a href="../snack-acoustic-ndt/"><span class="label">← 이전</span><b>봉지과자 음향 비파괴 검사</b></a><a class="nx" href="../stairs-biomechanics/"><span class="label">다음 →</span><b>계단에서 짐 드는 자세 생체역학 시뮬레이션</b></a></nav>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="sign">박명민의 탐구와 제작 기록</p>
+      <p class="copy">© 2026 박명민. 팀 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="../../research/">RESEARCH · 탐구 전시</a>
+      <a href="../../work/">WORK · 전체 작업</a>
+      <a href="../../archive/">ARCHIVE · 자료실</a>
+      <a href="../../rules/">RULES · 게시 원칙</a>
+      <a href="../../#about">ABOUT · 소개</a>
+      <a href="../../#contact">CONTACT · 연락</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>
