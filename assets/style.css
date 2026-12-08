@@ -626,3 +626,12 @@ sup.fn, .fnbox { display: none; }
 .tryit input[type=number] { width: 80px; }
 .tryit #rail-m { width: min(360px, 70vw); }
 .tryit-grid { font: 500 15px/1.5 "IBM Plex Mono", monospace; overflow-x: auto; padding: 12px; background: var(--paper); border-radius: 8px; margin: 0 0 12px; }
+
+.clip { margin: 0 0 24px; }
+.clip video { display: block; width: 100%; height: auto; aspect-ratio: 920 / 374; background: #16212b; border-radius: var(--radius); border: 1px solid var(--rule); }
+.clip figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; margin-top: 10px; flex-wrap: wrap; }
+.sounds { margin: 0 0 24px; }
+.sound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.sound-grid > div { display: grid; gap: 6px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel); padding: 12px; font-size: 13px; color: var(--muted); }
+.sound-grid audio { width: 100%; height: 36px; }
+.detail .prose:has(.clip), .detail .prose:has(.sounds), .detail .prose:has(.fig-grid) { max-width: none; }

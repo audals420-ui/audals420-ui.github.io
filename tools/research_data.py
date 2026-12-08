@@ -731,3 +731,10 @@ _add("ai-debate-orchestrator", dict(id="rail-fence-cipher", subject="cs", also=[
      extra=_RAIL,
      limits=["복호화는 설계만 하고 코드로 구현하지는 않았다.", "레일 펜스 암호는 키가 될 수 있는 줄 수가 적어, 모든 경우를 해 보면 쉽게 풀린다."],
      next=["복호화 함수를 구현하고, 줄 수를 모를 때 모든 경우를 시도해 푸는 프로그램으로 넓힌다."]))
+
+_upd("samara-autorotation", video=("samara-4ms", "횡풍 4 m/s에서 유지 · 붕괴 · 진입 실패한 낙하를 나란히 본 영상",
+     "초고속 카메라(1000 fps) 원본 영상에서 시편을 따라가며 잘라 확대하고 밝기를 올렸습니다. 실제 약 0.45초를 18초로 늘려 보여 줍니다. 오른쪽 막대의 빨간 표시는 화면 안에서의 높이입니다."))
+_r = [x for x in R if x["id"] == "snack-acoustic-ndt"][0]
+_upd("snack-acoustic-ndt", audio=([("cornchip-0.mp3", "콘칩 0"), ("cornchip-50.mp3", "콘칩 50"), ("cornchip-100.mp3", "콘칩 100")],
+     "탐구 때 녹음한 파일에서 8초씩 잘랐습니다. 이름의 숫자는 녹음 파일 이름 그대로입니다."),
+     figs=_r["figs"] + [("brazil-nut.webp", "브라질 너트 효과 확인: 흔들기 전(왼쪽)과 흔든 뒤(오른쪽). 큰 조각이 위로 올라온다")])

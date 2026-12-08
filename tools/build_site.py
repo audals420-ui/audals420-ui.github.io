@@ -766,10 +766,18 @@ def exhibit_page(r):
         media += (f'<figure class="anim-box"><canvas class="anim" data-anim="{nm}" role="img" aria-label="{cap}"></canvas>'
                   f'<figcaption><span>{cap}</span><button type="button" class="small" data-anim-toggle>멈춤</button></figcaption>'
                   '<p class="note">원리를 보여 주려고 만든 애니메이션입니다. 실제 측정 자료가 아닙니다.</p></figure>')
+    if r.get("video"):
+        vf, vcap, vnote = r["video"]
+        media += (f'<figure class="clip"><video controls loop muted playsinline preload="none" poster="../../assets/video/{vf}.webp" aria-label="{vcap}"><source src="../../assets/video/{vf}.mp4" type="video/mp4"></video>'
+                  f'<figcaption><span>{vcap}</span><span class="tag-real">실제 촬영 영상</span></figcaption><p class="note">{vnote}</p></figure>')
+    if r.get("audio"):
+        media += ('<figure class="sounds"><div class="dv-head"><b>실제 녹음 들어 보기</b><span class="tag-real">실제 측정 자료</span></div><div class="sound-grid">'
+                  + "".join(f'<div><span>{lb}</span><audio controls preload="none" src="../../assets/audio/{f}"></audio></div>' for f, lb in r["audio"][0])
+                  + f'</div><p class="note">{r["audio"][1]}</p></figure>')
     if r.get("figs"):
         media += '<div class="fig-grid">' + "".join(f'<figure class="shot"><a href="../../assets/img/research/{r["id"]}/{f}"><img src="../../assets/img/research/{r["id"]}/{f}" alt="{c}" loading="lazy"></a><figcaption>{c}</figcaption></figure>' for f, c in r["figs"]) + "</div>"
     if media:
-        secs.append(("media", "그림 · 자료" if r["id"] in DV else "그림 · 애니메이션", media))
+        secs.append(("media", "그림 · 자료" if r["id"] in DV or r["id"] not in ANIM else "그림 · 애니메이션", media))
     if r["id"] in DOCS:
         rows = "".join(f'<a class="doc" href="../../files/{r["id"]}/{fn}" download><span class="ext">{fn.rsplit(".", 1)[-1].upper()}</span><span class="dn"><b>{lb}</b><span>{fn.split("/")[-1]}</span></span><span class="sz">{fsize(sz)}</span><span class="go">내려받기 ↓</span></a>' for fn, lb, sz in DOCS[r["id"]])
         secs.append(("docs", "문서", f'<div class="docs">{rows}</div>'))
