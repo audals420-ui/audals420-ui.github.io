@@ -549,6 +549,27 @@
     steps(c, w, h, C, ["날갯짓이 기본음과 배음을 만든다", "배음이 공명 대역에 들어온다", "그 성분이 유난히 크게 들린다"], stage);
   };
 
+
+  /* NiTi 산화: 500 ℃와 600 ℃에서 산화막이 자라는 속도의 차이 (보고서가 인용한 문헌 값) */
+  A.oxide = function (c, w, h, t, C) {
+    var T = 9, u = (t % T) / T, tm = Math.pow(10, lerp(Math.log(3) / Math.LN10, Math.log(300) / Math.LN10, ease(seg(u, 0.05, 0.85)))), narrow = w < 560;
+    function thick(temp, m) { if (temp === 500) return 0.07 * Math.min(1, Math.pow(m / 300, 0.3)); var P = [[10, 0.08], [30, 0.53], [300, 2.65]], k; if (m <= 10) return 0.08 * m / 10; for (k = 1; k < 3; k++) if (m <= P[k][0]) { var f = (Math.log(m) - Math.log(P[k - 1][0])) / (Math.log(P[k][0]) - Math.log(P[k - 1][0])); return P[k - 1][1] + (P[k][1] - P[k - 1][1]) * f; } return 2.65; }
+    var bw = narrow ? w * 0.36 : w * 0.19, by = h * 0.2, bh = h * 0.5, sc = bh * 0.42 / 2.65;
+    [500, 600].forEach(function (temp, i) { var x = w * 0.06 + i * (bw + w * 0.04), th = thick(temp, tm), ox = Math.max(1.5, th * sc);
+      c.fillStyle = C.muted; c.globalAlpha = 0.5; c.fillRect(x, by + bh * 0.42, bw, bh * 0.58); c.globalAlpha = 1; c.strokeStyle = C.ink; c.lineWidth = 1; c.strokeRect(x, by + bh * 0.42, bw, bh * 0.58); txt(c, "NiTi", x + bw / 2, by + bh * 0.76, C.ink, 12, "center");
+      c.fillStyle = temp === 600 ? C.red : C.ink; c.fillRect(x, by + bh * 0.42 - ox, bw, ox);
+      for (var k = 0; k < 6; k++) { var px = x + bw * (0.1 + 0.16 * k), py = by + ((t * (temp === 600 ? 40 : 14) + k * 23) % (bh * 0.4 - ox)); c.fillStyle = C.muted; dot(c, px, py, 2); }
+      btxt(c, temp + " ℃", x + bw / 2, by - 12, temp === 600 ? C.red : C.ink, 14, "center"); txt(c, "TiO₂ " + th.toFixed(2) + " µm", x + bw / 2, by + bh + 18, temp === 600 ? C.red : C.ink, 11, "center"); });
+    txt(c, "O₂", w * 0.06 + 4, by + 12, C.muted, 10); btxt(c, "가열 " + Math.round(tm) + "분", w * 0.06, h * 0.1 - 2, C.ink, 12);
+    if (!narrow) { var gx = w * 0.58, gw = w * 0.36, gy = by, gh = bh, X = function (m) { return gx + (Math.log(m) - Math.log(3)) / (Math.log(300) - Math.log(3)) * gw; }, Y = function (v) { return gy + gh - v / 2.8 * gh; };
+      c.strokeStyle = C.rule; c.lineWidth = 1; [0, 1, 2].forEach(function (v) { line(c, gx, Y(v), gx + gw, Y(v)); txt(c, String(v), gx - 6, Y(v) + 4, C.muted, 10, "right"); }); [3, 10, 30, 100, 300].forEach(function (m) { txt(c, String(m), X(m), gy + gh + 16, C.muted, 10, "center"); });
+      c.strokeStyle = C.red; c.setLineDash([4, 4]); line(c, gx, Y(0.1), gx + gw, Y(0.1)); c.setLineDash([]); txt(c, "목표: 0.1 µm 이하", gx + gw, Y(0.1) - 6, C.red, 10, "right");
+      [500, 600].forEach(function (temp) { c.strokeStyle = temp === 600 ? C.red : C.ink; c.lineWidth = 2; c.beginPath(); for (var k = 0; k <= 60; k++) { var m = Math.exp(lerp(Math.log(3), Math.log(tm), k / 60)); if (k) c.lineTo(X(m), Y(thick(temp, m))); else c.moveTo(X(m), Y(thick(temp, m))); } c.stroke(); });
+      c.fillStyle = C.red; [[10, 0.08], [30, 0.53], [300, 2.65]].forEach(function (p) { if (p[0] <= tm + 0.5) dot(c, X(p[0]), Y(p[1]), 4); }); c.fillStyle = C.ink; if (tm >= 299) dot(c, X(300), Y(0.07), 4);
+      txt(c, "산화막 두께 [µm]", gx, gy - 10, C.muted, 10); txt(c, "가열 시간 [분]", gx + gw, gy + gh + 32, C.muted, 10, "right"); }
+    steps(c, w, h, C, ["500 ℃: 거의 자라지 않는다", "600 ℃: 빠르게 두꺼워진다", "그래서 500 ℃ 이하 · 30분 이내"], u < 0.33 ? 0 : u < 0.72 ? 1 : 2);
+  };
+
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function colors() { var s = getComputedStyle(document.documentElement), g = function (n) { return s.getPropertyValue(n).trim(); }; return { ink: g("--ink"), red: g("--red"), muted: g("--muted"), rule: g("--rule"), panel: g("--panel"), paper: g("--paper") }; }
   Array.prototype.forEach.call(document.querySelectorAll("canvas.anim"), function (cv) {
