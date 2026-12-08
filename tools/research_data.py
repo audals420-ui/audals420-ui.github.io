@@ -549,3 +549,6 @@ _add("park-yeol-history", dict(id="ilseongjeongsiui", subject="human", also=["�
      method=["실록에서 일성정시의 제작 기록을 찾아 읽었다.", "앙부일구는 밤에 쓸 수 없고 자격루는 너무 컸다는 점에서 필요를 정리했다."],
      results=["정확한 시각은 편리함보다 군대와 성문 관리 같은 국방에 필요했다. 처음 만든 네 개 가운데 두 개가 북쪽 국경으로 갔다.", "무거워 행군에 불편하다는 이유로 더 작은 정시의를 다시 만들었다."],
      limits=None, next=None))
+
+_upd("stairs-biomechanics", figs=[("sim.webp", "직접 만든 3D 시뮬레이션 화면. 자세와 짐 무게를 바꾸면 척추 압박력과 대사 소모율이 바로 바뀐다")])
+_upd("wearable-elbow-stf", app="apps/elbow-impact/", app_label="충격 해석 보고서 열기")

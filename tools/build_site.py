@@ -22,6 +22,8 @@ KATEX = """
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\\\(',right:'\\\\)',display:false},{left:'\\\\[',right:'\\\\]',display:true}]})"></script>"""
 
+ANIMJS = '\n<script src="{pre}assets/anim.js"></script>'
+
 NAV = [("about", "#about", "ABOUT"), ("work", "work/", "WORK"),
        ("research", "research/", "RESEARCH"), ("archive", "archive/", "ARCHIVE"),
        ("contact", "#contact", "CONTACT")]
@@ -102,7 +104,7 @@ def page(title, depth, current, body, desc=None):
   </div>
 </footer>
 
-<script src="{pre}assets/site.js"></script>
+<script src="{pre}assets/site.js"></script>{ANIMJS.format(pre=pre) if 'class="anim"' in body else ""}
 </body>
 </html>
 """
@@ -126,6 +128,45 @@ WORKS = [
          role="정보 수행평가", tools=["Python", "HTML", "선택 정렬"],
          status=("done", "블루프린트로 통합"), thumb="assets/img/blueprint/matrix.webp", featured=False),
 ]
+import json
+DOCS = json.load(open(Path(__file__).resolve().parent / "docs.json", encoding="utf-8"))
+ANIM = {
+    "snack-acoustic-ndt": ("snack", "봉지를 흔들 때 조각들이 부딪히며 내는 소리를 주파수 성분으로 나누는 과정"),
+    "samara-autorotation": ("samara", "옆바람 속에서 스스로 돌며 떨어지는 시과"),
+    "keratin-carbon-capture": ("keratin", "아민기가 CO₂를 붙잡으면서 챔버 안 농도가 내려가는 모습 (약 5000 → 2100 ppm)"),
+    "perovskite-ccus-reading": ("solar", "빛을 받은 페로브스카이트 층에서 전자와 정공이 나뉘어 흐르는 원리"),
+    "neuron-robot-control": ("neuron", "LIF 모델: 막전위가 역치를 넘을 때만 스파이크를 내고 불응기 동안 쉰다"),
+    "actn3-strength-variation": ("actn3", "유전자형에 따른 힘-속도 곡선. 빠르게 움직일수록 차이가 벌어진다"),
+    "dengue-vaccine": ("dengue", "한 혈청형의 항체가 다른 혈청형에는 맞지 않는 뎅기 바이러스"),
+    "mitochondria-reading": ("mito", "전자 전달계가 양성자를 퍼내고, 그 흐름이 ATP 합성 효소를 돌린다"),
+    "elnino-cheongju-rain": ("elnino", "무역풍의 세기에 따라 태평양의 따뜻한 물이 동서로 움직인다"),
+    "geology-field-survey": ("geology", "학교 주변 지층의 단면 모식도"),
+    "tardiness-probability-map": ("tardy", "쉬는 시간이 짧아질수록 지도가 붉어진다"),
+    "tendon-capstan": ("tendon", "관절을 굽힐수록 손끝까지 전달되는 장력이 지수함수로 줄어든다"),
+    "asset-optimization": ("weber", "베버-페히너 법칙: 만족은 로그로 늘어난다"),
+    "worldcup-fuzzy-analytics": ("voronoi", "선수 위치로 나눈 보로노이 영역과 공간 지배율"),
+    "student-performance-data": ("scatter", "산점도를 그리고 추세선을 구하는 과정"),
+    "upper-limb-statistics": ("bars", "집단별 자료를 정렬해 주요 대상을 찾는 과정"),
+    "ai-debate-orchestrator": ("debate", "세 모델이 차례로 의견을 내고 서로 고친다"),
+    "printer-acoustic-anomaly": ("printer", "출력 소리가 정상 범위를 벗어나면 프린터를 멈춘다"),
+    "cansat-reaction-sphere": ("cansat", "바깥 구를 돌린 반작용으로 안쪽 본체의 방향을 잡는다"),
+    "stepper-gimbal": ("gimbal", "받침이 기울어도 카메라는 수평을 유지한다"),
+    "gymball-antisway": ("sway", "매단 점을 움직여 진자의 흔들림을 줄인다"),
+    "3d-pen-extrusion": ("pen", "손 속도가 바뀌어도 선의 굵기를 일정하게"),
+    "diy-lidar": ("lidar", "거리 센서를 돌리며 각도와 거리를 점으로 찍는다"),
+    "wearable-elbow-stf": ("impact", "충격 때 사람 팔에 전달되는 힘: 강체 관절과 유연 요소"),
+    "wind-tunnel-ai": ("wind", "날개 주위의 흐름과 피토관"),
+    "niti-selective-oxidation": ("oxide", "포물선 속도 법칙: 600 ℃에서는 산화막이 훨씬 빨리 자란다"),
+    "shape-memory-alloy": ("sma", "구부린 와이어가 가열하면 원래 모양으로 돌아간다"),
+    "ilseongjeongsiui": ("stardial", "북극 둘레를 도는 별의 각도로 밤 시각을 읽는 원리"),
+    "feynman-pechakucha": ("feynman", "파인만 도형"),
+}
+
+
+def fsize(n):
+    return f"{n / 1048576:.1f} MB" if n >= 1048576 else f"{max(1, round(n / 1024))} KB"
+
+
 SUBJ = dict(SUBJECTS)
 FEATURED_R = ["cansat-reaction-sphere", "tendon-capstan", "snack-acoustic-ndt"]
 AREA_KO = {"ENGINEERING": "개발 · 제작", "RESEARCH": "탐구"}
@@ -605,9 +646,20 @@ def exhibit_page(r):
         ("results", "결과", (ul(r["results"]) if r["results"] else ph("결과를 적을 자리: 측정값, 그래프, 관찰한 것")) + r.get("extra", "")),
         ("limits", "한계와 피드백", ul(r["limits"]) if r["limits"] else ph("한계와 받은 피드백을 적을 자리")),
         ("next", "다음 단계", ul(r["next"]) if r["next"] else ph("이어서 할 일을 적을 자리")),
-        ("media", "그림 · 사진", ('<div class="fig-grid">' + "".join(f'<figure class="shot"><a href="../../assets/img/research/{r["id"]}/{f}"><img src="../../assets/img/research/{r["id"]}/{f}" alt="{c}" loading="lazy"></a><figcaption>{c}</figcaption></figure>' for f, c in r["figs"]) + "</div>") if r.get("figs") else '<div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div>'),
-        ("docs", "문서", ph("보고서 PDF, 발표 자료, 코드를 내려받게 할 자리")),
     ]
+    media = ""
+    if r["id"] in ANIM:
+        nm, cap = ANIM[r["id"]]
+        media += (f'<figure class="anim-box"><canvas class="anim" data-anim="{nm}" role="img" aria-label="{cap}"></canvas>'
+                  f'<figcaption><span>{cap}</span><button type="button" class="small" data-anim-toggle>멈춤</button></figcaption>'
+                  '<p class="note">원리를 보여 주려고 만든 애니메이션입니다. 실제 측정 자료가 아닙니다.</p></figure>')
+    if r.get("figs"):
+        media += '<div class="fig-grid">' + "".join(f'<figure class="shot"><a href="../../assets/img/research/{r["id"]}/{f}"><img src="../../assets/img/research/{r["id"]}/{f}" alt="{c}" loading="lazy"></a><figcaption>{c}</figcaption></figure>' for f, c in r["figs"]) + "</div>"
+    if media:
+        secs.append(("media", "그림 · 애니메이션", media))
+    if r["id"] in DOCS:
+        rows = "".join(f'<a class="doc" href="../../files/{r["id"]}/{fn}" download><span class="ext">{fn.rsplit(".", 1)[-1].upper()}</span><span class="dn"><b>{lb}</b><span>{fn.split("/")[-1]}</span></span><span class="sz">{fsize(sz)}</span><span class="go">내려받기 ↓</span></a>' for fn, lb, sz in DOCS[r["id"]])
+        secs.append(("docs", "문서", f'<div class="docs">{rows}</div>'))
     toc = "\n        ".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _ in secs)
     body = "\n".join(f"""      <section class="sec" id="{k}" aria-labelledby="h-{k}">
         <div class="sec-head"><span class="label">{n:02d}</span><h2 id="h-{k}">{t}</h2></div>
@@ -625,7 +677,7 @@ def exhibit_page(r):
     <h1>{r["title"]}</h1>
     <p class="lede">{r["summary"]}</p>
     <dl class="specs">{specs}</dl>
-    {f'<div class="actions"><a class="btn primary" href="../../{r["app"]}">시뮬레이션 열기 ↗</a></div>' if r.get("app") else ""}
+    {f'<div class="actions"><a class="btn primary" href="../../{r["app"]}">{r.get("app_label", "시뮬레이션 열기")} ↗</a></div>' if r.get("app") else ""}
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -728,7 +780,7 @@ for rel, html in files.items():
 (ROOT / "files/.gitkeep").write_text("", encoding="utf-8")
 (ROOT / "apps/compass").mkdir(parents=True, exist_ok=True)
 (ROOT / "apps/planner/index.html").write_text(planner_app, encoding="utf-8")
-urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/compass/", "apps/stairs-sim/"] + [k[:-10] for k in files if k.count("/") == 2]
+urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/compass/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://audals420-ui.github.io/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://audals420-ui.github.io/sitemap.xml\n", encoding="utf-8")
 print("built", len(files) + 2, "pages")

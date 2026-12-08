@@ -1,0 +1,377 @@
+/* 탐구 전시용 원리 애니메이션. <canvas class="anim" data-anim="이름">에 그린다.
+   각 함수는 (c, w, h, t, C) = (2D 컨텍스트, 너비, 높이, 시간(초), 색) 을 받는다.
+   실제 측정 자료가 아니라 원리를 보여 주는 그림이다. */
+(function () {
+  "use strict";
+  var TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos, exp = Math.exp;
+  function rnd(i) { var x = sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function line(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+  function dot(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  function ring(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); }
+  function txt(c, s, x, y, col, size, align) { c.fillStyle = col; c.font = (size || 12) + "px 'IBM Plex Mono', monospace"; c.textAlign = align || "left"; c.fillText(s, x, y); }
+  function axes(c, x, y, w, h, C) { c.strokeStyle = C.rule; c.lineWidth = 1; line(c, x, y, x, y + h); line(c, x, y + h, x + w, y + h); }
+  function plot(c, f, x, y, w, h, n) { c.beginPath(); for (var i = 0; i <= n; i++) { var u = i / n, v = f(u); if (i) c.lineTo(x + u * w, y + h - v * h); else c.moveTo(x + u * w, y + h - v * h); } c.stroke(); }
+
+  var A = {};
+
+  /* 봉지과자: 흔들리는 조각과 스펙트럼 */
+  A.snack = function (c, w, h, t, C) {
+    var bx = w * 0.06, bw = w * 0.42, by = h * 0.18, bh = h * 0.64, sh = sin(t * TAU) * w * 0.02;
+    c.strokeStyle = C.ink; c.lineWidth = 1.5; c.strokeRect(bx + sh, by, bw, bh);
+    for (var i = 0; i < 46; i++) {
+      var big = i < 12, r = big ? 9 : 3.5, px = bx + sh + r + rnd(i) * (bw - 2 * r) + sin(t * TAU + i) * (big ? 8 : 16);
+      var py = by + bh - r - Math.abs(sin(t * TAU * (big ? 1 : 1.7) + i * 2.1)) * bh * (big ? 0.25 : 0.55) * rnd(i + 9);
+      c.fillStyle = big ? C.ink : C.muted; dot(c, Math.max(bx + sh + r, Math.min(bx + sh + bw - r, px)), py, r);
+    }
+    var gx = w * 0.56, gw = w * 0.38, gy = h * 0.2, gh = h * 0.6; axes(c, gx, gy, gw, gh, C);
+    for (var k = 0; k < 28; k++) {
+      var amp = (0.25 + 0.75 * rnd(k + 3)) * (0.55 + 0.45 * Math.abs(sin(t * 3 + k * 0.9))) * exp(-k / 26);
+      c.fillStyle = k % 7 === 2 ? C.red : C.ink; c.fillRect(gx + 4 + k * (gw - 8) / 28, gy + gh - amp * gh, (gw - 8) / 28 - 2, amp * gh);
+    }
+    txt(c, "흔들기 · 약 1초 주기", bx, by - 10, C.muted); txt(c, "주파수 성분", gx, gy - 10, C.muted);
+  };
+
+  /* 시과: 돌면서 떨어지는 씨앗 */
+  A.samara = function (c, w, h, t, C) {
+    var T = 6, u = (t % T) / T, x = w * 0.5 + sin(u * TAU) * w * 0.05 + u * w * 0.12, y = h * 0.08 + u * h * 0.8, a = t * 9;
+    c.strokeStyle = C.rule; c.lineWidth = 1; c.beginPath();
+    for (var i = 0; i < 60; i++) { var uu = u - i * 0.006; if (uu < 0) break; var yy = h * 0.08 + uu * h * 0.8, xx = w * 0.5 + sin(uu * TAU) * w * 0.05 + uu * w * 0.12 + cos(a - i * 0.5) * 46; if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.stroke();
+    var wx = cos(a) * 52, wy = sin(a) * 9;
+    c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + wx * 0.5, y + wy - 12, x + wx, y + wy); c.quadraticCurveTo(x + wx * 0.6, y + wy + 8, x, y); c.stroke();
+    c.fillStyle = C.red; dot(c, x - cos(a) * 4, y, 5);
+    c.strokeStyle = C.muted; c.lineWidth = 1;
+    for (var k = 0; k < 5; k++) { var ay = h * (0.2 + k * 0.15), ax = w * 0.08 + ((t * 60 + k * 37) % (w * 0.2)); line(c, ax, ay, ax + 26, ay); line(c, ax + 26, ay, ax + 20, ay - 4); line(c, ax + 26, ay, ax + 20, ay + 4); }
+    txt(c, "옆바람", w * 0.08, h * 0.12, C.muted); txt(c, "자동회전하며 낙하", w * 0.66, h * 0.5, C.muted);
+  };
+
+  /* 케라틴: CO2가 표면에 붙으며 농도가 떨어짐 (5000 → 약 2100 ppm) */
+  A.keratin = function (c, w, h, t, C) {
+    var T = 9, u = Math.min(1, (t % T) / 6), ppm = 2100 + 2900 * exp(-u * 4.2);
+    var sy = h * 0.74; c.fillStyle = C.ink; c.fillRect(w * 0.05, sy, w * 0.52, h * 0.16);
+    c.fillStyle = C.paper; for (var p = 0; p < 9; p++) dot(c, w * (0.09 + p * 0.057), sy + 4, 7);
+    c.strokeStyle = C.red; c.lineWidth = 2; for (var q = 0; q < 9; q++) line(c, w * (0.118 + q * 0.057), sy, w * (0.118 + q * 0.057), sy - 12);
+    for (var i = 0; i < 40; i++) {
+      var stuck = rnd(i) < u * 0.6, x0 = w * (0.07 + rnd(i + 1) * 0.48), y0 = h * (0.1 + rnd(i + 2) * 0.5);
+      var x = stuck ? w * (0.118 + (i % 9) * 0.057) : x0 + sin(t * 1.3 + i) * 14, y = stuck ? sy - 16 - (Math.floor(i / 9) % 2) * 9 : y0 + cos(t * 1.1 + i * 2) * 12;
+      c.fillStyle = stuck ? C.red : C.muted; dot(c, x, y, 3.5);
+    }
+    var gx = w * 0.64, gw = w * 0.3, gy = h * 0.18, gh = h * 0.6; axes(c, gx, gy, gw, gh, C);
+    c.strokeStyle = C.red; c.lineWidth = 2; c.beginPath(); for (var k = 0; k <= 50; k++) { var uu = k / 50 * u, v = (2100 + 2900 * exp(-uu * 4.2)) / 5500; if (k) c.lineTo(gx + uu * gw, gy + gh - v * gh); else c.moveTo(gx + uu * gw, gy + gh - v * gh); } c.stroke();
+    txt(c, Math.round(ppm) + " ppm", gx + gw, gy - 10, C.ink, 16, "right"); txt(c, "챔버 CO₂ 농도", gx, gy - 10, C.muted); txt(c, "아민기 –NH₂", w * 0.05, sy - 34, C.red);
+  };
+
+  /* 태양전지: 광자가 들어와 전자가 흐름 */
+  A.solar = function (c, w, h, t, C) {
+    var L = ["투명 전극", "전자 수송층", "페로브스카이트", "정공 수송층", "전극"], x = w * 0.22, lw = w * 0.56, y = h * 0.2, lh = h * 0.12;
+    for (var i = 0; i < 5; i++) { c.fillStyle = i === 2 ? C.ink : C.panel; c.strokeStyle = C.ink; c.lineWidth = 1; c.fillRect(x, y + i * lh, lw, lh); c.strokeRect(x, y + i * lh, lw, lh); txt(c, L[i], x + lw + 10, y + i * lh + lh * 0.62, C.muted); }
+    for (var k = 0; k < 6; k++) {
+      var u = ((t * 0.5 + k / 6) % 1), px = x + lw * (0.12 + k * 0.15);
+      if (u < 0.5) { c.strokeStyle = C.red; c.lineWidth = 1.5; c.beginPath(); for (var s = 0; s < 14; s++) { var yy = y - 50 + u * 2 * (50 + lh * 2.5) - s * 3; c.lineTo(px + sin(s) * 4, yy); } c.stroke(); }
+      else { var v = (u - 0.5) * 2; c.fillStyle = C.red; dot(c, px, y + lh * 2.5 - v * lh * 2.2, 4); c.strokeStyle = C.ink; ring(c, px + 10, y + lh * 2.5 + v * lh * 2.2, 4); }
+    }
+    txt(c, "빛", x, y - 56, C.red); txt(c, "● 전자   ○ 정공", x, y + lh * 5 + 26, C.muted);
+  };
+
+  /* 뉴런: LIF 모델의 막전위와 스파이크 */
+  A.neuron = function (c, w, h, t, C) {
+    var gx = w * 0.08, gw = w * 0.84, gy = h * 0.14, gh = h * 0.52; axes(c, gx, gy, gw, gh, C);
+    var th = 0.72, v = 0, ref = 0, N = 400, t0 = t * 60, spikes = [];
+    c.strokeStyle = C.rule; c.setLineDash([4, 4]); line(c, gx, gy + gh - th * gh, gx + gw, gy + gh - th * gh); c.setLineDash([]);
+    c.strokeStyle = C.ink; c.lineWidth = 1.6; c.beginPath();
+    for (var i = 0; i < N; i++) {
+      var k = i + Math.floor(t0), I = 0.035 + 0.03 * sin(k * 0.013) + 0.012 * sin(k * 0.21), y;
+      if (ref > 0) { ref--; v = 0; y = 0.05; } else { v += I - v * 0.03; y = v; if (v >= th) { y = 1; v = 0; ref = 9; spikes.push(i); } }
+      var px = gx + i / N * gw, py = gy + gh - y * gh; if (i) c.lineTo(px, py); else c.moveTo(px, py);
+    } c.stroke();
+    c.strokeStyle = C.red; c.lineWidth = 2; spikes.forEach(function (s) { var px = gx + s / N * gw; line(c, px, h * 0.76, px, h * 0.88); });
+    txt(c, "역치", gx + gw - 4, gy + gh - th * gh - 6, C.muted, 12, "right"); txt(c, "막전위", gx, gy - 8, C.muted); txt(c, "스파이크 (역치를 넘을 때만 신호)", gx, h * 0.95, C.red);
+  };
+
+  /* ACTN3: 유전자형별 힘-속도 곡선 */
+  A.actn3 = function (c, w, h, t, C) {
+    var gx = w * 0.12, gw = w * 0.62, gy = h * 0.14, gh = h * 0.66; axes(c, gx, gy, gw, gh, C);
+    var v = 0.5 + 0.5 * sin(t * 0.7), cur = [[0.6, C.ink, "RR"], [0.42, C.muted, "RX"], [0.26, C.red, "XX"]];
+    cur.forEach(function (q, i) {
+      var f = function (u) { return (1 - u) / (1 + u / q[0]) * 0.95; };
+      c.strokeStyle = q[1]; c.lineWidth = 2; plot(c, f, gx, gy, gw, gh, 60);
+      c.fillStyle = q[1]; dot(c, gx + v * gw, gy + gh - f(v) * gh, 5); txt(c, q[2] + "형", gx + gw + 14, gy + 30 + i * 22, q[1], 13);
+    });
+    c.strokeStyle = C.rule; c.setLineDash([3, 4]); line(c, gx + v * gw, gy, gx + v * gw, gy + gh); c.setLineDash([]);
+    txt(c, "힘", gx - 8, gy + 8, C.muted, 12, "right"); txt(c, "수축 속도 →", gx + gw, gy + gh + 20, C.muted, 12, "right"); txt(c, "빠를수록 유전자형 사이의 차이가 커진다", gx, gy - 8, C.muted);
+  };
+
+  /* 뎅기: 네 혈청형과 항체 */
+  A.dengue = function (c, w, h, t, C) {
+    var cx = w * 0.5, cy = h * 0.5, R = Math.min(w, h) * 0.3;
+    for (var i = 0; i < 4; i++) {
+      var a = i * TAU / 4 + t * 0.25, x = cx + cos(a) * R * 1.35, y = cy + sin(a) * R * 0.75, match = i === 0;
+      c.strokeStyle = C.ink; c.lineWidth = 1.5; c.fillStyle = C.panel; c.beginPath(); c.arc(x, y, 26, 0, TAU); c.fill(); c.stroke();
+      for (var s = 0; s < 10; s++) { var b = s * TAU / 10 + t; line(c, x + cos(b) * 26, y + sin(b) * 26, x + cos(b) * 33, y + sin(b) * 33); }
+      txt(c, "DENV-" + (i + 1), x, y + 4, C.ink, 11, "center");
+      var k = 0.5 + 0.5 * sin(t * 1.5 + i), ax = cx + (x - cx) * (0.25 + 0.45 * k), ay = cy + (y - cy) * (0.25 + 0.45 * k);
+      c.strokeStyle = match ? C.ink : C.red; c.lineWidth = 2; line(c, ax, ay, ax - 7, ay - 9); line(c, ax, ay, ax + 7, ay - 9); line(c, ax, ay, ax, ay + 10);
+    }
+    txt(c, "DENV-1 항체", cx, cy + 4, C.muted, 12, "center"); txt(c, "검정: 맞는 혈청형   빨강: 다른 혈청형에는 오히려 감염을 도움 (ADE)", cx, h * 0.95, C.muted, 12, "center");
+  };
+
+  /* 미토콘드리아: 양성자 펌프와 ATP 합성 */
+  A.mito = function (c, w, h, t, C) {
+    var y = h * 0.5; c.fillStyle = C.ink; c.fillRect(w * 0.05, y - 8, w * 0.9, 16);
+    txt(c, "막 사이 공간 (H⁺ 많음)", w * 0.05, y - 70, C.muted); txt(c, "기질", w * 0.05, y + 86, C.muted);
+    for (var p = 0; p < 3; p++) { var px = w * (0.2 + p * 0.16); c.fillStyle = C.panel; c.strokeStyle = C.ink; c.lineWidth = 1.5; c.fillRect(px - 16, y - 22, 32, 44); c.strokeRect(px - 16, y - 22, 32, 44);
+      for (var k = 0; k < 3; k++) { var u = (t * 0.6 + k / 3 + p * 0.2) % 1; c.fillStyle = C.red; dot(c, px, y + 50 - u * 100, 3.5); } }
+    var ax = w * 0.76; c.strokeStyle = C.ink; c.fillStyle = C.panel; c.beginPath(); c.arc(ax, y + 34, 22, 0, TAU); c.fill(); c.stroke(); c.fillRect(ax - 9, y - 26, 18, 44); c.strokeRect(ax - 9, y - 26, 18, 44);
+    for (var s = 0; s < 4; s++) { var a = t * 4 + s * TAU / 4; line(c, ax, y + 34, ax + cos(a) * 22, y + 34 + sin(a) * 22); }
+    for (var j = 0; j < 3; j++) { var uu = (t * 0.8 + j / 3) % 1; c.fillStyle = C.red; dot(c, ax, y - 50 + uu * 70, 3.5); }
+    var f = (t * 0.8) % 1; txt(c, "ATP", ax + 34 + f * 40, y + 40 + f * 20, C.red, 13); txt(c, "전자 전달계", w * 0.2, y + 50 + 30, C.muted); txt(c, "ATP 합성 효소", ax - 40, y - 40, C.muted);
+  };
+
+  /* 지질: 지층 단면과 망치 */
+  A.geology = function (c, w, h, t, C) {
+    var L = [["충적층", C.panel], ["청주 화강암", C.muted], ["문주리층 · 천매암", C.ink]], y0 = h * 0.3;
+    c.fillStyle = L[2][1]; c.beginPath(); c.moveTo(w * 0.45, h * 0.9); c.lineTo(w * 0.62, y0 + 10); c.lineTo(w * 0.95, y0 - 40 + sin(t) * 2); c.lineTo(w * 0.95, h * 0.9); c.fill();
+    c.fillStyle = L[1][1]; c.beginPath(); c.moveTo(w * 0.05, h * 0.9); c.lineTo(w * 0.05, y0 + 30); c.quadraticCurveTo(w * 0.3, y0 - 50, w * 0.62, y0 + 10); c.lineTo(w * 0.45, h * 0.9); c.fill();
+    c.fillStyle = L[0][1]; c.strokeStyle = C.ink; c.lineWidth = 1; c.beginPath(); c.moveTo(w * 0.28, y0 + 4); c.quadraticCurveTo(w * 0.45, y0 + 50, w * 0.62, y0 + 10); c.quadraticCurveTo(w * 0.45, y0 + 4, w * 0.28, y0 + 4); c.fill(); c.stroke();
+    c.strokeStyle = C.paper; for (var i = 0; i < 9; i++) line(c, w * (0.66 + i * 0.035), h * 0.9, w * (0.72 + i * 0.035), y0 - 10);
+    txt(c, "청주 화강암", w * 0.12, h * 0.7, C.paper, 13); txt(c, "문주리층 · 천매암", w * 0.7, h * 0.8, C.paper, 13); txt(c, "충적층 (평야)", w * 0.36, y0 - 6, C.ink, 12);
+    var sx = w * (0.1 + 0.8 * ((t * 0.08) % 1)); c.strokeStyle = C.red; c.lineWidth = 2; line(c, sx, y0 - 70, sx, y0 - 40); line(c, sx - 8, y0 - 70, sx + 8, y0 - 70); txt(c, "조사 지점", sx + 12, y0 - 60, C.red);
+  };
+
+  /* 엘니뇨: 태평양의 따뜻한 물이 동쪽으로 이동 */
+  A.elnino = function (c, w, h, t, C) {
+    var u = 0.5 + 0.5 * sin(t * 0.5), y = h * 0.42, x0 = w * 0.08, x1 = w * 0.92;
+    c.fillStyle = C.ink; c.fillRect(x0, y, x1 - x0, h * 0.4);
+    var wx = x0 + (x1 - x0) * (0.12 + 0.5 * u); c.fillStyle = C.red; c.beginPath(); c.ellipse(wx, y + 14, (x1 - x0) * 0.2, 26, 0, 0, TAU); c.fill();
+    c.strokeStyle = C.muted; c.lineWidth = 1.5; var dir = u > 0.5 ? 1 : -1, len = 30 + 40 * Math.abs(u - 0.5) * 2;
+    for (var i = 0; i < 4; i++) { var ax = w * (0.25 + i * 0.16), ay = y - 40; line(c, ax, ay, ax + dir * len, ay); line(c, ax + dir * len, ay, ax + dir * (len - 7), ay - 5); line(c, ax + dir * len, ay, ax + dir * (len - 7), ay + 5); }
+    txt(c, "서태평양", x0, y - 70, C.muted); txt(c, "동태평양", x1, y - 70, C.muted, 12, "right"); txt(c, u > 0.5 ? "엘니뇨: 무역풍이 약해져 따뜻한 물이 동쪽으로" : "라니냐: 무역풍이 강해져 따뜻한 물이 서쪽으로", w * 0.5, h * 0.94, C.ink, 13, "center");
+    txt(c, "ONI " + ((u - 0.5) * 4).toFixed(1), wx, y + 18, C.paper, 13, "center");
+  };
+
+  /* 지각확률지도: 격자 위 확률과 최단 경로 */
+  A.tardy = function (c, w, h, t, C) {
+    var nx = 24, ny = 10, cw = w * 0.88 / nx, ch = h * 0.6 / ny, ox = w * 0.06, oy = h * 0.14, br = 3 + 4 * (0.5 + 0.5 * sin(t * 0.4));
+    for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) {
+      if ((j > 1 && j < 5 || j > 5 && j < 9) && i % 6 !== 5) continue;
+      var d = (i + Math.abs(j - 5)) / (nx + 5), p = Math.max(0, Math.min(1, (d * 3.4 - (br - 2.6) / 4.4) * 1.2));
+      c.globalAlpha = 0.12 + 0.88 * p; c.fillStyle = C.red; c.fillRect(ox + i * cw, oy + j * ch, cw - 1, ch - 1); c.globalAlpha = 1;
+      c.strokeStyle = C.rule; c.lineWidth = 0.5; c.strokeRect(ox + i * cw, oy + j * ch, cw - 1, ch - 1);
+    }
+    var u = (t * 0.12) % 1, px = ox + u * (nx - 1) * cw + cw / 2, py = oy + 5 * ch + ch / 2;
+    c.strokeStyle = C.ink; c.lineWidth = 2; line(c, ox + cw / 2, py, px, py); c.fillStyle = C.ink; dot(c, px, py, 5);
+    txt(c, "쉬는 시간 " + br.toFixed(1) + "분", ox, oy - 10, C.ink, 14); txt(c, "칸이 진할수록 그 칸까지 가서 늦을 확률이 큼", ox, oy + ny * ch + 22, C.muted);
+  };
+
+  /* 텐던: 관절을 지날 때마다 줄어드는 장력 */
+  A.tendon = function (c, w, h, t, C) {
+    var th = (0.5 + 0.5 * sin(t * 0.8)) * Math.PI / 2, mu = 0.25, x = w * 0.1, y = h * 0.62, a = 0, L = w * 0.13, T = 1;
+    c.lineCap = "round";
+    for (var i = 0; i < 4; i++) {
+      var nx = x + cos(a) * L, ny = y - sin(a) * L;
+      c.strokeStyle = C.ink; c.lineWidth = 16; line(c, x, y, nx, ny);
+      c.strokeStyle = C.red; c.lineWidth = 1 + 5 * T; line(c, x, y - 0, nx, ny);
+      if (i < 3) { c.fillStyle = C.panel; c.strokeStyle = C.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(nx, ny, 9, 0, TAU); c.fill(); c.stroke(); a += th; T *= exp(-mu * th); }
+      x = nx; y = ny;
+    }
+    c.lineCap = "butt";
+    var gx = w * 0.64, gy = h * 0.2, gh = h * 0.56, bw = w * 0.06; axes(c, gx, gy, w * 0.3, gh, C); T = 1;
+    for (var k = 0; k < 4; k++) { c.fillStyle = k === 3 ? C.red : C.ink; c.fillRect(gx + 10 + k * (bw + 8), gy + gh - T * gh, bw, T * gh); txt(c, Math.round(T * 100) + "%", gx + 10 + k * (bw + 8) + bw / 2, gy + gh - T * gh - 6, C.ink, 11, "center"); T *= exp(-mu * th); }
+    txt(c, "관절 꺾임각 " + Math.round(th * 180 / Math.PI) + "° · μ = 0.25", w * 0.08, h * 0.14, C.ink, 13); txt(c, "모터 쪽 → 손끝", gx, gy + gh + 20, C.muted);
+  };
+
+  /* 베버-페히너: 로그 곡선 */
+  A.weber = function (c, w, h, t, C) {
+    var gx = w * 0.12, gw = w * 0.76, gy = h * 0.14, gh = h * 0.64; axes(c, gx, gy, gw, gh, C);
+    var f = function (u) { return Math.log(1 + u * 9) / Math.log(10); }, u = 0.5 + 0.5 * sin(t * 0.6);
+    c.strokeStyle = C.ink; c.lineWidth = 2; plot(c, f, gx, gy, gw, gh, 80);
+    var px = gx + u * gw, py = gy + gh - f(u) * gh, du = 0.1, dy = (f(Math.min(1, u + du)) - f(u)) * gh;
+    c.fillStyle = C.red; dot(c, px, py, 6); c.strokeStyle = C.red; c.lineWidth = 1.5; line(c, px, py, px + du * gw, py); line(c, px + du * gw, py, px + du * gw, py - dy);
+    txt(c, "+" + (dy / gh * 100).toFixed(1), px + du * gw + 6, py - dy / 2 + 4, C.red); txt(c, "만족 S", gx - 8, gy + 8, C.muted, 12, "right"); txt(c, "쓴 돈 I →", gx + gw, gy + gh + 20, C.muted, 12, "right");
+    txt(c, "같은 만큼 더 써도 늘어나는 만족은 점점 줄어든다", gx, gy - 8, C.muted);
+  };
+
+  /* 월드컵: 움직이는 선수들의 보로노이 영역 */
+  A.voronoi = function (c, w, h, t, C) {
+    var ox = w * 0.08, oy = h * 0.1, fw = w * 0.84, fh = h * 0.74, P = [], s = 12;
+    for (var i = 0; i < 14; i++) P.push([ox + fw * (0.5 + 0.42 * sin(t * (0.15 + rnd(i) * 0.25) + i * 1.9)), oy + fh * (0.5 + 0.42 * cos(t * (0.12 + rnd(i + 5) * 0.2) + i * 2.3)), i % 2]);
+    var cnt = 0, tot = 0;
+    for (var x = ox; x < ox + fw; x += s) for (var y = oy; y < oy + fh; y += s) {
+      var b = 0, bd = 1e9; for (var k = 0; k < P.length; k++) { var d = (P[k][0] - x) * (P[k][0] - x) + (P[k][1] - y) * (P[k][1] - y); if (d < bd) { bd = d; b = k; } }
+      tot++; if (P[b][2]) { cnt++; c.globalAlpha = 0.22; c.fillStyle = C.red; c.fillRect(x, y, s, s); c.globalAlpha = 1; }
+    }
+    c.strokeStyle = C.ink; c.lineWidth = 1.5; c.strokeRect(ox, oy, fw, fh); line(c, ox + fw / 2, oy, ox + fw / 2, oy + fh); ring(c, ox + fw / 2, oy + fh / 2, fh * 0.16);
+    P.forEach(function (p) { c.fillStyle = p[2] ? C.red : C.ink; dot(c, p[0], p[1], 5); });
+    txt(c, "공간 지배율  빨강 " + Math.round(cnt / tot * 100) + "% · 검정 " + (100 - Math.round(cnt / tot * 100)) + "%", ox, oy + fh + 22, C.ink, 13);
+  };
+
+  /* 데이터: 산점도와 추세선 */
+  A.scatter = function (c, w, h, t, C) {
+    var gx = w * 0.12, gw = w * 0.76, gy = h * 0.14, gh = h * 0.64; axes(c, gx, gy, gw, gh, C);
+    var n = Math.floor(((t * 14) % 110)), sx = 0, sy = 0, sxx = 0, sxy = 0, m = Math.min(n, 80);
+    for (var i = 0; i < m; i++) { var x = rnd(i), y = 0.5 - 0.08 * (x - 0.5) + (rnd(i + 50) - 0.5) * 0.6; c.fillStyle = C.ink; c.globalAlpha = 0.7; dot(c, gx + x * gw, gy + gh - y * gh, 3.5); c.globalAlpha = 1; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+    if (m > 3) { var b = (m * sxy - sx * sy) / (m * sxx - sx * sx), a = (sy - b * sx) / m; c.strokeStyle = C.red; c.lineWidth = 2; line(c, gx, gy + gh - a * gh, gx + gw, gy + gh - (a + b) * gh); txt(c, "n = " + m, gx + gw, gy - 8, C.muted, 12, "right"); }
+    txt(c, "수면 시간", gx - 8, gy + 8, C.muted, 12, "right"); txt(c, "공부 시간 →", gx + gw, gy + gh + 20, C.muted, 12, "right"); txt(c, "점을 찍고 추세선을 긋는 과정 (예시 점)", gx, gy - 8, C.muted);
+  };
+
+  /* 통계: 막대가 자라고 순위가 정해짐 */
+  A.bars = function (c, w, h, t, C) {
+    var gx = w * 0.2, gw = w * 0.7, gy = h * 0.14, n = 7, bh = h * 0.08, u = Math.min(1, (t % 7) / 3);
+    for (var i = 0; i < n; i++) { var v = (0.95 - i * 0.12) * u, y = gy + i * (bh + 6); c.fillStyle = i === 0 ? C.red : C.ink; c.globalAlpha = i === 0 ? 1 : 0.85 - i * 0.09; c.fillRect(gx, y, v * gw, bh); c.globalAlpha = 1; txt(c, "집단 " + String.fromCharCode(65 + i), gx - 10, y + bh * 0.65, C.muted, 12, "right"); }
+    c.strokeStyle = C.rule; line(c, gx, gy - 6, gx, gy + n * (bh + 6));
+    txt(c, "불편을 겪는 사람이 많은 집단부터 정렬 (예시 막대)", gx, gy + n * (bh + 6) + 20, C.muted);
+  };
+
+  /* 세 AI 토론 */
+  A.debate = function (c, w, h, t, C) {
+    var cx = w * 0.5, cy = h * 0.5, R = Math.min(w, h) * 0.3, N = ["모델 A", "모델 B", "모델 C"], P = [];
+    for (var i = 0; i < 3; i++) P.push([cx + cos(-Math.PI / 2 + i * TAU / 3) * R * 1.5, cy + sin(-Math.PI / 2 + i * TAU / 3) * R]);
+    c.strokeStyle = C.rule; c.lineWidth = 1; for (var k = 0; k < 3; k++) line(c, P[k][0], P[k][1], P[(k + 1) % 3][0], P[(k + 1) % 3][1]);
+    var step = Math.floor(t * 0.7) % 3, u = (t * 0.7) % 1, a = P[step], b = P[(step + 1) % 3];
+    c.fillStyle = C.red; dot(c, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 6);
+    P.forEach(function (p, i) { c.fillStyle = C.panel; c.strokeStyle = i === step ? C.red : C.ink; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 30, 0, TAU); c.fill(); c.stroke(); txt(c, N[i], p[0], p[1] + 4, C.ink, 11, "center"); });
+    txt(c, "과제", cx, cy + 4, C.muted, 13, "center"); txt(c, ["의견 제시", "반박과 수정", "종합"][step], cx, h * 0.94, C.ink, 13, "center");
+  };
+
+  /* 3D프린터: 층을 쌓으며 소리를 감시 */
+  A.printer = function (c, w, h, t, C) {
+    var T = 10, u = (t % T) / T, bx = w * 0.08, bw = w * 0.36, by = h * 0.78, layers = Math.floor(u * 14), bad = u > 0.62;
+    c.strokeStyle = C.ink; c.lineWidth = 1.5; line(c, bx - 10, by, bx + bw + 10, by);
+    for (var i = 0; i < layers; i++) { c.fillStyle = C.ink; c.fillRect(bx + bw * 0.2, by - (i + 1) * 9, bw * 0.6, 7); }
+    var nx = bad ? bx + bw * 0.5 : bx + bw * (0.2 + 0.6 * ((t * 1.3) % 1)), nyy = by - (layers + 1) * 9 - 12; c.fillStyle = C.muted; c.fillRect(nx - 7, nyy - 22, 14, 22); c.beginPath(); c.moveTo(nx - 7, nyy); c.lineTo(nx + 7, nyy); c.lineTo(nx, nyy + 10); c.fill();
+    if (bad) { c.strokeStyle = C.red; c.lineWidth = 1.5; for (var s = 0; s < 5; s++) { c.beginPath(); c.moveTo(nx, nyy + 10); c.bezierCurveTo(nx + 30 * sin(s * 2.1), nyy + 20, nx - 40 * cos(s * 1.7), nyy - 10 - s * 6, nx + 50 * sin(s * 3 + 1), nyy + 6 - s * 4); c.stroke(); } }
+    var gx = w * 0.54, gw = w * 0.4, gy = h * 0.18, gh = h * 0.5; axes(c, gx, gy, gw, gh, C);
+    c.strokeStyle = C.rule; c.setLineDash([4, 4]); line(c, gx, gy + gh * 0.3, gx + gw, gy + gh * 0.3); c.setLineDash([]);
+    c.strokeStyle = bad ? C.red : C.ink; c.lineWidth = 1.5; c.beginPath();
+    for (var k = 0; k <= 80; k++) { var uu = k / 80 * u, e = 0.25 + 0.07 * sin(uu * 90) + (uu > 0.55 ? Math.min(0.5, (uu - 0.55) * 6) : 0); if (k) c.lineTo(gx + uu * gw, gy + gh - e * gh); else c.moveTo(gx + uu * gw, gy + gh - e * gh); } c.stroke();
+    txt(c, "정상 소리와의 차이", gx, gy - 8, C.muted); txt(c, "기준", gx + gw, gy + gh * 0.3 - 6, C.muted, 12, "right"); txt(c, bad ? "이상 감지 → 출력 정지" : "정상 출력", gx, gy + gh + 26, bad ? C.red : C.ink, 14);
+  };
+
+  /* 캔위성: 바깥 구와 안쪽 본체가 반대로 회전 */
+  A.cansat = function (c, w, h, t, C) {
+    var cx = w * 0.3, cy = h * 0.52, R = Math.min(w * 0.22, h * 0.36), on = (t % 12) > 4, wo = on ? t * 2.2 : t * 0.6, err = on ? 60 * exp(-((t % 12) - 4) * 0.9) : 60 * sin(t * 0.6);
+    c.strokeStyle = C.muted; c.lineWidth = 1; line(c, cx, cy - R - 40, cx, cy - R); line(c, cx, cy - R - 40, cx - 30, cy - R - 70); line(c, cx, cy - R - 40, cx + 30, cy - R - 70);
+    c.strokeStyle = C.ink; c.lineWidth = 2; ring(c, cx, cy, R); c.lineWidth = 1;
+    for (var i = 0; i < 12; i++) { var a = wo + i * TAU / 12; line(c, cx + cos(a) * R * 0.9, cy + sin(a) * R * 0.9, cx + cos(a) * R, cy + sin(a) * R); }
+    var ai = err * Math.PI / 180; c.fillStyle = C.panel; c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, R * 0.58, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = C.red; c.lineWidth = 3; line(c, cx, cy, cx + sin(ai) * R * 0.5, cy - cos(ai) * R * 0.5); c.strokeStyle = C.rule; c.lineWidth = 1; c.setLineDash([4, 4]); line(c, cx, cy, cx, cy - R * 0.56); c.setLineDash([]);
+    var gx = w * 0.6, gw = w * 0.34, gy = h * 0.2, gh = h * 0.5; axes(c, gx, gy, gw, gh, C); c.strokeStyle = C.rule; line(c, gx, gy + gh / 2, gx + gw, gy + gh / 2);
+    var tt = t % 12; c.strokeStyle = C.red; c.lineWidth = 2; c.beginPath(); for (var k = 0; k <= 90; k++) { var s = k / 90 * tt, e = s > 4 ? 60 * exp(-(s - 4) * 0.9) : 60 * sin((t - tt + s) * 0.6); var px = gx + s / 12 * gw, py = gy + gh / 2 - e / 90 * gh / 2; if (k) c.lineTo(px, py); else c.moveTo(px, py); } c.stroke();
+    txt(c, on ? "PID 제어 켬" : "제어 없음", gx, gy - 10, on ? C.red : C.muted, 14); txt(c, "본체 방위 오차", gx, gy + gh + 20, C.muted); txt(c, "바깥 구(회전체)", cx, cy + R + 22, C.muted, 12, "center");
+  };
+
+  /* 짐벌: 받침이 기울어도 카메라는 수평 */
+  A.gimbal = function (c, w, h, t, C) {
+    var cx = w * 0.5, cy = h * 0.6, a = 0.35 * sin(t * 1.4) + 0.12 * sin(t * 3.7), e = 0.03 * sin(t * 9);
+    c.save(); c.translate(cx, cy); c.rotate(a); c.fillStyle = C.ink; c.fillRect(-w * 0.2, 0, w * 0.4, 14); c.fillRect(-6, -70, 12, 70); c.restore();
+    var px = cx + sin(a) * 70, py = cy - cos(a) * 70; c.save(); c.translate(px, py); c.rotate(e);
+    c.fillStyle = C.panel; c.strokeStyle = C.red; c.lineWidth = 2; c.fillRect(-34, -22, 68, 44); c.strokeRect(-34, -22, 68, 44); ring(c, 0, 0, 12); c.restore();
+    c.strokeStyle = C.rule; c.setLineDash([4, 4]); line(c, w * 0.15, py, w * 0.85, py); c.setLineDash([]);
+    txt(c, "받침 기울기 " + (a * 57.3).toFixed(0) + "°", w * 0.12, h * 0.16, C.ink, 14); txt(c, "카메라 오차 " + (e * 57.3).toFixed(1) + "°", w * 0.12, h * 0.16 + 22, C.red, 14);
+  };
+
+  /* 짐볼: 매단 점을 움직여 흔들림을 줄임 */
+  A.sway = function (c, w, h, t, C) {
+    var T = 10, tt = t % T, on = tt > 4, L = h * 0.5, th = on ? 0.5 * cos(2.2 * 4) * exp(-(tt - 4) * 0.9) * cos((tt - 4) * 2.2) : 0.5 * cos(2.2 * tt), cart = on ? -th * 90 : 0;
+    var x0 = w * 0.5 + cart, y0 = h * 0.14, bx = x0 + sin(th) * L, by = y0 + cos(th) * L;
+    c.strokeStyle = C.ink; c.lineWidth = 2; line(c, w * 0.15, y0, w * 0.85, y0); c.fillStyle = C.ink; c.fillRect(x0 - 22, y0 - 10, 44, 16);
+    c.lineWidth = 1.5; line(c, x0, y0, bx, by); c.fillStyle = C.panel; c.strokeStyle = C.red; c.lineWidth = 2; c.beginPath(); c.arc(bx, by, 28, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = C.muted; c.lineWidth = 1; c.setLineDash([3, 5]); line(c, w * 0.12, h * 0.9, bx, by); c.setLineDash([]); c.fillStyle = C.muted; c.fillRect(w * 0.08, h * 0.87, 22, 14);
+    txt(c, on ? "PD 제어 켬: 매단 점이 움직여 흔들림을 줄임" : "제어 없음", w * 0.5, h * 0.96, on ? C.red : C.muted, 13, "center"); txt(c, "카메라", w * 0.08, h * 0.85, C.muted);
+  };
+
+  /* 3D펜: 속도가 바뀌어도 굵기를 일정하게 */
+  A.pen = function (c, w, h, t, C) {
+    var y1 = h * 0.32, y2 = h * 0.68, x0 = w * 0.08, x1 = w * 0.92, u = (t * 0.12) % 1, n = 160;
+    function sp(x) { return Math.max(0.55, 1 + 0.45 * sin(x * 14) + 0.2 * sin(x * 37)); }
+    for (var i = 0; i < n * u; i++) { var x = i / n, th = 5 / sp(x); c.fillStyle = C.muted; c.fillRect(x0 + x * (x1 - x0), y1 - th, (x1 - x0) / n + 1, th * 2); c.fillStyle = C.ink; c.fillRect(x0 + x * (x1 - x0), y2 - 5 - 0.5 * sin(x * 60), (x1 - x0) / n + 1, 10); }
+    var px = x0 + u * (x1 - x0); c.fillStyle = C.red; [y1, y2].forEach(function (y) { c.beginPath(); c.moveTo(px, y - 8); c.lineTo(px - 8, y - 34); c.lineTo(px + 8, y - 34); c.fill(); });
+    txt(c, "제어 없음: 빨리 움직이면 가늘어짐", x0, y1 - 44, C.muted); txt(c, "굵기 제어: 압출량을 속도에 맞춤", x0, y2 - 44, C.ink); txt(c, "손 속도 " + sp(u).toFixed(1) + "×", x1, h * 0.94, C.red, 13, "right");
+  };
+
+  /* 라이다: 돌면서 주변을 점으로 */
+  A.lidar = function (c, w, h, t, C) {
+    var cx = w * 0.5, cy = h * 0.52, S = Math.min(w * 0.4, h * 0.42), a = t * 2.4;
+    function wall(b) { var cb = Math.abs(cos(b)), sb = Math.abs(sin(b)), r = Math.min(1.5 / (cb + 1e-6), 1 / (sb + 1e-6)); var bx = cos(b) * 0.9 - 0.6, by = sin(b) * 0.9 + 0.3; return r; }
+    c.strokeStyle = C.rule; c.lineWidth = 1; c.strokeRect(cx - 1.5 * S, cy - S, 3 * S, 2 * S);
+    for (var i = 0; i < 120; i++) { var b = a - i * 0.045, age = i / 120, r = wall(b) * S; c.globalAlpha = 1 - age; c.fillStyle = C.ink; dot(c, cx + cos(b) * r, cy + sin(b) * r, 2.5); } c.globalAlpha = 1;
+    var r0 = wall(a) * S; c.strokeStyle = C.red; c.lineWidth = 1.5; line(c, cx, cy, cx + cos(a) * r0, cy + sin(a) * r0); c.fillStyle = C.red; dot(c, cx + cos(a) * r0, cy + sin(a) * r0, 4);
+    c.fillStyle = C.ink; dot(c, cx, cy, 8); txt(c, "각도 " + Math.round((((a % TAU) + TAU) % TAU) * 57.3) + "° · 거리 " + (wall(a) * 2).toFixed(2) + " m", w * 0.06, h * 0.1, C.ink, 13);
+  };
+
+  /* 팔꿈치: 충격 때 전달되는 힘 (강체와 유연 관절) */
+  A.impact = function (c, w, h, t, C) {
+    var gx = w * 0.12, gw = w * 0.78, gy = h * 0.14, gh = h * 0.64, u = Math.min(1, (t % 6) / 3.5); axes(c, gx, gy, gw, gh, C);
+    var f1 = function (x) { return x < 0.08 ? 0 : 0.95 * exp(-Math.pow((x - 0.14) / 0.035, 2)) + 0.25 * exp(-(x - 0.14) * 9) * Math.abs(sin((x - 0.14) * 60)) * (x > 0.14); };
+    var f2 = function (x) { return x < 0.08 ? 0 : 0.3 * exp(-Math.pow((x - 0.3) / 0.14, 2)); };
+    [[f1, C.red, "강체 관절"], [f2, C.ink, "유연 요소(SMA · STF)"]].forEach(function (q, i) { c.strokeStyle = q[1]; c.lineWidth = 2; c.beginPath(); for (var k = 0; k <= 200 * u; k++) { var x = k / 200, y = q[0](x); if (k) c.lineTo(gx + x * gw, gy + gh - y * gh); else c.moveTo(gx + x * gw, gy + gh - y * gh); } c.stroke(); txt(c, q[2], gx + gw * 0.62, gy + 24 + i * 22, q[1], 13); });
+    txt(c, "사람 팔에 전달되는 힘", gx, gy - 8, C.muted); txt(c, "시간 →", gx + gw, gy + gh + 20, C.muted, 12, "right");
+  };
+
+  /* 풍동: 날개 주위 흐름 */
+  A.wind = function (c, w, h, t, C) {
+    var cx = w * 0.45, cy = h * 0.5, ch = w * 0.3;
+    c.strokeStyle = C.muted; c.lineWidth = 1;
+    for (var i = 0; i < 11; i++) { var y0 = h * (0.14 + i * 0.072); c.beginPath(); for (var x = w * 0.04; x < w * 0.96; x += 6) { var dx = (x - cx) / ch, dy = (y0 - cy) / ch, g = exp(-dx * dx * 2.2) , y = y0 + (dy >= -0.02 ? -1 : 1) * g * 26 * exp(-Math.abs(dy) * 3.5) - g * 8; var ph = ((x - t * 90 - i * 23) % 40 + 40) % 40; if (ph < 26) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
+    c.fillStyle = C.ink; c.beginPath(); c.moveTo(cx - ch / 2, cy); c.bezierCurveTo(cx - ch / 2, cy - 34, cx + ch * 0.1, cy - 30, cx + ch / 2, cy + 6); c.bezierCurveTo(cx + ch * 0.1, cy + 10, cx - ch / 2, cy + 14, cx - ch / 2, cy); c.fill();
+    c.strokeStyle = C.red; c.lineWidth = 2; line(c, w * 0.86, cy - 50, w * 0.86, cy + 50); line(c, w * 0.86, cy, w * 0.94, cy);
+    txt(c, "피토관", w * 0.86, cy - 58, C.red, 12, "center"); txt(c, "연기 흐름 + 압력 자료 → AI가 해석", w * 0.06, h * 0.94, C.muted);
+  };
+
+  /* NiTi: 온도에 따른 산화막 성장 (포물선 법칙) */
+  A.oxide = function (c, w, h, t, C) {
+    var gx = w * 0.12, gw = w * 0.5, gy = h * 0.14, gh = h * 0.64, u = Math.min(1, (t % 8) / 5); axes(c, gx, gy, gw, gh, C);
+    [[0.06, C.ink, "500 ℃"], [0.9, C.red, "600 ℃"]].forEach(function (q, i) { c.strokeStyle = q[1]; c.lineWidth = 2; c.beginPath(); for (var k = 0; k <= 100 * u; k++) { var x = k / 100, y = Math.min(1, Math.sqrt(q[0] * x)); if (k) c.lineTo(gx + x * gw, gy + gh - y * gh); else c.moveTo(gx + x * gw, gy + gh - y * gh); } c.stroke(); txt(c, q[2], gx + gw + 8, gy + gh - Math.min(1, Math.sqrt(q[0] * u)) * gh + 4, q[1], 13); });
+    var sx = w * 0.74, sw = w * 0.2, sy = h * 0.3, th = Math.sqrt(0.9 * u) * 40;
+    c.fillStyle = C.muted; c.fillRect(sx, sy + 40, sw, h * 0.3); c.fillStyle = C.red; c.fillRect(sx, sy + 40 - th, sw, th);
+    txt(c, "TiO₂ 막", sx, sy + 30 - th, C.red); txt(c, "NiTi", sx + sw / 2, sy + 40 + h * 0.16, C.paper, 13, "center"); txt(c, "산화막 두께", gx, gy - 8, C.muted); txt(c, "가열 시간 →", gx + gw, gy + gh + 20, C.muted, 12, "right");
+  };
+
+  /* 형상기억합금: 구부렸다가 가열하면 돌아옴 */
+  A.sma = function (c, w, h, t, C) {
+    var T = 9, tt = t % T, bend = tt < 3 ? tt / 3 : tt < 5 ? 1 : tt < 7.5 ? 1 - (tt - 5) / 2.5 : 0, hot = tt >= 5 && tt < 8, x0 = w * 0.15, x1 = w * 0.85, y = h * 0.5;
+    c.strokeStyle = hot ? C.red : C.ink; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); for (var i = 0; i <= 60; i++) { var u = i / 60, yy = y + bend * sin(u * TAU * 2) * h * 0.2 * u; if (i) c.lineTo(x0 + u * (x1 - x0), yy); else c.moveTo(x0 + u * (x1 - x0), yy); } c.stroke(); c.lineCap = "butt";
+    if (hot) { c.strokeStyle = C.red; c.lineWidth = 1.5; for (var k = 0; k < 6; k++) { var fx = w * (0.22 + k * 0.11), fy = h * 0.86 - ((t * 60 + k * 17) % 40); line(c, fx, fy, fx + 4 * sin(t * 6 + k), fy - 14); } }
+    txt(c, tt < 3 ? "낮은 온도: 구부림 (마르텐사이트)" : tt < 5 ? "구부러진 채 유지" : tt < 8 ? "가열: 원래 모양으로 (오스테나이트)" : "모양 회복", w * 0.5, h * 0.14, hot ? C.red : C.ink, 14, "center");
+  };
+
+  /* 일성정시의: 북극성 둘레를 도는 별로 시각 재기 */
+  A.stardial = function (c, w, h, t, C) {
+    var cx = w * 0.5, cy = h * 0.52, R = Math.min(w, h) * 0.36, a = t * 0.25;
+    c.strokeStyle = C.ink; c.lineWidth = 2; ring(c, cx, cy, R); c.lineWidth = 1; ring(c, cx, cy, R * 0.82);
+    for (var i = 0; i < 12; i++) { var b = i * TAU / 12 - Math.PI / 2; line(c, cx + cos(b) * R * 0.82, cy + sin(b) * R * 0.82, cx + cos(b) * R, cy + sin(b) * R); txt(c, "자축인묘진사오미신유술해"[i], cx + cos(b + TAU / 24) * R * 0.91, cy + sin(b + TAU / 24) * R * 0.91 + 4, C.muted, 12, "center"); }
+    c.fillStyle = C.red; dot(c, cx, cy, 4); txt(c, "북극", cx + 8, cy - 8, C.red);
+    for (var s = 0; s < 7; s++) { var r = R * (0.3 + rnd(s) * 0.4), d = a + rnd(s + 3) * 1.2; c.fillStyle = C.ink; dot(c, cx + cos(d) * r, cy + sin(d) * r, 2.5); }
+    c.strokeStyle = C.red; c.lineWidth = 1.5; line(c, cx, cy, cx + cos(a + 0.6) * R, cy + sin(a + 0.6) * R);
+    txt(c, "별이 북극 둘레를 도는 각도로 밤 시각을 읽는다", cx, h * 0.97, C.muted, 12, "center");
+  };
+
+  /* 파인만 도형 */
+  A.feynman = function (c, w, h, t, C) {
+    var u = Math.min(1, (t % 7) / 4), x1 = w * 0.36, x2 = w * 0.64, y = h * 0.5, d = h * 0.28;
+    function seg(ax, ay, bx, by, p) { if (p <= 0) return; p = Math.min(1, p); c.strokeStyle = C.ink; c.lineWidth = 2; line(c, ax, ay, ax + (bx - ax) * p, ay + (by - ay) * p); }
+    seg(x1 - d, y - d, x1, y, u * 4); seg(x1, y, x1 - d, y + d, u * 4 - 1); seg(x2, y, x2 + d, y - d, u * 4 - 2); seg(x2 + d, y + d, x2, y, u * 4 - 2);
+    var p = Math.max(0, Math.min(1, u * 4 - 3)); c.strokeStyle = C.red; c.lineWidth = 2; c.beginPath(); for (var i = 0; i <= 80 * p; i++) { var x = x1 + (x2 - x1) * i / 80, yy = y + sin(i / 80 * TAU * 5 + t * 4) * 9; if (i) c.lineTo(x, yy); else c.moveTo(x, yy); } c.stroke();
+    c.fillStyle = C.ink; dot(c, x1, y, 4); if (u > 0.5) dot(c, x2, y, 4);
+    txt(c, "e⁻", x1 - d - 18, y - d, C.ink, 14); txt(c, "e⁻", x1 - d - 18, y + d + 6, C.ink, 14); txt(c, "γ", (x1 + x2) / 2, y - 18, C.red, 16, "center"); txt(c, "파인만 도형: 두 전자가 광자를 주고받는다", w * 0.5, h * 0.94, C.muted, 12, "center");
+  };
+
+  /* ---------- 실행 ---------- */
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function colors() { var s = getComputedStyle(document.documentElement), g = function (n) { return s.getPropertyValue(n).trim(); }; return { ink: g("--ink"), red: g("--red"), muted: g("--muted"), rule: g("--rule"), panel: g("--panel"), paper: g("--paper") }; }
+  Array.prototype.forEach.call(document.querySelectorAll("canvas.anim"), function (cv) {
+    var fn = A[cv.getAttribute("data-anim")]; if (!fn) return;
+    var c = cv.getContext("2d"), vis = true, t0 = performance.now(), run = !reduce, raf = 0;
+    function frame(now) {
+      var d = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+      c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); c.globalAlpha = 1; c.setLineDash([]); c.lineCap = "butt";
+      if (w > 0) fn(c, w, h, reduce ? 2.4 : (now - t0) / 1000, colors());
+      if (run && vis) raf = requestAnimationFrame(frame);
+    }
+    function start() { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) start(); }).observe(cv); else start();
+    window.addEventListener("resize", start);
+    var btn = cv.parentNode.querySelector("[data-anim-toggle]");
+    if (btn) { if (reduce) btn.textContent = "재생"; btn.addEventListener("click", function () { run = !run; btn.textContent = run ? "멈춤" : "재생"; if (run) { reduce = false; start(); } }); }
+  });
+})();

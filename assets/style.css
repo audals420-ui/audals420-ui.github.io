@@ -559,3 +559,22 @@ footer .sign { font-weight: 800; }
 .fig-grid a { display: block; }
 @media (max-width: 760px) { .fig-grid { grid-template-columns: 1fr; } }
 .detail .prose:has(.fig-grid) { max-width: none; }
+
+/* ================= v6 애니메이션 · 문서 ================= */
+.anim-box { margin: 0 0 24px; }
+.anim-box canvas { display: block; width: 100%; aspect-ratio: 16 / 8; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); }
+.anim-box figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; margin-top: 10px; }
+.anim-box .note { margin-top: 2px; }
+button.small { font: inherit; font-size: 12px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
+button.small:hover { border-color: var(--ink); }
+@media (max-width: 640px) { .anim-box canvas { aspect-ratio: 4 / 3; } }
+.docs { display: grid; gap: 8px; }
+.doc { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 12px 16px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel); text-decoration: none; transition: border-color .15s; }
+.doc:hover { border-color: var(--ink); }
+.doc .ext { font-family: var(--font-mono); font-size: 11px; text-align: center; border: 1px solid var(--ink); border-radius: 6px; padding: 6px 0; }
+.doc .dn { display: grid; }
+.doc .dn span { font-size: 12px; color: var(--muted); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc .sz { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.doc .go { font-size: 13px; color: var(--red); font-weight: 600; white-space: nowrap; }
+@media (max-width: 560px) { .doc { grid-template-columns: 44px minmax(0, 1fr); } .doc .sz, .doc .go { grid-column: 2; } }
+.detail .prose:has(.anim-box), .detail .prose:has(.docs) { max-width: none; }

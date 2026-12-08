@@ -52,7 +52,7 @@
     <h1>팔꿈치 웨어러블 로봇 충격 해석</h1>
     <p class="lede">웨어러블 로봇이 충격을 받을 때 사람 팔에 전달되는 힘을 계산하고, 관절을 강체, 형상기억합금 스프링, 전단 농화 유체로 만들 때를 비교한 시뮬레이션</p>
     <dl class="specs"><div><dt>구분</dt><dd>물리 포트폴리오</dd></div><div><dt>모델</dt><dd>2질량계 · Hunt-Crossley 접촉</dd></div><div><dt>적분</dt><dd>RK4 · 20 µs</dd></div><div><dt>비교</dt><dd>강체 · SMA · STF</dd></div></dl>
-    
+    <div class="actions"><a class="btn primary" href="../../apps/elbow-impact/">충격 해석 보고서 열기 ↗</a></div>
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -63,7 +63,7 @@
         <li><a href="#results">결과</a></li>
         <li><a href="#limits">한계와 피드백</a></li>
         <li><a href="#next">다음 단계</a></li>
-        <li><a href="#media">그림 · 사진</a></li>
+        <li><a href="#media">그림 · 애니메이션</a></li>
         <li><a href="#docs">문서</a></li>
       </ol>
     </nav>
@@ -89,12 +89,12 @@
         <div class="sec-body prose"><ul><li>형상기억합금 쪽은 <a href="../niti-selective-oxidation/">NiTi 선택적 산화</a> 탐구로, 제어 쪽은 <a href="../neuron-robot-control/">뉴런 신호 전달 기반 제어</a>로 이어진다.</li></ul></div>
       </section>
       <section class="sec" id="media" aria-labelledby="h-media">
-        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 사진</h2></div>
-        <div class="sec-body prose"><div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div></div>
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 애니메이션</h2></div>
+        <div class="sec-body prose"><figure class="anim-box"><canvas class="anim" data-anim="impact" role="img" aria-label="충격 때 사람 팔에 전달되는 힘: 강체 관절과 유연 요소"></canvas><figcaption><span>충격 때 사람 팔에 전달되는 힘: 강체 관절과 유연 요소</span><button type="button" class="small" data-anim-toggle>멈춤</button></figcaption><p class="note">원리를 보여 주려고 만든 애니메이션입니다. 실제 측정 자료가 아닙니다.</p></figure></div>
       </section>
       <section class="sec" id="docs" aria-labelledby="h-docs">
         <div class="sec-head"><span class="label">07</span><h2 id="h-docs">문서</h2></div>
-        <div class="sec-body prose"><div class="ph">보고서 PDF, 발표 자료, 코드를 내려받게 할 자리</div></div>
+        <div class="sec-body prose"><div class="docs"><a class="doc" href="../../files/wearable-elbow-stf/../snack-acoustic-ndt/1학기_물리_포트폴리오.hwp" download><span class="ext">HWP</span><span class="dn"><b>1학기 물리 포트폴리오 (시뮬레이션 설명 포함)</b><span>1학기_물리_포트폴리오.hwp</span></span><span class="sz">740 KB</span><span class="go">내려받기 ↓</span></a></div></div>
       </section>
       <nav class="pn" aria-label="같은 과목의 다른 탐구"><a href="../diy-lidar/"><span class="label">← 이전</span><b>자작 라이다 v0</b></a><a class="nx" href="../wind-tunnel-ai/"><span class="label">다음 →</span><b>풍동 실험을 해석하는 AI</b></a></nav>
     </div>
@@ -119,5 +119,6 @@
 </footer>
 
 <script src="../../assets/site.js"></script>
+<script src="../../assets/anim.js"></script>
 </body>
 </html>
