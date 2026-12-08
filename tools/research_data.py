@@ -855,3 +855,15 @@ _EAR = '''<div class="tryit" id="ear"><h3>직접 해 보기: 관의 길이와 �
 function run(){var L=+l.value/100,f=343/(4*L);g("ear-l-o").textContent=(+l.value).toFixed(2);g("ear-f").textContent=Math.round(f).toLocaleString()+" Hz";g("ear-h").textContent=Math.round(f/450)+"배음";}
 l.addEventListener("input",run);run();})();</script>'''
 _upd("mosquito-hearing", extra=_EAR)
+
+_ENSO = '''<div class="tryit" id="enso"><h3>직접 해 보기: 겨울 예측식에 값 넣어 보기</h3>
+<p class="note">발표 자료의 회귀식을 그대로 계산합니다. 겨울(12~2월) 평균기온 \\(T = -0.635 + 0.0575\\,(Y - 1997) + 0.4485\\,\\text{ONI}\\), 강수량 \\(P = 80.07 + 15.43\\,\\text{ONI}\\), 난방도일 \\(HDD = 1681.9 - 5.212\\,(Y - 1997) - 40.64\\,\\text{ONI}\\). 59번의 겨울로 구한 식이며, 기온 예측의 80 % 구간은 약 ±1.7 ℃로 넓습니다. 자료 범위를 벗어난 값은 믿기 어렵습니다.</p>
+<div class="tryit-row"><label>겨울 ONI <output id="enso-o-o"></output><input id="enso-o" type="range" min="-2" max="3.5" step="0.1" value="2.5"></label>
+<label>겨울이 끝나는 해 Y <output id="enso-y-o"></output><input id="enso-y" type="range" min="1968" max="2035" step="1" value="2027"></label></div>
+<div class="tryit-out"><div><span>겨울 평균기온</span><b id="enso-t"></b></div><div><span>겨울 강수량</span><b id="enso-p"></b></div><div><span>난방도일</span><b id="enso-h"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var o=g("enso-o"),y=g("enso-y");
+function run(){var a=+o.value,d=+y.value-1997;g("enso-o-o").textContent=(a>0?"+":"")+a.toFixed(1);g("enso-y-o").textContent=y.value+"년";
+g("enso-t").textContent=(-0.635+0.0575*d+0.4485*a).toFixed(2)+" ℃";g("enso-p").textContent=(80.07+15.43*a).toFixed(1)+" mm";g("enso-h").textContent=Math.round(1681.9-5.212*d-40.64*a).toLocaleString();}
+o.addEventListener("input",run);y.addEventListener("input",run);run();})();</script>'''
+_r = [x for x in R if x["id"] == "elnino-cheongju-rain"][0]
+_upd("elnino-cheongju-rain", extra=(_r.get("extra") or "") + _ENSO)
