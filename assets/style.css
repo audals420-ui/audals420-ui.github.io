@@ -618,3 +618,11 @@ sup.fn, .fnbox { display: none; }
 .report-body table caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding: 0 0 8px; }
 .dv[data-dv="upperlimb"] canvas { aspect-ratio: 16 / 8; }
 @media (max-width: 640px) { .dv[data-dv="upperlimb"] canvas { aspect-ratio: 4 / 5; } }
+.sec-body h3 { font-size: 17px; margin: 28px 0 10px; }
+.tryit { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel); padding: 4px 20px 16px; margin-top: 20px; }
+.tryit-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
+.tryit label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.tryit input { font: 500 15px "IBM Plex Mono", monospace; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); min-width: 0; }
+.tryit input[type=number] { width: 80px; }
+.tryit #rail-m { width: min(360px, 70vw); }
+.tryit-grid { font: 500 15px/1.5 "IBM Plex Mono", monospace; overflow-x: auto; padding: 12px; background: var(--paper); border-radius: 8px; margin: 0 0 12px; }
