@@ -1,0 +1,746 @@
+<!doctype html><html><head>
+<meta name="description" content="이중 구 캔위성의 자세 제어를 직접 돌려 보는 3D 시뮬레이터. 바깥 구를 리액션 휠처럼 돌려 본체의 회전을 줄이는 과정을 볼 수 있습니다."><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>이중 구 자세 시뮬레이터</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 위 — 위에서 본 캔위성 애니메이션 + 텔레메트리 4단 그래프 / 아래 — 조절판, 결과표, 모델 가정 */
+:root{
+  --bg:#EEF1F4; --panel:#FFFFFF; --fg:#16202A; --muted:#56626E; --line:#D3D9DF; --grid:#E5E9ED; --band:rgba(86,98,110,0.08);
+  --rotor:#B4501A; --rotor-soft:#F6E2D4; --body:#2A5F82; --body-soft:#DCE8F1; --target:#16202A; --warn:#B3261E; --ok:#2E7D4F;
+  --chip:#F4F6F8; --sky-a:#B9D2E8; --sky-b:#E8EFF5; --hud:rgba(255,255,255,0.84); --hud-fg:#16202A; --ground:#93A482; --dust:#7D8C9A;
+  --font-ui:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --font-num:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E141A; --panel:#161F28; --fg:#E5EBF0; --muted:#9BA9B6; --line:#2A3743; --grid:#212D38; --band:rgba(155,169,182,0.08);
+  --rotor:#E8844D; --rotor-soft:#3A2518; --body:#72AAD4; --body-soft:#1B2E3E; --target:#E5EBF0; --warn:#F28B82; --ok:#71C795;
+  --chip:#1C2731; --sky-a:#08121C; --sky-b:#1A2938; --hud:rgba(14,20,26,0.80); --hud-fg:#E5EBF0; --ground:#2E3A2C; --dust:#C9D4DE; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E141A; --panel:#161F28; --fg:#E5EBF0; --muted:#9BA9B6; --line:#2A3743; --grid:#212D38; --band:rgba(155,169,182,0.08);
+  --rotor:#E8844D; --rotor-soft:#3A2518; --body:#72AAD4; --body-soft:#1B2E3E; --target:#E5EBF0; --warn:#F28B82; --ok:#71C795;
+  --chip:#1C2731; --sky-a:#08121C; --sky-b:#1A2938; --hud:rgba(14,20,26,0.80); --hud-fg:#E5EBF0; --ground:#2E3A2C; --dust:#C9D4DE; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--font-num);font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--rotor);text-transform:uppercase}
+h1{margin:0;font-size:clamp(24px,3.2vw,34px);line-height:1.2;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:72ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.top{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;gap:12px}
+.stage-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.phase{font-weight:700;font-size:16px}
+.clock{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.view{position:relative;width:100%;max-width:100%;aspect-ratio:1/1}
+.view canvas{width:100%;height:100%;display:block}
+.alt{position:absolute;right:4px;top:8%;bottom:8%;width:10px;border-radius:5px;background:var(--grid)}
+.alt span{position:absolute;left:0;right:0;bottom:0;border-radius:5px;background:var(--muted)}
+.alt b{position:absolute;right:16px;font-family:var(--font-num);font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap;transform:translateY(50%)}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro{background:var(--chip);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ro span{font-size:12px;color:var(--muted)}
+.ro b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600;white-space:nowrap}
+.ro.rotor b{color:var(--rotor)} .ro.body b{color:var(--body)}
+.transport{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--body);outline-offset:2px}
+button.primary{background:var(--fg);color:var(--panel);border-color:var(--fg);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.charts{display:flex;flex-direction:column;gap:10px;min-width:0}
+.chart{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chart-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.chart-head b{font-weight:700}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:16px;height:0;border-top:3px solid currentColor}
+.key i.dash{border-top-style:dashed}
+.chart canvas{width:100%;height:118px;display:block}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+h2{margin:0 0 10px;font-size:17px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+@media (max-width:520px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.field output{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--fg);font-weight:600}
+.field small{color:var(--muted);font-size:12px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--body)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px}
+.toggle input{width:18px;height:18px;accent-color:var(--body)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row-ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:13px;border-radius:999px;padding:4px 10px;background:var(--chip);border:1px solid var(--line)}
+.pill b{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.pill.bad{border-color:var(--warn);color:var(--warn)}
+.pill.good{border-color:var(--ok);color:var(--ok)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td{font-family:var(--font-num)}
+td.bad{color:var(--warn)}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+details{font-size:14px}
+details summary{cursor:pointer;font-weight:700}
+details ul{margin:8px 0 0;padding-left:20px;color:var(--muted)}
+details li{margin:3px 0}
+code{font-family:var(--font-num);font-size:13px}
+.ext{display:flex;flex-direction:column;gap:12px}
+.ext-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ext-head h2{margin:0}
+.ext-view{position:relative;width:100%;aspect-ratio:16/9;max-height:640px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,var(--sky-a),var(--sky-b));touch-action:pan-y;cursor:grab}
+@media (max-width:600px){.ext-view{aspect-ratio:4/5}}
+.ext-view canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:var(--hud);color:var(--hud-fg);font-family:var(--font-num);font-size:12px;line-height:1.5;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 24px)}
+.hud b{font-weight:600}
+.hud .ph{font-family:var(--font-ui);font-weight:700;font-size:13px}
+.hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--hud-fg);background:var(--hud);padding:4px 8px;border-radius:6px;pointer-events:none}
+.fallback[hidden]{display:none}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--fg)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Yaw-axis simulation · 100 m drop · 13 s</span>
+    <h1>이중 구 캔위성 자세 시뮬레이터</h1>
+    <p class="lede">낙하산이 펴진 뒤 약 13초 동안, 바깥 구(리액션 휠)를 돌려 안쪽 본체의 방위를 PID로 제어하는 모습입니다. 처음 2초는 제어 없이 회전을 기록하고, 이후 0° → 90° → 180° → 270°로 목표를 바꿉니다. 맨 위는 밖에서 본 모습이고, 그 아래는 위에서 본 단면과 기록 그래프입니다. 조절판을 움직이면 바로 다시 계산됩니다.</p>
+  </header>
+
+  <section class="panel ext" aria-label="밖에서 본 모습">
+    <div class="ext-head">
+      <h2>밖에서 본 모습</h2>
+      <div class="seg" role="group" aria-label="카메라">
+        <button type="button" data-cam="follow" aria-pressed="true">따라가는 카메라</button>
+        <button type="button" data-cam="ground" aria-pressed="false">지상 관측자</button>
+      </div>
+    </div>
+    <div class="ext-view" id="extview">
+      <canvas id="ext" role="img" aria-label="낙하산에 매달려 내려오는 이중 구 캔위성의 3D 모습. 주황 줄무늬 바깥 구가 돌고, 아래쪽 파란 방향 핀이 본체 방위를, 점선 화살표가 목표 방위를 가리킨다."></canvas>
+      <div class="hud" id="hud"></div>
+      <div class="hint" id="hint">좌우로 끌어서 시점 돌리기</div>
+      <div class="fallback" id="fallback" hidden>3D 그래픽을 불러오지 못했습니다. 페이지를 새로 고치면 다시 시도합니다.</div>
+    </div>
+    <p class="note" style="margin:0">파란 핀 = 안쪽 본체 방위(제어 대상) · 주황 줄무늬 = 바깥 구 회전 · 점선 화살표 = 목표 방위 · 원판의 빨간 N = 북쪽. 낙하산의 흔들림·회전과 바람 표류는 보여 주기 위한 근사이며 자세 계산에는 들어가지 않습니다.</p>
+  </section>
+
+  <section class="top">
+    <div class="panel stage">
+      <div class="stage-head">
+        <span class="phase" id="phase">제어 OFF · 자연 회전</span>
+        <span class="clock" id="clock">t = 0.00 s</span>
+      </div>
+      <div class="view">
+        <canvas id="topview" role="img" aria-label="위에서 본 캔위성: 주황 바깥 구와 파란 안쪽 본체, 본체 방위 화살표, 목표 방위 점선"></canvas>
+        <div class="alt" aria-hidden="true"><span id="altbar" style="height:100%"></span></div>
+      </div>
+      <div class="readouts">
+        <div class="ro body"><span>본체 방위</span><b id="r-hdg">0°</b></div>
+        <div class="ro body"><span>본체 회전</span><b id="r-wb">0 rpm</b></div>
+        <div class="ro rotor"><span id="r-ws-lbl">바깥 구 회전</span><b id="r-ws">0 rpm</b></div>
+        <div class="ro"><span>목표 방위</span><b id="r-ref">—</b></div>
+        <div class="ro"><span>모터 명령</span><b id="r-d">0%</b></div>
+        <div class="ro"><span>고도</span><b id="r-alt">85 m</b></div>
+      </div>
+      <div class="transport">
+        <button class="primary" id="play" type="button">일시정지</button>
+        <button id="restart" type="button">처음부터</button>
+        <div class="seg" role="group" aria-label="재생 속도">
+          <button type="button" data-speed="0.25" aria-pressed="false">0.25×</button>
+          <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+          <button type="button" data-speed="1" aria-pressed="true">1×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel charts">
+      <div class="chart">
+        <div class="chart-head"><b>본체 방위 (°) · 가로축 시간 (s)</b><span class="legend"><span class="key" style="color:var(--target)"><i class="dash"></i>목표</span><span class="key" style="color:var(--body)"><i></i><span>본체 θ<sub>b</sub></span></span></span></div>
+        <canvas id="c-hdg" aria-label="본체 방위와 목표 방위 그래프"></canvas>
+      </div>
+      <div class="chart">
+        <div class="chart-head"><b>본체 회전 속도 (rpm)</b><span class="legend"><span class="key" style="color:var(--body)"><i></i><span>ω<sub>b</sub></span></span></span></div>
+        <canvas id="c-wb" aria-label="본체 각속도 그래프"></canvas>
+      </div>
+      <div class="chart">
+        <div class="chart-head"><b id="c-ws-title">바깥 구 회전 속도 (rpm)</b><span class="legend"><span class="key" style="color:var(--rotor)"><i></i><span>ω<sub>s</sub></span></span><span class="key" style="color:var(--warn)"><i class="dash"></i>모터 한계</span></span></div>
+        <canvas id="c-ws" aria-label="회전체 각속도와 모터 한계 그래프"></canvas>
+      </div>
+      <div class="chart">
+        <div class="chart-head"><b>모터 명령 d (%)</b><span class="legend"><span class="key" style="color:var(--fg)"><i></i>PWM 듀티</span></span></div>
+        <canvas id="c-d" aria-label="모터 명령 그래프"></canvas>
+      </div>
+      <p class="note" style="margin:0">회색 구간은 제어가 꺼진 시간(낙하산 전개 직후 2초, 착지 전 1초)입니다. 흐린 선은 아직 재생되지 않은 부분입니다.</p>
+    </div>
+  </section>
+
+  <section class="lower">
+    <div class="panel">
+      <h2>조절판</h2>
+      <div class="row-ctl">
+        <div class="seg" role="group" aria-label="회전체 종류">
+          <button type="button" data-rotor="sphere" aria-pressed="true">이중 구 Ø150</button>
+          <button type="button" data-rotor="sphere170" aria-pressed="false">이중 구 Ø170</button>
+          <button type="button" data-rotor="wheel" aria-pressed="false">기존 내부 휠</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="aw" checked>안티와인드업</label>
+      </div>
+      <div class="ctl">
+        <div class="field"><label for="kp"><span>K<sub>p</sub> 비례</span> <output id="kp-o">3.00</output></label><input type="range" id="kp" min="0" max="8" step="0.1" value="3"><small>오차에 비례해 되돌리는 힘</small></div>
+        <div class="field"><label for="ki"><span>K<sub>i</sub> 적분</span> <output id="ki-o">3.00</output></label><input type="range" id="ki" min="0" max="10" step="0.1" value="3"><small>줄 꼬임처럼 계속 걸리는 외란을 지움</small></div>
+        <div class="field"><label for="kd"><span>K<sub>d</sub> 미분</span> <output id="kd-o">0.050</output></label><input type="range" id="kd" min="0" max="0.4" step="0.005" value="0.05"><small>자이로 ω<sub>b</sub>로 흔들림을 감쇠</small></div>
+        <div class="field"><label for="tau"><span>외란 토크 τ<sub>d</sub></span> <output id="tau-o">1.5×10⁻⁴ N·m</output></label><input type="range" id="tau" min="0" max="4" step="0.1" value="1.5"><small>낙하산 줄 꼬임의 평균 크기 (추정값)</small></div>
+        <div class="field"><label for="w0"><span>초기 회전</span> <output id="w0-o">14 rpm</output></label><input type="range" id="w0" min="0" max="4" step="0.1" value="1.5"><small>낙하산이 펴질 때 캔 전체의 회전</small></div>
+        <div class="field"><label for="wind"><span>바람 (밖에서 본 모습)</span> <output id="wind-o">3.0 m/s</output></label><input type="range" id="wind" min="0" max="8" step="0.5" value="3"><small>표류 거리만 바뀌고 자세 계산에는 영향 없음</small></div>
+      </div>
+      <div class="presets">
+        <button type="button" data-preset="base">권장값</button>
+        <button type="button" data-preset="noaw">안티와인드업 끔</button>
+        <button type="button" data-preset="p">P 제어만</button>
+        <button type="button" data-preset="heavy">강한 외란</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>계단 응답 결과</h2>
+      <div class="summary" id="summary"></div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>구간</th><th>정착 시간 (±5°)</th><th>오버슈트</th><th>유지 오차 RMS</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <p class="note">정착 시간은 오차가 마지막으로 ±5°를 벗어난 시점까지, 유지 오차는 각 구간 마지막 0.5초 기준입니다. 0° 포착은 출발 각도가 제각각이라 오버슈트를 재지 않습니다.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>모델과 가정</summary>
+      <ul>
+        <li>회전축(수직) 한 축만 계산합니다. 본체: <code>I_b·dω_b/dt = −τ_m + τ_d</code>, 회전체: <code>I_s·dω_s/dt = τ_m − c·ω_s</code></li>
+        <li>모터는 전압(PWM) 제어 DC 모터로 봅니다: <code>τ_m = K_t·(d − (ω_s − ω_b)/ω_max)</code>. 역기전력 때문에 상대 속도가 ω_max에 가까워지면 토크가 사라집니다(포화).</li>
+        <li>이중 구: I_s ≈ 4×10⁻⁴, I_b ≈ 1.5×10⁻⁴ kg·m², 바깥 구 최대 약 95 rpm(N20 1000 rpm급 ÷ 10.5). 내부 휠: I_s = 1.9×10⁻⁵, I_b = 1.6×10⁻⁴ kg·m², 휠 최대 1000 rpm(직결).</li>
+        <li>제어 주기 10 ms(100 Hz), 물리 계산 0.5 ms. IMU 방위 잡음 σ = 0.5°, 자이로 잡음 σ = 0.02 rad/s.</li>
+        <li>외란은 평균 τ<sub>d</sub>에 0.35 Hz·1.1 Hz 흔들림을 더한 값입니다. 크기와 관성모멘트는 추정값이므로, 시스템 식별 실험과 실제 투하 데이터로 바꿔 넣어야 합니다.</li>
+        <li>이중 구 Ø170: I_s ≈ 6.2×10⁻⁴ kg·m², 링 기어 z144(12 : 1), 바깥 구 최대 약 83 rpm. 18 cm 크기 제한 안에서 키운 경우입니다.</li>
+        <li>밖에서 본 모습: 하강 6.5 m/s, 낙하산 줄 길이 0.95 m, 낙하산 Ø45 cm. 진자 흔들림(주기 약 2초, 서서히 감쇠)과 낙하산 회전(0.6 rad/s), 바람 표류는 시각화용 근사입니다. 지상 관측자 시점에서는 캔위성과 낙하산을 12배 키워 그립니다.</li>
+        <li>안티와인드업: 출력이 포화되었거나 상대 속도가 한계의 95%를 넘을 때, 포화를 키우는 방향의 적분을 멈춥니다.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const T = 13, DT = 0.0005, DTC = 0.01, LOG = 0.01;
+  const ROTOR = {
+    sphere:{ Is:4.0e-4, Ib:1.5e-4, wmax:95*2*Math.PI/60, Kt:0.05, label:'바깥 구', R:0.075, shell:true },
+    sphere170:{ Is:6.2e-4, Ib:1.5e-4, wmax:83*2*Math.PI/60, Kt:0.057, label:'바깥 구', R:0.085, shell:true },
+    wheel: { Is:1.9e-5, Ib:1.6e-4, wmax:1000*2*Math.PI/60, Kt:0.005, label:'내부 휠', R:0.075, shell:false }
+  };
+  const SCHED = [
+    {t:0, ref:null, label:'제어 OFF · 자연 회전'},
+    {t:2, ref:0, label:'0° 포착 (북쪽)'},
+    {t:4.5, ref:90, label:'90° 계단 응답'},
+    {t:7, ref:180, label:'180° 계단 응답'},
+    {t:9.5, ref:270, label:'270° 계단 응답'},
+    {t:12, ref:null, label:'모터 정지 · 착지 대비'}
+  ];
+  const STEPS = [[2,4.5,0],[4.5,7,90],[7,9.5,180],[9.5,12,270]];
+  const RPM = 60/(2*Math.PI), DEG = 180/Math.PI;
+  const P = {Kp:3, Ki:3, Kd:0.05, aw:true, tau:1.5, w0:1.5, wind:3, rotor:'sphere'};
+
+  function wrap(a){ a = (a + Math.PI) % (2*Math.PI); if (a < 0) a += 2*Math.PI; return a - Math.PI; }
+  function rng(seed){ return function(){ seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r){ let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); }
+  function phaseAt(t){ let s = SCHED[0]; for (const p of SCHED) if (t >= p.t - 1e-9) s = p; return s; }
+
+  function simulate(p){
+    const R = ROTOR[p.rotor], tau0 = p.tau*1e-4, rand = rng(7);
+    let thb = 0, wb = p.w0, ws = p.w0, ths = 0, I = 0, d = 0, nextc = 0, nextLog = 0;
+    let satN = 0, ctlN = 0, maxWs = 0;
+    const o = {t:[], thb:[], ths:[], wb:[], ws:[], d:[], ref:[]};
+    const N = Math.round(T/DT);
+    for (let i = 0; i <= N; i++){
+      const t = i*DT, ph = phaseAt(t);
+      if (t >= nextc - 1e-9){
+        nextc += DTC;
+        if (ph.ref === null){ d = 0; }
+        else {
+          const thm = thb + 0.5/DEG*gauss(rand), wm = wb + 0.02*gauss(rand);
+          const e = wrap(ph.ref/DEG - thm);
+          const u = p.Kp*e + p.Ki*I - p.Kd*wm;
+          const dun = -u, relsat = Math.abs(ws - wb) > 0.95*R.wmax;
+          if (p.aw){ if (!((Math.abs(dun) > 1 || relsat) && e*u > 0)) I += e*DTC; } else I += e*DTC;
+          d = Math.max(-1, Math.min(1, dun));
+          ctlN++; if (Math.abs(dun) >= 1 || relsat) satN++;
+        }
+      }
+      if (t >= nextLog - 1e-9){
+        nextLog += LOG;
+        o.t.push(t); o.thb.push(thb); o.ths.push(ths); o.wb.push(wb); o.ws.push(ws); o.d.push(d); o.ref.push(ph.ref);
+      }
+      const tau = R.Kt*(d - (ws - wb)/R.wmax);
+      const taud = tau0*(1 + 0.6*Math.sin(2*Math.PI*0.35*t) + 0.3*Math.sin(2*Math.PI*1.1*t + 1));
+      wb += (-tau + taud)/R.Ib*DT;
+      ws += (tau - 1e-6*ws)/R.Is*DT;
+      thb += wb*DT; ths += ws*DT;
+      if (Math.abs(ws) > maxWs) maxWs = Math.abs(ws);
+    }
+    o.sat = ctlN ? satN/ctlN : 0; o.maxWs = maxWs; o.R = R;
+    o.hdg = o.thb.map(v => ((v*DEG % 360) + 360) % 360);
+    o.wbR = o.wb.map(v => v*RPM); o.wsR = o.ws.map(v => v*RPM); o.dP = o.d.map(v => v*100);
+    o.steps = STEPS.map(([a, b, r], k) => {
+      let last = a, ov = 0, sq = 0, n = 0; const tail = b - 0.5;
+      for (let i = 0; i < o.t.length; i++){
+        const t = o.t[i]; if (t < a || t >= b) continue;
+        const e = wrap(o.thb[i] - r/DEG)*DEG;
+        if (Math.abs(e) > 5) last = t;
+        if (k > 0 && e > ov) ov = e;
+        if (t >= tail){ sq += e*e; n++; }
+      }
+      return { ref:r, settle: last - a, settled: last < b - 0.02, ov: k > 0 ? ov : null, rms: Math.sqrt(sq/Math.max(1, n)) };
+    });
+    return o;
+  }
+
+  // ---------- drawing ----------
+  const root = document.documentElement;
+  function css(n){ return getComputedStyle(root).getPropertyValue(n).trim(); }
+  function fit(c){
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    const w = Math.max(10, r.width), h = Math.max(10, r.height);
+    const W = Math.round(w*dpr), H = Math.round(h*dpr);
+    if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
+    const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return {ctx, w, h};
+  }
+  const NUM = "11px 'JetBrains Mono', ui-monospace, monospace";
+
+  function chart(c, cfg, data, idx){
+    const {ctx, w, h} = fit(c);
+    const L = 48, Rp = 8, Tp = 6, B = 20, pw = w - L - Rp, ph = h - Tp - B;
+    const X = t => L + pw*t/T, Y = v => Tp + ph*(1 - (v - cfg.min)/(cfg.max - cfg.min));
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = css('--band');
+    ctx.fillRect(X(0), Tp, X(2) - X(0), ph); ctx.fillRect(X(12), Tp, X(13) - X(12), ph);
+    ctx.font = NUM; ctx.lineWidth = 1;
+    ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (const v of cfg.ticks){ const y = Math.round(Y(v)) + 0.5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.fillText(cfg.fmt ? cfg.fmt(v) : String(v), L - 6, y); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const stepT = pw < 360 ? 2 : 1;
+    for (let t = 0; t <= T; t += stepT) ctx.fillText(String(t), X(t), Tp + ph + 5);
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = css('--line');
+    for (const tb of [2, 4.5, 7, 9.5, 12]){ const x = Math.round(X(tb)) + 0.5; ctx.beginPath(); ctx.moveTo(x, Tp); ctx.lineTo(x, Tp + ph); ctx.stroke(); }
+    ctx.setLineDash([]);
+    for (const hl of (cfg.hlines || [])){
+      if (hl.v < cfg.min || hl.v > cfg.max) continue;
+      ctx.strokeStyle = hl.color; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(L, Y(hl.v)); ctx.lineTo(L + pw, Y(hl.v)); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(L, Tp - 2, pw, ph + 4); ctx.clip();
+    for (const s of cfg.series){
+      const arr = data[s.key];
+      for (const pass of [0, 1]){
+        ctx.globalAlpha = pass === 0 ? 0.22 : 1;
+        ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []);
+        ctx.beginPath(); let pen = false, prev = null;
+        const from = pass === 0 ? idx : 0, to = pass === 0 ? arr.length - 1 : idx;
+        for (let i = from; i <= to; i++){
+          const v = arr[i];
+          if (v === null || v === undefined){ pen = false; prev = null; continue; }
+          if (s.wrap && prev !== null && Math.abs(v - prev) > 180) pen = false;
+          const x = X(data.t[i]), y = Y(v);
+          if (pen) ctx.lineTo(x, y); else { ctx.moveTo(x, y); pen = true; }
+          prev = v;
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.restore();
+    const xc = Math.round(X(data.t[idx])) + 0.5;
+    ctx.strokeStyle = css('--fg'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xc, Tp); ctx.lineTo(xc, Tp + ph); ctx.stroke();
+  }
+
+  function niceMax(v){ const steps = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 1500, 2000]; for (const s of steps) if (v <= s) return s; return Math.ceil(v/500)*500; }
+  function ticksFor(m){ const q = m/2; return [-m, -q, 0, q, m]; }
+
+  function drawTop(i){
+    const c = document.getElementById('topview'); const {ctx, w, h} = fit(c);
+    const cx = w/2 - 12, cy = h/2, R = Math.min(w, h)*0.355;
+    ctx.clearRect(0, 0, w, h);
+    const fg = css('--fg'), muted = css('--muted'), rotor = css('--rotor'), rsoft = css('--rotor-soft'), body = css('--body'), bsoft = css('--body-soft'), grid = css('--grid');
+    const P2 = (r, a) => [cx + r*Math.sin(a), cy - r*Math.cos(a)];
+    // compass
+    ctx.strokeStyle = muted; ctx.lineWidth = 1;
+    for (let k = 0; k < 36; k++){
+      const a = k*10/DEG, r1 = R*1.10, r2 = k % 9 === 0 ? R*1.18 : (k % 3 === 0 ? R*1.15 : R*1.13);
+      const [x1, y1] = P2(r1, a), [x2, y2] = P2(r2, a); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.fillStyle = muted; ctx.font = "600 12px 'JetBrains Mono', monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([s, a]) => { const [x, y] = P2(R*1.26, a/DEG); ctx.fillText(s, x, y); });
+    // target
+    const ref = sim.ref[i];
+    if (ref !== null){
+      const [x, y] = P2(R*1.08, ref/DEG);
+      ctx.strokeStyle = fg; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // outer shell (rotates by ths)
+    const ths = sim.ths[i];
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2*Math.PI); ctx.arc(cx, cy, R*0.86, 0, 2*Math.PI, true);
+    ctx.fillStyle = rsoft; ctx.fill('evenodd');
+    ctx.strokeStyle = rotor; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2*Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.86, 0, 2*Math.PI); ctx.stroke();
+    ctx.lineWidth = 1.2;
+    for (let k = 0; k < 63; k++){
+      const a = ths + k*2*Math.PI/63; const [x1, y1] = P2(R*0.86, a), [x2, y2] = P2(R*0.81, a);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.lineWidth = 3;
+    for (let k = 0; k < 8; k++){
+      const a = ths + k*Math.PI/4; const [x1, y1] = P2(R*0.88, a), [x2, y2] = P2(R*0.98, a);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    { const [x, y] = P2(R*0.93, ths); ctx.fillStyle = rotor; ctx.beginPath(); ctx.arc(x, y, R*0.045, 0, 2*Math.PI); ctx.fill(); }
+    // inner body (rotates by thb)
+    const thb = sim.thb[i];
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.62, 0, 2*Math.PI); ctx.fillStyle = bsoft; ctx.fill(); ctx.strokeStyle = body; ctx.lineWidth = 2.5; ctx.stroke();
+    const pa = thb + 135/DEG; const [bx, by] = P2(R*0.62, pa), [px, py] = P2(R*0.755, pa);
+    ctx.strokeStyle = body; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(px, py, R*0.055, 0, 2*Math.PI); ctx.fill();
+    const [hx, hy] = P2(R*0.52, thb), [lx, ly] = P2(R*0.36, thb - 0.22), [rx, ry] = P2(R*0.36, thb + 0.22);
+    ctx.strokeStyle = body; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(hx, hy); ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(lx, ly); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = grid; ctx.strokeStyle = body; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R*0.05, 0, 2*Math.PI); ctx.fill(); ctx.stroke();
+  }
+
+  // ---------- external 3D view ----------
+  const EXT = { cam:'follow', az:40/DEG, el:12/DEG, dist:1.4, drag:null };
+  const L_LINE = 0.95, V_DESC = 6.5, H0 = 85, TAU_W = 1.2, S_GROUND = 12;
+  const TP = 2*Math.PI*Math.sqrt(L_LINE/9.81);
+  let G3 = null;
+
+  function kin(t, wind){
+    const h = Math.max(0.5, H0 - V_DESC*t);
+    const x = wind*(t - TAU_W*(1 - Math.exp(-t/TAU_W)));
+    const dec = Math.exp(-t/5);
+    const sx = (12*dec*Math.sin(2*Math.PI*t/TP) + 2.5*Math.sin(0.9*t + 0.4))/DEG;
+    const sz = (7*dec*Math.sin(2*Math.PI*t/TP + 1.3) + 2*Math.sin(0.6*t + 2))/DEG;
+    return {h, x, sx, sz};
+  }
+
+  function stripes(c1, c2, w, h){
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    for (let k = 0; k < 8; k++){ g.fillStyle = k % 2 ? c2 : c1; g.fillRect(k*w/8, 0, w/8 + 1, h); }
+    return new THREE.CanvasTexture(c);
+  }
+  function letter(txt, color){
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const g = c.getContext('2d'); g.fillStyle = color; g.font = "bold 40px 'JetBrains Mono', ui-monospace, monospace";
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 32, 34);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+    sp.scale.set(0.04, 0.04, 1); return sp;
+  }
+
+  function init3D(){
+    if (typeof THREE === 'undefined'){ $('fallback').hidden = false; $('hint').hidden = true; return; }
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({canvas:$('ext'), antialias:true, alpha:true}); }
+    catch (e){ $('fallback').hidden = false; $('hint').hidden = true; return; }
+    renderer.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xe8eff5, 45, 280);
+    const camera = new THREE.PerspectiveCamera(40, 16/9, 0.03, 800);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x5a6470, 0.95));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(3, 6, 4); scene.add(sun);
+
+    const groundMat = new THREE.MeshStandardMaterial({color:0xa9b897, roughness:1});
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), groundMat);
+    ground.rotation.x = -Math.PI/2; scene.add(ground);
+    const grid = new THREE.GridHelper(600, 120, 0x6f7f66, 0x8b9b81); grid.position.y = 0.01; scene.add(grid);
+    const pad = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.1, 48), new THREE.MeshBasicMaterial({color:0xc0581f, side:THREE.DoubleSide}));
+    pad.rotation.x = -Math.PI/2; pad.position.y = 0.02; scene.add(pad);
+
+    const dg = new THREE.BufferGeometry();
+    dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9000*3), 3));
+    const dust = new THREE.Points(dg, new THREE.PointsMaterial({color:0x7d8c9a, size:0.018, transparent:true, opacity:0.7}));
+    dust.frustumCulled = false; scene.add(dust);
+
+    const trailGeo = new THREE.BufferGeometry();
+    const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({color:0xc0581f}));
+    trail.frustumCulled = false; scene.add(trail);
+
+    // rig: pivots at the canopy so the capsule swings below it
+    const rig = new THREE.Group(); scene.add(rig);
+    const canopyGrp = new THREE.Group(); rig.add(canopyGrp);
+    const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.225, 40, 12, 0, Math.PI*2, 0, Math.PI/2.2),
+      new THREE.MeshStandardMaterial({map:stripes('#C8562A', '#F2EEE6', 512, 64), side:THREE.DoubleSide, roughness:0.9}));
+    canopyGrp.add(canopy);
+    const lp = [];
+    for (let k = 0; k < 8; k++){ const a = k*Math.PI/4; lp.push(0.222*Math.cos(a), 0.03, 0.222*Math.sin(a), 0, -0.55, 0); }
+    lp.push(0, -0.55, 0, 0, -L_LINE, 0);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+    canopyGrp.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:0x3c4652})));
+
+    const cap = new THREE.Group(); cap.position.y = -(L_LINE + 0.115); rig.add(cap);
+    const bodyGrp = new THREE.Group(); cap.add(bodyGrp);
+    const blue = new THREE.MeshStandardMaterial({color:0x2a5f82, roughness:0.5});
+    bodyGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 12), new THREE.MeshStandardMaterial({color:0x8fa3b3, metalness:0.6, roughness:0.35})));
+    const swivel = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 12), new THREE.MeshStandardMaterial({color:0x6b7380}));
+    swivel.position.y = 0.105; bodyGrp.add(swivel);
+    const inner = new THREE.Mesh(new THREE.SphereGeometry(0.05, 32, 16), blue); bodyGrp.add(inner);
+    const bumper = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 20), new THREE.MeshStandardMaterial({color:0x9a9f96, roughness:1}));
+    bumper.position.y = -0.105; bodyGrp.add(bumper);
+    const finG = new THREE.BufferGeometry();
+    finG.setAttribute('position', new THREE.Float32BufferAttribute([-0.022, 0, 0, 0.022, 0, 0, 0, 0, -0.09], 3));
+    const fin = new THREE.Mesh(finG, new THREE.MeshBasicMaterial({color:0x2a5f82, side:THREE.DoubleSide}));
+    fin.position.y = -0.112; bodyGrp.add(fin);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.006, 12, 8), new THREE.MeshBasicMaterial({color:0xffc04a}));
+    led.position.y = -0.118; bodyGrp.add(led);
+
+    const shellGrp = new THREE.Group(); cap.add(shellGrp);
+    const shellScale = new THREE.Group(); shellGrp.add(shellScale);
+    const shellMat = new THREE.MeshStandardMaterial({map:stripes('#D2652B', '#F6E2D4', 512, 256), transparent:true, opacity:0.5, depthWrite:false, roughness:0.6});
+    shellScale.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), shellMat));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 8, 64), new THREE.MeshStandardMaterial({color:0xb4501a}));
+    ring.rotation.x = Math.PI/2; shellScale.add(ring);
+
+    // world-aligned compass under the capsule
+    const comp = new THREE.Group(); scene.add(comp);
+    const compRing = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.177, 64), new THREE.MeshBasicMaterial({color:0x7d8c9a, side:THREE.DoubleSide, transparent:true, opacity:0.9}));
+    compRing.rotation.x = -Math.PI/2; comp.add(compRing);
+    [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, a]) => {
+      const sp = letter(t, t === 'N' ? '#D04A3A' : '#8A97A3');
+      sp.position.set(0.21*Math.sin(a/DEG), 0, -0.21*Math.cos(a/DEG)); comp.add(sp);
+    });
+    const tgt = new THREE.Group(); comp.add(tgt);
+    const tl = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -0.15)]),
+      new THREE.LineDashedMaterial({color:0x16202a, dashSize:0.012, gapSize:0.009}));
+    tl.computeLineDistances(); tgt.add(tl);
+    const triG = new THREE.BufferGeometry();
+    triG.setAttribute('position', new THREE.Float32BufferAttribute([-0.015, 0, -0.145, 0.015, 0, -0.145, 0, 0, -0.172], 3));
+    const tri = new THREE.Mesh(triG, new THREE.MeshBasicMaterial({color:0x16202a, side:THREE.DoubleSide})); tgt.add(tri);
+
+    G3 = {renderer, scene, camera, groundMat, dust, dg, trail, trailGeo, rig, canopyGrp, cap, bodyGrp, inner, shellGrp, shellScale, shellMat, comp, tgt, tl, tri, w:0, h:0, wind:null, v:new THREE.Vector3()};
+
+    const ev = $('extview');
+    ev.addEventListener('pointerdown', e => {
+      EXT.drag = {x:e.clientX, y:e.clientY, az:EXT.az, el:EXT.el};
+      try { ev.setPointerCapture(e.pointerId); } catch (_) {}
+      ev.style.cursor = 'grabbing';
+    });
+    ev.addEventListener('pointermove', e => {
+      if (!EXT.drag) return;
+      EXT.az = EXT.drag.az - (e.clientX - EXT.drag.x)*0.008;
+      EXT.el = Math.max(-0.3, Math.min(1.2, EXT.drag.el + (e.clientY - EXT.drag.y)*0.006));
+      $('hint').hidden = true;
+      if (!playing) render();
+    });
+    const end = () => { EXT.drag = null; ev.style.cursor = ''; };
+    ev.addEventListener('pointerup', end); ev.addEventListener('pointercancel', end);
+    document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => {
+      EXT.cam = b.dataset.cam;
+      document.querySelectorAll('[data-cam]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      if (!playing) render();
+    }));
+  }
+
+  function rebuildPath(){
+    const G = G3; G.wind = P.wind;
+    const r = rng(11), pos = G.dg.attributes.position.array;
+    for (let k = 0; k < pos.length/3; k++){
+      const kk = kin(r()*T, P.wind);
+      pos[3*k] = kk.x + (r() - 0.5)*5; pos[3*k + 1] = kk.h + (r() - 0.5)*3; pos[3*k + 2] = (r() - 0.5)*5;
+    }
+    G.dg.attributes.position.needsUpdate = true; G.dg.computeBoundingSphere();
+    const pts = [];
+    for (let k = 0; k <= Math.round(T/0.05); k++){ const kk = kin(k*0.05, P.wind); pts.push(kk.x, kk.h, 0); }
+    G.trailGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); G.trailGeo.computeBoundingSphere();
+  }
+
+  function draw3D(i){
+    if (!G3) return;
+    const G = G3, t = sim.t[i], k = kin(t, P.wind), R = sim.R;
+    if (G.wind !== P.wind) rebuildPath();
+    const onGround = EXT.cam === 'ground', S = onGround ? S_GROUND : 1;
+
+    G.rig.scale.setScalar(S); G.comp.scale.setScalar(S);
+    G.rig.position.set(k.x, k.h + (L_LINE + 0.115)*S, 0);
+    G.rig.rotation.set(k.sz, 0, k.sx);
+    G.canopyGrp.rotation.y = -0.6*t;
+    G.bodyGrp.rotation.y = -sim.thb[i];
+    G.shellGrp.rotation.y = R.shell ? -sim.ths[i] : -sim.thb[i];
+    G.shellScale.scale.setScalar(R.R);
+    G.shellMat.opacity = R.shell ? 0.5 : 0.93;
+
+    G.cap.getWorldPosition(G.v);
+    G.comp.position.set(G.v.x, G.v.y - 0.14*S, G.v.z);
+    const ref = sim.ref[i];
+    G.tgt.visible = ref !== null;
+    if (ref !== null) G.tgt.rotation.y = -ref/DEG;
+
+    G.trail.visible = onGround;
+    G.dust.visible = !onGround;
+    G.trailGeo.setDrawRange(0, Math.floor(t/0.05) + 1);
+
+    if (!onGround){
+      const look = G.v.clone().add(new THREE.Vector3(0, 0.3, 0)), d = EXT.dist;
+      G.camera.position.set(look.x + d*Math.cos(EXT.el)*Math.sin(EXT.az), look.y + d*Math.sin(EXT.el), look.z + d*Math.cos(EXT.el)*Math.cos(EXT.az));
+      G.camera.lookAt(look);
+    } else {
+      const xm = kin(T, P.wind).x*0.5;
+      G.camera.position.set(xm + 75*Math.sin(EXT.az), 1.7, 75*Math.cos(EXT.az));
+      G.camera.lookAt(G.v.x, G.v.y + 3, G.v.z);
+    }
+
+    const el = $('extview'), w = el.clientWidth, h = el.clientHeight;
+    if (w && h && (w !== G.w || h !== G.h)){
+      G.w = w; G.h = h;
+      G.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      G.renderer.setSize(w, h, false);
+      G.camera.aspect = w/h; G.camera.updateProjectionMatrix();
+    }
+    const tc = css('--target');
+    G.tl.material.color.set(tc); G.tri.material.color.set(tc);
+    G.dust.material.color.set(css('--dust'));
+    G.groundMat.color.set(css('--ground'));
+    G.scene.fog.color.set(css('--sky-b'));
+    G.renderer.render(G.scene, G.camera);
+
+    const ph = phaseAt(t);
+    $('hud').innerHTML =
+      '<span class="ph">' + ph.label + '</span>' +
+      '<span>t <b>' + t.toFixed(2) + ' s</b> · 고도 <b>' + k.h.toFixed(1) + ' m</b> · 표류 <b>' + k.x.toFixed(1) + ' m</b></span>' +
+      '<span>본체 <b>' + sim.hdg[i].toFixed(0) + '°</b>' + (ref === null ? '' : ' / 목표 <b>' + ref + '°</b>') +
+      ' · ' + R.label + ' <b>' + fmtSigned(sim.wsR[i], 0) + ' rpm</b></span>' +
+      (onGround ? '<span>캔위성·낙하산은 12배 크게 그림</span>' : '');
+  }
+
+  // ---------- state & UI ----------
+  let sim = simulate(P), tNow = 0, playing = true, speed = 1, last = null;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce){ playing = false; tNow = T; }
+  const $ = id => document.getElementById(id);
+  const fmtSigned = (v, d) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+
+  function render(){
+    const i = Math.min(sim.t.length - 1, Math.max(0, Math.round(tNow/LOG)));
+    const ph = phaseAt(sim.t[i]);
+    $('phase').textContent = ph.label;
+    $('clock').textContent = 't = ' + sim.t[i].toFixed(2) + ' s';
+    const alt = Math.max(0, 85 - 6.5*sim.t[i]);
+    $('altbar').style.height = (alt/85*100).toFixed(1) + '%';
+    $('r-hdg').textContent = sim.hdg[i].toFixed(0) + '°';
+    $('r-wb').textContent = fmtSigned(sim.wbR[i], 1) + ' rpm';
+    $('r-ws').textContent = fmtSigned(sim.wsR[i], 0) + ' rpm';
+    $('r-ws-lbl').textContent = sim.R.label + ' 회전';
+    $('r-ref').textContent = sim.ref[i] === null ? '—' : sim.ref[i] + '°';
+    $('r-d').textContent = fmtSigned(sim.dP[i], 0) + '%';
+    $('r-alt').textContent = alt.toFixed(1) + ' m';
+    drawTop(i);
+    draw3D(i);
+    const body = css('--body'), rotor = css('--rotor'), fg = css('--fg'), warn = css('--warn'), tgt = css('--target');
+    chart($('c-hdg'), {min:0, max:360, ticks:[0, 90, 180, 270, 360], series:[{key:'ref', color:tgt, dash:[6, 4], width:1.5}, {key:'hdg', color:body, wrap:true}]}, sim, i);
+    const mb = niceMax(Math.max(5, ...sim.wbR.map(Math.abs))*1.1);
+    chart($('c-wb'), {min:-mb, max:mb, ticks:ticksFor(mb), fmt:v => (Math.round(v*10)/10).toString(), series:[{key:'wbR', color:body}]}, sim, i);
+    const lim = sim.R.wmax*RPM, ms = niceMax(Math.max(lim, sim.maxWs*RPM)*1.1);
+    chart($('c-ws'), {min:-ms, max:ms, ticks:ticksFor(ms), fmt:v => String(Math.round(v)), hlines:[{v:lim, color:warn}, {v:-lim, color:warn}], series:[{key:'wsR', color:rotor}]}, sim, i);
+    chart($('c-d'), {min:-110, max:110, ticks:[-100, -50, 0, 50, 100], hlines:[], series:[{key:'dP', color:fg, width:1.5}]}, sim, i);
+  }
+
+  function results(){
+    const lim = sim.R.wmax*RPM, peak = sim.maxWs*RPM, sat = sim.sat*100;
+    const allSettled = sim.steps.every(s => s.settled);
+    $('summary').innerHTML =
+      '<span class="pill">' + sim.R.label + ' 최고 <b>' + peak.toFixed(0) + '</b> / 한계 <b>' + lim.toFixed(0) + '</b> rpm</span>' +
+      '<span class="pill ' + (sat > 10 ? 'bad' : '') + '">포화 시간 <b>' + sat.toFixed(1) + '%</b>' + (sat > 10 ? ' · 포화 잦음' : '') + '</span>' +
+      '<span class="pill ' + (allSettled ? 'good' : 'bad') + '">' + (allSettled ? '모든 구간 정착' : '정착 실패 구간 있음') + '</span>';
+    $('results').innerHTML = sim.steps.map(s =>
+      '<tr><td>' + (s.ref === 0 ? '0° 포착' : s.ref + '° 계단') + '</td>' +
+      '<td class="' + (s.settled ? '' : 'bad') + '">' + (s.settled ? s.settle.toFixed(2) + ' s' : '미정착') + '</td>' +
+      '<td class="' + (s.ov !== null && s.ov > 10 ? 'bad' : '') + '">' + (s.ov === null ? '—' : s.ov.toFixed(1) + '°') + '</td>' +
+      '<td class="' + (s.rms > 5 ? 'bad' : '') + '">' + s.rms.toFixed(1) + '°</td></tr>').join('');
+  }
+
+  function rerun(){ sim = simulate(P); results(); render(); }
+
+  function frame(ts){
+    if (last === null) last = ts;
+    const dt = Math.min(0.1, (ts - last)/1000); last = ts;
+    if (playing){
+      tNow += dt*speed;
+      if (tNow >= T){ tNow = T; playing = false; $('play').textContent = '다시 재생'; }
+    }
+    render();
+    if (playing) requestAnimationFrame(frame); else last = null;
+  }
+  function start(){ if (!playing){ playing = true; $('play').textContent = '일시정지'; requestAnimationFrame(frame); } }
+  function stop(){ playing = false; $('play').textContent = '재생'; }
+
+  $('play').addEventListener('click', () => {
+    if (playing){ stop(); return; }
+    if (tNow >= T) tNow = 0;
+    start();
+  });
+  $('restart').addEventListener('click', () => { tNow = 0; render(); start(); });
+  document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+    speed = parseFloat(b.dataset.speed);
+    document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  }));
+  document.querySelectorAll('[data-rotor]').forEach(b => b.addEventListener('click', () => {
+    P.rotor = b.dataset.rotor;
+    document.querySelectorAll('[data-rotor]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $('c-ws-title').textContent = ROTOR[P.rotor].label + ' 회전 속도 (rpm)';
+    rerun();
+  }));
+
+  const fields = {
+    kp:{key:'Kp', out:v => v.toFixed(2)}, ki:{key:'Ki', out:v => v.toFixed(2)}, kd:{key:'Kd', out:v => v.toFixed(3)},
+    tau:{key:'tau', out:v => v.toFixed(1) + '×10⁻⁴ N·m'}, w0:{key:'w0', out:v => Math.round(v*RPM) + ' rpm'},
+    wind:{key:'wind', out:v => v.toFixed(1) + ' m/s'}
+  };
+  function syncInputs(){
+    for (const id in fields){ $(id).value = P[fields[id].key]; $(id + '-o').textContent = fields[id].out(P[fields[id].key]); }
+    $('aw').checked = P.aw;
+  }
+  for (const id in fields){
+    $(id).addEventListener('input', e => { P[fields[id].key] = parseFloat(e.target.value); $(id + '-o').textContent = fields[id].out(P[fields[id].key]); rerun(); });
+  }
+  $('aw').addEventListener('change', e => { P.aw = e.target.checked; rerun(); });
+  const PRESETS = {
+    base:{Kp:3, Ki:3, Kd:0.05, aw:true, tau:1.5, w0:1.5},
+    noaw:{Kp:3, Ki:3, Kd:0.05, aw:false, tau:1.5, w0:1.5},
+    p:{Kp:3, Ki:0, Kd:0, aw:true, tau:1.5, w0:1.5},
+    heavy:{Kp:3, Ki:3, Kd:0.05, aw:true, tau:3.0, w0:1.5}
+  };
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    Object.assign(P, PRESETS[b.dataset.preset]); syncInputs(); rerun(); tNow = 0; start();
+  }));
+
+  const redraw = () => { if (!playing) render(); };
+  window.addEventListener('resize', redraw);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+  new MutationObserver(redraw).observe(root, {attributes:true, attributeFilter:['data-theme']});
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+  init3D();
+  syncInputs(); results(); render();
+  if (playing) requestAnimationFrame(frame); else $('play').textContent = '다시 재생';
+})();
+</script>
+
+</body></html>

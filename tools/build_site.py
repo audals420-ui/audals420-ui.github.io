@@ -133,7 +133,6 @@ WORKS = [
 import json
 DOCS = json.load(open(Path(__file__).resolve().parent / "docs.json", encoding="utf-8"))
 ANIM = {
-    "keratin-carbon-capture": ("keratin", "아민기가 CO₂를 붙잡으면서 챔버 안 농도가 내려가는 모습 (약 5000 → 2100 ppm)"),
     "perovskite-ccus-reading": ("solar", "빛을 받은 페로브스카이트 층에서 전자와 정공이 나뉘어 흐르는 원리"),
     "neuron-robot-control": ("neuron", "LIF 모델: 막전위가 역치를 넘을 때만 스파이크를 내고 불응기 동안 쉰다"),
     "actn3-strength-variation": ("actn3", "유전자형에 따른 힘-속도 곡선. 빠르게 움직일수록 차이가 벌어진다"),
@@ -178,6 +177,7 @@ REPORT_NOTE = {
     "snack-acoustic-ndt": _TEAM + " 목차와 그래프 27장은 싣지 않았습니다.",
     "printer-acoustic-anomaly": "전람회 보고서에 이어 쓴 추가 탐구 원문 그대로입니다. 그림은 위의 '그림 · 자료'에 실었습니다.",
     "wearable-elbow-stf": "1학기 물리 포트폴리오 원문 그대로입니다. 봉지과자 탐구와 이 시뮬레이션이 함께 들어 있습니다. 각주 해설은 처음 읽는 사람을 위해 덧붙인 것입니다.",
+    "keratin-carbon-capture": "대회 발표 자료의 쪽 그림입니다. 함께 연구한 사람들의 이름은 빼고 실었습니다. 영상이 들어 있던 쪽은 그림만 보입니다. 각주 해설은 처음 읽는 사람을 위해 덧붙인 것입니다.",
     "mosquito-hearing": "원문에서 개인적인 내용 한 문장만 빼고 그대로 실었습니다. 원문에 들어 있던 그림(등청감곡선, 모기 소리 스펙트럼)은 다른 사람의 자료라 싣지 않았습니다.",
 }
 
@@ -790,7 +790,7 @@ def exhibit_page(r):
     <h1>{r["title"]}</h1>
     <p class="lede">{r["summary"]}</p>
     <dl class="specs">{specs}</dl>
-    {f'<div class="actions"><a class="btn primary" href="../../{r["app"]}">{r.get("app_label", "시뮬레이션 열기")} ↗</a></div>' if r.get("app") else ""}
+    {('<div class="actions">' + "".join(f'<a class="btn{" primary" if k == 0 else ""}" href="../../{h}">{lb} ↗</a>' for k, (h, lb) in enumerate(([(r["app"], r.get("app_label", "시뮬레이션 열기"))] if r.get("app") else []) + r.get("apps", []))) + "</div>") if r.get("app") or r.get("apps") else ""}
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
