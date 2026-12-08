@@ -570,6 +570,25 @@
     steps(c, w, h, C, ["500 ℃: 거의 자라지 않는다", "600 ℃: 빠르게 두꺼워진다", "그래서 500 ℃ 이하 · 30분 이내"], u < 0.33 ? 0 : u < 0.72 ? 1 : 2);
   };
 
+
+  /* 일성정시의: 밤에는 북극 둘레를 도는 별의 방향으로 시각을 읽는다 */
+  A.stardial = function (c, w, h, t, C) {
+    var narrow = w < 560, cx = narrow ? w * 0.5 : w * 0.36, cy = h * 0.47, R = Math.min(narrow ? w * 0.4 : w * 0.3, h * 0.38), T = 24, u = (t % T) / T, hours = u * 12, a = -Math.PI / 2 - hours / 24 * TAU;   // 별은 한 시간에 15°씩 시계 반대 방향으로 돈다
+    var Z = "유술해자축인묘", names = ["유시", "술시", "해시", "자시", "축시", "인시", "묘시"];
+    c.fillStyle = C.ink; c.globalAlpha = 0.06; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = C.ink; c.lineWidth = 2; ring(c, cx, cy, R); c.lineWidth = 1; ring(c, cx, cy, R * 0.84);
+    for (var i = 0; i < 12; i++) { var b = -Math.PI / 2 - i / 12 * TAU - TAU / 24; line(c, cx + cos(b) * R * 0.84, cy + sin(b) * R * 0.84, cx + cos(b) * R, cy + sin(b) * R); var m = -Math.PI / 2 - i / 12 * TAU; if (i < 7) txt(c, Z[i], cx + cos(m) * R * 0.92, cy + sin(m) * R * 0.92 + 4, C.muted, 11, "center"); }
+    for (var k = 0; k < 40; k++) { var rr = R * (0.12 + rnd(k) * 0.68), d = a + rnd(k + 20) * TAU; c.fillStyle = C.ink; c.globalAlpha = 0.25 + 0.3 * rnd(k + 5); dot(c, cx + cos(d) * rr, cy + sin(d) * rr, 1.1 + rnd(k + 9)); } c.globalAlpha = 1;
+    // 북두칠성 (북극 기준의 대략적인 모양)
+    var D = [[0.62, 0.0], [0.60, 0.22], [0.47, 0.30], [0.40, 0.18], [0.30, 0.10], [0.20, 0.13], [0.10, 0.02]].map(function (p) { var ang = a + p[1] * 1.2 - 0.12, r = R * (0.28 + p[0] * 0.62); return [cx + cos(ang) * r, cy + sin(ang) * r]; });
+    c.strokeStyle = C.ink; c.lineWidth = 1.2; c.beginPath(); D.forEach(function (p, q) { if (q) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.stroke(); c.fillStyle = C.ink; D.forEach(function (p) { dot(c, p[0], p[1], 3); });
+    c.strokeStyle = C.red; c.lineWidth = 1.5; line(c, cx, cy, cx + cos(a) * R, cy + sin(a) * R); c.fillStyle = C.red; dot(c, cx, cy, 4.5); txt(c, "북극성", cx + 8, cy + 16, C.red, 11); dot(c, cx + cos(a) * R, cy + sin(a) * R, 4);
+    var idx = Math.min(6, Math.floor((hours + 1) / 2)), tx = narrow ? w * 0.5 : w * 0.72, al = narrow ? "center" : "left", ty = narrow ? h * 0.08 : h * 0.3;
+    btxt(c, "지금은 " + names[idx], narrow ? tx : tx - 40, ty, C.red, narrow ? 15 : 22, al);
+    if (!narrow) { txt(c, "해가 진 뒤 " + hours.toFixed(1) + "시간", tx - 40, ty + 26, C.muted, 12); txt(c, "별은 북극 둘레를", tx - 40, ty + 70, C.ink, 12); txt(c, "한 시간에 15°씩 돈다.", tx - 40, ty + 88, C.ink, 12); txt(c, "기준 별이 가리키는 눈금이", tx - 40, ty + 116, C.ink, 12); txt(c, "곧 밤의 시각이다.", tx - 40, ty + 134, C.ink, 12); txt(c, "낮에는 해 그림자로 읽는다.", tx - 40, ty + 168, C.muted, 12); }
+    steps(c, w, h, C, ["북극을 중심에 맞춘다", "기준 별의 방향을 본다", "눈금에서 시각을 읽는다"], Math.floor((t / 4) % 3));
+  };
+
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function colors() { var s = getComputedStyle(document.documentElement), g = function (n) { return s.getPropertyValue(n).trim(); }; return { ink: g("--ink"), red: g("--red"), muted: g("--muted"), rule: g("--rule"), panel: g("--panel"), paper: g("--paper") }; }
   Array.prototype.forEach.call(document.querySelectorAll("canvas.anim"), function (cv) {
