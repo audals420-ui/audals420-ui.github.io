@@ -805,3 +805,7 @@ _upd("neuron-robot-control", figs=[("ap.webp", "활동전위와 불응기 구간
 _r = [x for x in R if x["id"] == "samara-autorotation"][0]
 _upd("samara-autorotation", figs=_r["figs"] + [("pre-calm.webp", "사전 실험(챔버 없이 손으로 낙하, 2000 fps): 무풍에서의 시편별 낙하 속도와 장면"),
      ("pre-summary.webp", "사전 실험을 정리한 그림. 이때 드러난 한계(실내 기류, 손의 외력, 1회 측정) 때문에 챔버와 자동 낙하 장치를 만들었다")])
+
+_r = [x for x in R if x["id"] == "diy-lidar"][0]
+_upd("diy-lidar", results=_r["results"] + ["<strong>V2 부품 12개를 모델링했다</strong>(12월 8일 저장본): 아래 하우징, 베어링 블록과 캡, 톱니 80개짜리 링 기어 턴테이블, 안쪽 · 바깥 스페이서, TFmini 받침대, 수신 코일을 끼우는 아래 칼라와 코일 어댑터, AS5600 브래킷, 0도 기준 탭."],
+     figs=[("parts-v2.webp", "V2 전체 부품. 3D 모델 파일을 그대로 그린 것으로, 출력판에 늘어놓은 배치다")])
