@@ -176,3 +176,17 @@
     });
   }
 })();
+
+/* 탐구 목록: 상태 · 실제 자료 · 검색어로 걸러 보기 */
+(function () {
+  var box = document.querySelector(".rfilter"); if (!box) return;
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".subj .r-row")), q = document.getElementById("rsearch"), cnt = document.getElementById("rcount"), mode = "all";
+  function apply() {
+    var term = (q && q.value || "").trim().toLowerCase(), n = 0;
+    rows.forEach(function (r) { var ok = (mode === "all" || (mode === "real" ? r.getAttribute("data-real") === "1" : r.getAttribute("data-st") === mode)) && (!term || r.textContent.toLowerCase().indexOf(term) >= 0); r.hidden = !ok; if (ok) n++; });
+    Array.prototype.forEach.call(document.querySelectorAll("section.subj"), function (s) { s.hidden = !s.querySelector(".r-row:not([hidden])"); });
+    if (cnt) cnt.textContent = (mode === "all" && !term) ? "" : n + "건을 보여 주고 있습니다.";
+  }
+  box.addEventListener("click", function (e) { var b = e.target.closest("[data-rf]"); if (!b) return; mode = b.getAttribute("data-rf"); Array.prototype.forEach.call(box.querySelectorAll("[data-rf]"), function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); }); apply(); });
+  if (q) q.addEventListener("input", apply);
+})();

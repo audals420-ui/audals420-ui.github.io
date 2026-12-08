@@ -657,3 +657,12 @@ blockquote.own p { margin: 0 0 10px; }
 .tryit-out b { font: 600 22px "IBM Plex Mono", monospace; }
 .tryit-out .bar { display: block; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
 .tryit-out .bar i { display: block; height: 100%; background: var(--red); }
+
+.rfilter { align-items: center; }
+.rfilter button.chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; line-height: 1.6; cursor: pointer; padding: 4px 12px; }
+.rfilter button.chip.on { color: var(--ink); border-color: var(--ink); }
+.rfilter button.chip:focus-visible, .rsearch input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.rsearch input { font: inherit; font-size: 14px; padding: 7px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); color: var(--ink); width: min(240px, 60vw); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.r-row[hidden], section.subj[hidden] { display: none !important; }
+.rcount { min-height: 1.2em; margin-top: 8px; }

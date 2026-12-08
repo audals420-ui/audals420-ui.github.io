@@ -311,7 +311,7 @@ def r_rows(pre, items):
     out = []
     for r in items:
         s, st = r["status"]
-        out.append(f"""      <a class="r-row" href="{pre}research/{r["id"]}/">
+        out.append(f"""      <a class="r-row" href="{pre}research/{r["id"]}/" data-st="{s}" data-real="{1 if (r.get("video") or r.get("audio") or r["id"] in DV_REAL) else 0}">
         <span class="r-title"><b>{r["title"]}</b><span>{r["summary"]}</span>{r_tags(r)}</span>
         <span class="r-kind">{r["kind"]}</span>
         <span class="r-when">{r["when"]}</span>
@@ -723,7 +723,9 @@ research = f"""  <section class="page-head">
     <span class="label red">RESEARCH</span>
     <h1>탐구 전시</h1>
     <p class="lede">대회 출품작부터 수행평가, 아직 구상 중인 주제까지 탐구 {len(R)}건을 과목별로 나눴습니다. 한 작품씩 질문, 방법, 결과, 한계를 정리합니다.</p>
-    <div class="chips"><span class="chip on">전체 {len(R)}</span><span class="chip"><span class="status"><span class="dot done"></span>완료 {n_done}</span></span><span class="chip"><span class="status"><span class="dot doing"></span>진행 중 {n_doing}</span></span><span class="chip"><span class="status"><span class="dot plan"></span>구상 · 계획 {len(R) - n_done - n_doing}</span></span></div>
+    <div class="chips rfilter" role="group" aria-label="탐구 걸러 보기"><button type="button" class="chip on" data-rf="all" aria-pressed="true">전체 {len(R)}</button><button type="button" class="chip" data-rf="done" aria-pressed="false"><span class="status"><span class="dot done"></span>완료 {n_done}</span></button><button type="button" class="chip" data-rf="doing" aria-pressed="false"><span class="status"><span class="dot doing"></span>진행 중 {n_doing}</span></button><button type="button" class="chip" data-rf="plan" aria-pressed="false"><span class="status"><span class="dot plan"></span>구상 · 계획 {len(R) - n_done - n_doing}</span></button><button type="button" class="chip" data-rf="real" aria-pressed="false">실제 자료 {sum(1 for r in R if r.get("video") or r.get("audio") or r["id"] in DV_REAL)}</button>
+      <label class="rsearch"><span class="sr-only">탐구 검색</span><input type="search" id="rsearch" placeholder="제목 · 내용으로 찾기" autocomplete="off"></label></div>
+    <p class="rcount note" id="rcount" aria-live="polite"></p>
   </section>
   <nav class="subj-nav" aria-label="과목">
       {subj_nav}
