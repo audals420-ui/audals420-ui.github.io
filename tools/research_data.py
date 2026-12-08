@@ -782,3 +782,9 @@ _upd("samara-autorotation",
         + '<p class="note">설계표의 CAD 계산값(PLA 1.24 g/cm³). 재료는 PLA 하나뿐이고, 약 60 mg짜리 추 하나의 위치만 옮겨 무게중심을 바꿨다. 평면 면적 480 mm², 날개 막 두께 0.10 mm, 익면하중 약 5.9 N/m². 종횡비는 기준값 2.70의 ±10 %, 무게중심은 천연 노르웨이단풍의 평균 ± 표준편차(28.5 ± 4.0 %L, Nave 외 2021)에서 정했다.</p>',
      figs=_r["figs"][:2] + [("chamber-photo.webp", "직접 만든 챔버. 알루미늄 프로파일 뼈대에 아크릴 판을 달았다")] + _r["figs"][2:]
           + [("critical.webp", "시편별 임계 풍속 범위와 모델 지표 \\(R^2/b\\). 지표가 작을수록 더 센 바람까지 버텼다"), ("design-map.webp", "모델로 그린 설계 지도. 파란 실선은 \\(R^2/b\\), 빨간 점선은 예상 낙하 속도, 초록 영역이 제안하는 형상 범위")])
+
+_r = [x for x in R if x["id"] == "elnino-cheongju-rain"][0]
+_upd("elnino-cheongju-rain", figs=[("slide-obs-temp.webp", "발표 자료: 청주 월평균 기온(1967~2026)과 엘니뇨 · 라니냐 구간. 기온은 10년마다 약 0.59 ℃씩 올랐다"),
+     ("slide-winter.webp", "겨울: 엘니뇨일수록 따뜻하고 강수량이 많았다"), ("slide-summer.webp", "여름: ONI와 여름 강수 사이에는 관계가 없었다"),
+     ("slide-monthly.webp", "달별 분석: 영향은 11~12월에 몰리고 1월에는 사라진다"), ("slide-model.webp", "겨울 기온 예측식 세 가지의 비교"),
+     ("slide-forecast.webp", "회귀선과 80 % 예측구간으로 본 2026~27년 겨울"), ("slide-summer-split.webp", "부록: 여름 강수를 장마 전 · 중 · 후로 나누어 본 것")] + _r["figs"])
