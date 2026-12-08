@@ -642,3 +642,6 @@ blockquote.own p { margin: 0 0 10px; }
 .r-tags { display: flex !important; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .r-tags i { font: 500 10.5px/1 "IBM Plex Mono", monospace; font-style: normal; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 8px; background: var(--panel); }
 .r-tags i.real { color: var(--red); border-color: var(--red); }
+.report-body .tbl th, .report-body .tbl td { white-space: nowrap; }
+.report-body .tbl td:last-child { white-space: normal; min-width: 120px; }
+.report-body .tbl th { white-space: normal; min-width: 52px; }
