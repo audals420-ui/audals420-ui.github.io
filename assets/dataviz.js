@@ -143,6 +143,28 @@
     return { draw: draw, anim: true };
   };
 
+  /* ---------- 학생 성적 요인: 공개 자료 6,607명의 두 변수 관계 ---------- */
+  V.students = function (box, cv, D) {
+    var NM = { Hours_Studied: "주당 공부 시간 [시간]", Sleep_Hours: "수면 시간 [시간]", Attendance: "출석률 [%]", Previous_Scores: "이전 성적 [점]", Exam_Score: "시험 점수 [점]" }, st = { x: "Hours_Studied", y: "Sleep_Hours" };
+    function col(k) { return k === "Exam_Score" ? D.y : D.x[k]; }
+    function draw() {
+      var s = setup(cv), c = s.c, w = s.w, h = s.h, C = colors(), X = col(st.x), Y = col(st.y), n = X.length, i;
+      var x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), y0 = Math.min.apply(null, Y), y1 = Math.max.apply(null, Y), gx = 60, gy = 30, gw = w - gx - 24, gh = h - gy - 58;
+      var SX = function (v) { return gx + 14 + (v - x0) / (x1 - x0) * (gw - 28); }, SY = function (v) { return gy + gh - 14 - (v - y0) / (y1 - y0) * (gh - 28); };
+      var xt = [], yt = [], sx = Math.max(1, Math.round((x1 - x0) / 8)), sy = Math.max(1, Math.round((y1 - y0) / 6));
+      for (i = Math.ceil(x0 / sx) * sx; i <= x1; i += sx) xt.push([SX(i), String(i)]); for (i = Math.ceil(y0 / sy) * sy; i <= y1; i += sy) yt.push([SY(i), String(i)]);
+      frame(c, gx, gy, gw, gh, C, xt, yt, NM[st.x], NM[st.y]);
+      var cnt = {}, mx = 0; for (i = 0; i < n; i++) { var k = X[i] + "," + Y[i]; cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > mx) mx = cnt[k]; }
+      var rmax = Math.max(3, Math.min(13, Math.min((gw - 28) / (x1 - x0), (gh - 28) / (y1 - y0)) * 0.55));
+      c.fillStyle = C.ink; Object.keys(cnt).forEach(function (k) { var p = k.split(","), f = cnt[k] / mx; c.globalAlpha = 0.18 + 0.6 * Math.sqrt(f); dot(c, SX(+p[0]), SY(+p[1]), Math.max(1.2, rmax * Math.sqrt(f))); }); c.globalAlpha = 1;
+      var pr = pearson(X, Y); c.strokeStyle = C.red; c.lineWidth = 2; line(c, SX(x0), SY(pr.mb + pr.slope * (x0 - pr.ma)), SX(x1), SY(pr.mb + pr.slope * (x1 - pr.ma)));
+      txt(c, "r = " + pr.r.toFixed(2) + "  (n = " + n.toLocaleString() + ") · 점이 클수록 학생이 많다", gx + gw, gy - 10, C.red, 12, "right", "600");
+    }
+    box.querySelectorAll("[data-x]").forEach(function (b) { b.addEventListener("click", function () { st.x = b.getAttribute("data-x"); box.querySelectorAll("[data-x]").forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); draw(); }); });
+    box.querySelectorAll("[data-y]").forEach(function (b) { b.addEventListener("click", function () { st.y = b.getAttribute("data-y"); box.querySelectorAll("[data-y]").forEach(function (q) { q.setAttribute("aria-pressed", q === b ? "true" : "false"); }); draw(); }); });
+    return { draw: draw };
+  };
+
   Array.prototype.forEach.call(document.querySelectorAll(".dv[data-dv]"), function (box) {
     var cv = box.querySelector("canvas"), make = V[box.getAttribute("data-dv")]; if (!cv || !make) return;
     fetch(box.getAttribute("data-src")).then(function (r) { return r.json(); }).then(function (D) {

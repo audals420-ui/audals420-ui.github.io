@@ -143,7 +143,6 @@ ANIM = {
     "tendon-capstan": ("tendon", "관절을 굽힐수록 손끝까지 전달되는 장력이 지수함수로 줄어든다"),
     "asset-optimization": ("weber", "베버-페히너 법칙: 만족은 로그로 늘어난다"),
     "worldcup-fuzzy-analytics": ("voronoi", "선수 위치로 나눈 보로노이 영역과 공간 지배율"),
-    "student-performance-data": ("scatter", "산점도를 그리고 추세선을 구하는 과정"),
     "ai-debate-orchestrator": ("debate", "세 모델이 차례로 의견을 내고 서로 고친다"),
     "cansat-reaction-sphere": ("cansat", "바깥 구를 돌린 반작용으로 안쪽 본체의 방향을 잡는다"),
     "stepper-gimbal": ("gimbal", "받침이 기울어도 카메라는 수평을 유지한다"),
@@ -677,6 +676,11 @@ PLANNER = {
           <li>투두 리스트와 일정 플래너 중심</li>
         </ul>""",
     "implementation": """<p>처음에는 BFS를 생각했지만, 과제 사이에 선후 관계가 있을 수도 없을 수도 있어 <strong>최댓값 선택 정렬</strong>로 바꿨습니다.</p>""",
+    "challenges": """<blockquote class="own"><p>아이젠하워 매트릭스를 사용하려고 하였지만 2×2로는 세밀한 분류가 어려웠다. 그래서 3×3으로 바꾸어 더욱 정확도가 올라갔다. 그러나 아무리 긴급도가 낮아도 마감 전날에는 해야 하는데 만든 캘린더에서는 순위가 낮을 수도 있다는 문제가 생겼다. 따라서 마감일 전날에는 가중치를 둬서 무조건 1순위가 되도록 수정하여 문제를 해결하였다.</p></blockquote>
+        <p class="note">정보 포트폴리오의 '난관 극복 및 성찰'에 직접 쓴 글입니다.</p>""",
+    "lessons": """<blockquote class="own"><p>우리 학교는 수행평가, 전람회, R&amp;E, 시험공부 등 해야 할 일들이 매우 많다. 시간 관리를 잘해도 과제들이 너무 많아서 선택과 집중이 중요하다. 일반적인 캘린더는 선택과 집중까지는 불가능하다는 문제가 있다.</p>
+        <p>이 활동을 통해 더욱 효율적인 시간 관리 방법을 알게 되었다. 그러나 아직도 그 사람의 성향에 따른 맞춤 설정이 불가능하여, 후속적으로는 개개인의 신체 패턴과 생활 패턴을 인식하는 웨어러블 기기를 만들고 내부에 직접 계획을 세워 주는 AI를 탑재시켜 나보다도 더욱 최적화된 계획을 짜 주는 장치를 만들어 볼 계획이다.</p></blockquote>
+        <p class="note">정보 포트폴리오의 '참여 동기'와 '심화 학습 및 확장'에 직접 쓴 글을 줄여 옮겼습니다.</p>""",
     "_resources": '<a href="../blueprint/">충곽 블루프린트에서 써 보기 →</a>',
 }
 planner = eng_detail(WORKS[2], '<a class="btn primary" href="../../apps/blueprint/">블루프린트에서 써 보기 ↗</a>', PLANNER)
@@ -737,12 +741,19 @@ DV = {
     "upper-limb-statistics": ("upperlimb", "upperlimb.json", "상지 근육통이 있다고 답한 비율",
         _seg("cat", [(c, c.replace("별", "")) for c in ("연령별", "성별", "직업별", "산업별", "종사상 지위별", "주당 근로시간별")], "연령별"),
         "통계청에서 내려받은 2023년 조사 자료 그대로입니다. 막대는 '상지(어깨 · 팔 · 손) 근육통이 있다'고 답한 비율이고, 점선은 전체 평균입니다."),
+    "student-performance-data": ("students", "students.json", "학생 6,607명의 자료에서 두 변수의 관계 보기",
+        '<span class="label">가로</span>' + _seg("x", [("Hours_Studied", "공부 시간"), ("Sleep_Hours", "수면 시간"), ("Attendance", "출석률"), ("Previous_Scores", "이전 성적")], "Hours_Studied")
+        + '<span class="label">세로</span>' + _seg("y", [("Sleep_Hours", "수면 시간"), ("Exam_Score", "시험 점수"), ("Hours_Studied", "공부 시간")], "Sleep_Hours"),
+        "탐구에 쓴 공개 자료(StudentPerformanceFactors)를 그대로 그렸습니다. 실제 학생을 조사한 것이 아니라 연습용으로 공개된 자료라는 점에 주의해야 합니다. 빨간 선은 최소제곱 직선, r은 상관계수입니다."),
 }
+
+
+DV_TAG = {"student-performance-data": "공개 자료 그대로", "upper-limb-statistics": "통계청 자료 그대로", "elnino-cheongju-rain": "실제 관측 자료"}
 
 
 def dv_box(rid):
     nm, src, title, ctl, desc = DV[rid]
-    return (f'<figure class="dv" data-dv="{nm}" data-src="../../assets/data/{src}"><div class="dv-head"><b>{title}</b><span class="tag-real">실제 측정 자료</span></div>'
+    return (f'<figure class="dv" data-dv="{nm}" data-src="../../assets/data/{src}"><div class="dv-head"><b>{title}</b><span class="tag-real">{DV_TAG.get(rid, "실제 측정 자료")}</span></div>'
             f'<div class="dv-ctl">{ctl}</div><canvas role="img" aria-label="{title}"></canvas><p class="dv-msg note">{desc}</p></figure>')
 
 
