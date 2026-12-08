@@ -801,3 +801,7 @@ _upd("niti-selective-oxidation", figs=[("layers.webp", "가열 전과 대기 중
      ("wires.webp", "같은 두께의 산화막이 생겨도 가는 와이어일수록 잃는 Ti의 비율이 크다 (겉넓이/부피 = 4/d)"), ("procedure.webp", "설계한 열처리 실험 절차")])
 _upd("neuron-robot-control", figs=[("ap.webp", "활동전위와 불응기 구간" + _REP), ("lif.webp", "입력 세기에 따른 발화율 예측 (LIF 모형)"),
      ("length-tension.webp", "근육 길이와 장력의 관계 예측"), ("emd.webp", "근전도(EMG)와 근음도(MMG) 사이의 시간차 예측"), ("stdp.webp", "발화 순서에 따른 시냅스 세기 변화 (STDP)")])
+
+_r = [x for x in R if x["id"] == "samara-autorotation"][0]
+_upd("samara-autorotation", figs=_r["figs"] + [("pre-calm.webp", "사전 실험(챔버 없이 손으로 낙하, 2000 fps): 무풍에서의 시편별 낙하 속도와 장면"),
+     ("pre-summary.webp", "사전 실험을 정리한 그림. 이때 드러난 한계(실내 기류, 손의 외력, 1회 측정) 때문에 챔버와 자동 낙하 장치를 만들었다")])

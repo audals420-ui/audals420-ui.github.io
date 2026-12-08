@@ -523,6 +523,32 @@
     txt(c, (cur + 1) + " / " + E.length, x1, h - 16, C.muted, 11, "right"); txt(c, "박열 (1902~1974) 연표", x0, h - 16, C.muted, 11);
   };
 
+
+  /* 모기 소리: 날갯짓의 배음이 외이도 공명 대역에 들어오면 크게 들린다 */
+  A.mosquito = function (c, w, h, t, C) {
+    var gx = w * 0.09, gw = w * 0.84, gy = h * 0.16, gh = h * 0.56, lo = Math.log(200), hi = Math.log(8000), X = function (f) { return gx + (Math.log(f) - lo) / (hi - lo) * gw; };
+    var f0 = 420 + 60 * sin(t * 0.5), stage = Math.floor((t / 4) % 3);
+    // 외이도 공명 대역
+    c.fillStyle = C.red; c.globalAlpha = 0.1 + (stage === 1 ? 0.08 * (0.5 + 0.5 * sin(t * 4)) : 0); c.fillRect(X(2500), gy, X(3200) - X(2500), gh); c.globalAlpha = 1;
+    txt(c, "외이도 공명", (X(2500) + X(3200)) / 2, gy - 8, C.red, 11, "center");
+    // 귀의 민감도 (모양만 나타낸 곡선: 2~4 kHz에서 가장 민감)
+    c.strokeStyle = C.muted; c.lineWidth = 1.5; c.setLineDash([5, 4]); c.beginPath();
+    for (var k = 0; k <= 80; k++) { var f = Math.exp(lo + (hi - lo) * k / 80), lf = Math.log(f / 3200), s = 0.22 + 0.62 * exp(-lf * lf / 0.9), y = gy + gh - s * gh; if (k) c.lineTo(X(f), y); else c.moveTo(X(f), y); } c.stroke(); c.setLineDash([]);
+    txt(c, "귀의 민감도 (모양만)", gx + 6, gy + gh * 0.72, C.muted, 11);
+    c.strokeStyle = C.ink; c.lineWidth = 1; line(c, gx, gy + gh, gx + gw, gy + gh);
+    [250, 500, 1000, 2000, 4000, 8000].forEach(function (f) { line(c, X(f), gy + gh, X(f), gy + gh + 4); txt(c, f >= 1000 ? f / 1000 + "k" : String(f), X(f), gy + gh + 17, C.muted, 10, "center"); }); txt(c, "주파수 [Hz]", gx + gw, gy + gh + 34, C.muted, 10, "right");
+    // 기본음과 배음
+    for (var n = 1; n <= 9; n++) { var fn = f0 * n; if (fn > 7800) break; var amp = (0.78 / Math.pow(n, 0.75)) * (0.92 + 0.08 * sin(t * 9 + n)), inband = fn >= 2500 && fn <= 3200, bw = Math.max(5, gw * 0.012);
+      c.fillStyle = inband ? C.red : C.ink; c.globalAlpha = inband ? 1 : 0.75; c.fillRect(X(fn) - bw / 2, gy + gh - amp * gh, bw, amp * gh); c.globalAlpha = 1;
+      txt(c, n === 1 ? "기본음" : n + "배", X(fn), gy + gh - amp * gh - 6, inband ? C.red : C.muted, 10, "center");
+      if (inband && stage === 2) { c.strokeStyle = C.red; c.lineWidth = 1.5; for (var r = 0; r < 3; r++) { c.globalAlpha = 0.6 - r * 0.18; ring(c, X(fn), gy + gh - amp * gh, 8 + r * 7 + (t * 18 % 7)); } c.globalAlpha = 1; } }
+    // 날갯짓하는 모기
+    var mx = w * 0.86, my = h * 0.2, fl = sin(t * 40) * 0.9; c.strokeStyle = C.ink; c.lineWidth = 1.5; c.beginPath(); c.ellipse(mx, my, 10, 4, 0.2, 0, TAU); c.stroke(); line(c, mx - 10, my - 1, mx - 20, my + 2);
+    c.beginPath(); c.ellipse(mx - 2, my - 9 - fl * 3, 11, 3.5, -0.5 + fl * 0.5, 0, TAU); c.stroke(); c.beginPath(); c.ellipse(mx + 4, my - 8 + fl * 3, 11, 3.5, 0.5 - fl * 0.5, 0, TAU); c.stroke();
+    txt(c, "날갯짓 약 " + Math.round(f0) + " Hz", mx, my + 22, C.muted, 10, "center");
+    steps(c, w, h, C, ["날갯짓이 기본음과 배음을 만든다", "배음이 공명 대역에 들어온다", "그 성분이 유난히 크게 들린다"], stage);
+  };
+
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function colors() { var s = getComputedStyle(document.documentElement), g = function (n) { return s.getPropertyValue(n).trim(); }; return { ink: g("--ink"), red: g("--red"), muted: g("--muted"), rule: g("--rule"), panel: g("--panel"), paper: g("--paper") }; }
   Array.prototype.forEach.call(document.querySelectorAll("canvas.anim"), function (cv) {
