@@ -943,6 +943,10 @@ shutil.rmtree(ROOT / "research/example", ignore_errors=True)
 for rel, html in files.items():
     p = ROOT / rel
     p.parent.mkdir(parents=True, exist_ok=True)
+    _m = re.match(r"research/([^/]+)/index\.html", rel)
+    _r = next((x for x in R if _m and x["id"] == _m.group(1)), None)
+    _og = (f"assets/img/research/{_r['id']}/{_r['figs'][0][0]}" if _r and _r.get("figs") else "assets/og.png")
+    html = html.replace('<meta property="og:type" content="website">', f'<meta property="og:type" content="website">\n<meta property="og:image" content="https://audals420-ui.github.io/{_og}">\n<meta name="twitter:card" content="summary_large_image">', 1)
     p.write_text(html, encoding="utf-8")
 (ROOT / "t/example").mkdir(parents=True, exist_ok=True)
 (ROOT / "t/example/index.html").write_text(t_example, encoding="utf-8")
