@@ -578,3 +578,24 @@ button.small:hover { border-color: var(--ink); }
 .doc .go { font-size: 13px; color: var(--red); font-weight: 600; white-space: nowrap; }
 @media (max-width: 560px) { .doc { grid-template-columns: 44px minmax(0, 1fr); } .doc .sz, .doc .go { grid-column: 2; } }
 .detail .prose:has(.anim-box), .detail .prose:has(.docs) { max-width: none; }
+
+/* ================= v7 보고서 전문 · 각주 ================= */
+.detail .prose:has(.report) { max-width: none; }
+.report-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 60px; z-index: 4; padding: 8px 0; background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.report-meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-right: auto; }
+.report-body { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel); padding: 28px clamp(16px, 4vw, 44px); max-height: 640px; overflow: auto; position: relative; }
+.report.open .report-body { max-height: none; }
+.report-body > p { margin: 0 0 0.9em; max-width: 46em; line-height: 1.85; font-size: 15.5px; }
+.report-body > p.h { font-weight: 700; font-size: 17px; margin-top: 1.6em; }
+.report-body code { font-size: 0.9em; }
+.rpage { margin: 0 0 16px; }
+.rpage img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); background: #fff; }
+.rpage figcaption { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+mark.fnm { background: none; color: inherit; }
+sup.fn, .fnbox { display: none; }
+.report.notes mark.fnm { background: color-mix(in srgb, var(--red) 14%, transparent); border-bottom: 1.5px solid var(--red); padding: 0 1px; }
+.report.notes sup.fn { display: inline; font-family: var(--font-mono); font-size: 10px; color: var(--red); margin-left: 2px; font-weight: 600; }
+.report.notes .fnbox { display: grid; gap: 8px; margin: 0 0 1.4em; padding: 12px 16px; border-left: 3px solid var(--red); background: var(--paper); border-radius: 0 8px 8px 0; max-width: 46em; }
+.fnbox p { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 14px; line-height: 1.7; margin: 0; }
+.fnbox b { font-family: var(--font-mono); font-size: 11px; color: var(--red); padding-top: 3px; }
+.fnbox em { font-style: normal; font-weight: 700; margin-right: 6px; }

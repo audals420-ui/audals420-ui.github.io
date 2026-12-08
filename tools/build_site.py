@@ -1,6 +1,7 @@
 """박명민 홈페이지 정적 페이지 생성기
 공통 머리·바닥을 한 곳에서 관리하고, 각 페이지 본문만 아래에 정의한다."""
 import shutil
+import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -161,6 +162,71 @@ ANIM = {
     "ilseongjeongsiui": ("stardial", "북극 둘레를 도는 별의 각도로 밤 시각을 읽는 원리"),
     "feynman-pechakucha": ("feynman", "파인만 도형"),
 }
+
+
+from notes import NOTES
+import html as _html
+FT = Path(__file__).resolve().parent / "fulltext"
+RPAGES = json.load(open(Path(__file__).resolve().parent / "report_pages.json"))
+BAD_EQ = set(json.load(open(FT / "bad_eq.json"))) if (FT / "bad_eq.json").exists() else set()
+HEAD_RE = re.compile(r"^(Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ|Ⅵ|[0-9]{1,2}[.)] |[0-9]-[0-9]|\[[^\]]{1,20}\]|[가-하]\. |■|□|◆|▶|<[^>]{1,24}>)")
+
+
+def _note_box(items):
+    return ('<aside class="fnbox">' + "".join(f'<p><b>{n}</b><span><em>{_html.escape(k)}</em> {txt}</span></p>' for n, k, txt in items) + "</aside>") if items else ""
+
+
+def report_section(r):
+    """보고서 전문(원문)과 각주 해설. 같은 본문에 각주를 켜고 끄는 두 보기."""
+    rid = r["id"]
+    if not (FT / f"{rid}.json").exists():
+        return None
+    notes = NOTES.get(rid, [])
+    body = []; used = 0
+    if rid in RPAGES:  # 쪽 그림으로 보여 주는 보고서
+        n, (w, h) = RPAGES[rid]
+        ptxt = json.load(open(FT / f"{rid}.pages.json", encoding="utf-8"))
+        per = {}; num = 0; pending = []
+        for cands, txt in notes:
+            hit = next(((i, k) for i in range(n) for k in cands if re.sub(r"\s+", "", k) in ptxt[i]), None)
+            pg = min(i for i in range(n) for k in cands if re.sub(r"\s+", "", k) in ptxt[i]) if hit else None
+            if pg is not None:
+                k = next(k for k in cands if re.sub(r"\s+", "", k) in ptxt[pg]); pending.append((pg, k, txt))
+        for pg, k, txt in sorted(pending, key=lambda x: x[0]):
+            num += 1; per.setdefault(pg, []).append((num, k, txt))
+        used = num
+        for i in range(n):
+            body.append(f'<figure class="rpage"><img src="../../assets/img/report/{rid}/p{i + 1:02d}.webp" alt="보고서 {i + 1}쪽" loading="lazy" width="{w}" height="{h}"><figcaption>{i + 1} / {n}쪽</figcaption></figure>' + _note_box(per.get(i, [])))
+        kind = f"{n}쪽"
+    else:
+        paras = json.load(open(FT / f"{rid}.json", encoding="utf-8"))
+        todo = [(c, t) for c, t in notes]; num = 0; chars = 0
+        for ps in paras:
+            out = ""; here = []
+            for x in ps:
+                if isinstance(x, dict):
+                    tex = x.get("eq")
+                    out += (f"\\({tex}\\)" if tex and tex not in BAD_EQ else f'<code>{_html.escape(tex or x.get("raw", ""))}</code>')
+                    continue
+                e = _html.escape(x); chars += len(x)
+                for item in list(todo):
+                    k = next((k for k in item[0] if _html.escape(k) in e), None)
+                    if k:
+                        num += 1; ek = _html.escape(k)
+                        e = e.replace(ek, f'<mark class="fnm">{ek}</mark><sup class="fn">{num}</sup>', 1)
+                        here.append((num, k, item[1])); todo.remove(item)
+                out += e
+            plain = "".join(x for x in ps if isinstance(x, str)).strip()
+            cls = ' class="h"' if len(plain) < 46 and HEAD_RE.match(plain) else ""
+            body.append(f"<p{cls}>{out}</p>" + _note_box(here))
+        used = num
+        kind = f"약 {round(chars, -2):,}자"
+    return (f'<div class="report" data-report><div class="report-bar"><div class="seg" role="group" aria-label="보기 방식">'
+            f'<button type="button" data-rmode="plain" aria-pressed="true">원문</button>'
+            f'<button type="button" data-rmode="notes" aria-pressed="false">각주 해설 <span>{used}</span></button></div>'
+            f'<span class="report-meta">{kind}</span><button type="button" class="small" data-rexpand>전체 펼치기</button></div>'
+            f'<div class="report-body">{"".join(body)}</div>'
+            '<p class="note">원문은 제출한 최종본 그대로이며, 각주 해설은 처음 읽는 사람을 위해 용어 설명을 덧붙인 것입니다. 표와 그림 배치는 내려받은 파일에서 정확히 볼 수 있습니다.</p></div>')
 
 
 def fsize(n):
@@ -660,6 +726,9 @@ def exhibit_page(r):
     if r["id"] in DOCS:
         rows = "".join(f'<a class="doc" href="../../files/{r["id"]}/{fn}" download><span class="ext">{fn.rsplit(".", 1)[-1].upper()}</span><span class="dn"><b>{lb}</b><span>{fn.split("/")[-1]}</span></span><span class="sz">{fsize(sz)}</span><span class="go">내려받기 ↓</span></a>' for fn, lb, sz in DOCS[r["id"]])
         secs.append(("docs", "문서", f'<div class="docs">{rows}</div>'))
+    rs = report_section(r)
+    if rs:
+        secs.append(("report", "보고서 전문 · 각주 해설", rs))
     toc = "\n        ".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _ in secs)
     body = "\n".join(f"""      <section class="sec" id="{k}" aria-labelledby="h-{k}">
         <div class="sec-head"><span class="label">{n:02d}</span><h2 id="h-{k}">{t}</h2></div>

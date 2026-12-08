@@ -145,6 +145,20 @@
     Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
 
+
+  /* ---------- 보고서 전문: 원문 / 각주 해설 전환, 펼치기 ---------- */
+  document.querySelectorAll("[data-report]").forEach(function (box) {
+    box.querySelectorAll("[data-rmode]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var on = b.getAttribute("data-rmode") === "notes";
+        box.classList.toggle("notes", on);
+        box.querySelectorAll("[data-rmode]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      });
+    });
+    var ex = box.querySelector("[data-rexpand]");
+    ex.addEventListener("click", function () { var o = box.classList.toggle("open"); ex.textContent = o ? "접기" : "전체 펼치기"; if (!o) box.scrollIntoView(); });
+  });
+
   /* ---------- 자료실: 자료 코드로 이동 (/t/코드/) ---------- */
   var form = document.getElementById("lookup");
   if (form) {
