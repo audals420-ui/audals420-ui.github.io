@@ -248,8 +248,10 @@ def fsize(n):
     return f"{n / 1048576:.1f} MB" if n >= 1048576 else f"{max(1, round(n / 1024))} KB"
 
 
+DV_REAL = {"samara-autorotation", "snack-acoustic-ndt", "printer-acoustic-anomaly", "elnino-cheongju-rain", "upper-limb-statistics", "student-performance-data", "keratin-carbon-capture"}
 SUBJ = dict(SUBJECTS)
-FEATURED_R = ["cansat-reaction-sphere", "tendon-capstan", "snack-acoustic-ndt"]
+FEATURED_R = ["samara-autorotation", "cansat-reaction-sphere", "snack-acoustic-ndt", "tendon-capstan"]
+R_THUMB = {"samara-autorotation": "samara.webp", "cansat-reaction-sphere": "cansat.webp", "snack-acoustic-ndt": "snack.webp", "tendon-capstan": "tendon.webp"}
 AREA_KO = {"ENGINEERING": "개발 · 제작", "RESEARCH": "탐구"}
 
 
@@ -281,7 +283,7 @@ def work_cards(pre, only_featured=False):
             r = byid[rid]; s, st = r["status"]
             out.append(f"""    <article class="card">
       <span class="no">{j:02d}</span>
-      <a class="thumb tile" href="{pre}research/{r["id"]}/" tabindex="-1" aria-hidden="true"><span>{SUBJ[r["subject"]]}</span><i>{r["kind"]}</i></a>
+      {f'<a class="thumb" href="{pre}research/{r["id"]}/" tabindex="-1" aria-hidden="true"><img src="{pre}assets/img/thumb/{R_THUMB[rid]}" alt="" loading="lazy" width="440" height="275"></a>' if rid in R_THUMB else f'<a class="thumb tile" href="{pre}research/{r["id"]}/" tabindex="-1" aria-hidden="true"><span>{SUBJ[r["subject"]]}</span><i>{r["kind"]}</i></a>'}
       <div>
         <span class="label red">RESEARCH · {SUBJ[r["subject"]]}</span>
         <h3><a href="{pre}research/{r["id"]}/">{r["title"]}</a></h3>
@@ -294,12 +296,21 @@ def work_cards(pre, only_featured=False):
     return "\n".join(out)
 
 
+def r_tags(r):
+    rid = r["id"]; t = []
+    if r.get("video") or r.get("audio") or (rid in DV_REAL): t.append(("real", "실제 자료"))
+    if (FT / f"{rid}.json").exists(): t.append(("", "보고서 전문"))
+    if r.get("app") or r.get("apps"): t.append(("", "직접 해 보기"))
+    if rid in DOCS: t.append(("", "파일"))
+    return ('<span class="r-tags">' + "".join(f'<i class="{c}">{x}</i>' for c, x in t) + "</span>") if t else ""
+
+
 def r_rows(pre, items):
     out = []
     for r in items:
         s, st = r["status"]
         out.append(f"""      <a class="r-row" href="{pre}research/{r["id"]}/">
-        <span class="r-title"><b>{r["title"]}</b><span>{r["summary"]}</span></span>
+        <span class="r-title"><b>{r["title"]}</b><span>{r["summary"]}</span>{r_tags(r)}</span>
         <span class="r-kind">{r["kind"]}</span>
         <span class="r-when">{r["when"]}</span>
         <span class="status"><span class="dot {s}"></span>{st}</span>
@@ -384,6 +395,7 @@ home = f"""  <section class="hero">
       <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><a href="research/cansat-reaction-sphere/">이중 구형 캔위성</a> 제작, <a href="research/diy-lidar/">자작 라이다 v0</a>, 새 과학전람회 주제 선정</span></div>
       <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제72회 충북과학전람회 학생부 물리 부문 출품 · <a href="research/snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></span></div>
       <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제3회 융합탐구 321체 대회 발표 · <a href="research/keratin-carbon-capture/">셔틀콕 깃털 케라틴 탄소 포집</a></span></div>
+      <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제47회 충북학생과학발명품경진대회 출품 · <a href="research/ev-battery-bimetal/">무전원 전기차 배터리 화재 대응 장치</a></span></div>
       <div><span class="when">2026</span><span class="kind">R&amp;E</span><span class="what"><a href="research/samara-autorotation/">단풍 시과 자동회전</a>, <a href="research/worldcup-fuzzy-analytics/">월드컵 경기 퍼지 분석</a></span></div>
       <div><span class="when">2026</span><span class="kind">개발</span><span class="what"><a href="engineering/compass/">충곽 3년 나침반</a>, <a href="engineering/blueprint/">충곽 블루프린트</a> 제작</span></div>
       <div><span class="when">2026~</span><span class="kind">동아리</span><span class="what">Mechanix · Fusion 360 CAD 설계</span></div>
