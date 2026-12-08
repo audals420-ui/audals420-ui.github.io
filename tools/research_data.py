@@ -867,3 +867,16 @@ g("enso-t").textContent=(-0.635+0.0575*d+0.4485*a).toFixed(2)+" ℃";g("enso-p")
 o.addEventListener("input",run);y.addEventListener("input",run);run();})();</script>'''
 _r = [x for x in R if x["id"] == "elnino-cheongju-rain"][0]
 _upd("elnino-cheongju-rain", extra=(_r.get("extra") or "") + _ENSO)
+
+_HILL = '''<div class="tryit" id="hill"><h3>직접 해 보기: 속도에 따라 유전자형의 차이가 커진다</h3>
+<p class="note">노트북의 모델을 그대로 계산합니다. 근섬유 하나의 힘은 Hill의 식 \\(\\dfrac{P}{P_0} = \\dfrac{(1+a)\\,b}{v+b} - a\\) (\\(b = aV_0\\), \\(a = 0.25\\))이고, 근육의 힘은 지근과 속근의 힘을 비율대로 더한 값입니다. 최대 단축 속도 \\(V_0\\)는 Broos 외(2016)의 값(지근 RR 0.97 · XX 1.12, 속근 RR 4.07 · XX 3.25 FL/s)이며 RX는 둘의 중간으로 두었습니다. 실제 사람을 잰 값이 아니라 모델의 계산입니다.</p>
+<div class="tryit-row"><label>단축 속도 v [FL/s] <output id="hill-v-o"></output><input id="hill-v" type="range" min="0" max="2" step="0.01" value="1.5"></label>
+<label>지근(Type I) 비율 <output id="hill-f-o"></output><input id="hill-f" type="range" min="10" max="90" step="1" value="55"></label></div>
+<div class="tryit-out"><div><span>RR의 상대 힘</span><b id="hill-rr"></b><i class="bar"><i id="hill-rrb"></i></i></div><div><span>RX의 상대 힘</span><b id="hill-rx"></b><i class="bar"><i id="hill-rxb"></i></i></div><div><span>XX의 상대 힘</span><b id="hill-xx"></b><i class="bar"><i id="hill-xxb"></i></i></div><div><span>XX가 RR만큼 내려면 필요한 보조</span><b id="hill-k"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var v=g("hill-v"),f=g("hill-f"),A=0.25;
+function hill(x,V0){var b=A*V0;return Math.max(0,(1+A)*b/(x+b)-A);}function F(x,fi,a,b){return fi*hill(x,a)+(1-fi)*hill(x,b);}
+function run(){var x=+v.value,fi=+f.value/100,rr=F(x,fi,0.97,4.07),xx=F(x,fi,1.12,3.25),rx=F(x,fi,1.045,3.66);g("hill-v-o").textContent=x.toFixed(2);g("hill-f-o").textContent=f.value+" %";
+[["rr",rr],["rx",rx],["xx",xx]].forEach(function(p){g("hill-"+p[0]).textContent=p[1].toFixed(3);g("hill-"+p[0]+"b").style.width=(p[1]*100)+"%";});g("hill-k").textContent=xx>0?"× "+(rr/xx).toFixed(2):"—";}
+v.addEventListener("input",run);f.addEventListener("input",run);run();})();</script>'''
+_r = [x for x in R if x["id"] == "actn3-strength-variation"][0]
+_upd("actn3-strength-variation", extra=(_r.get("extra") or "") + _HILL)

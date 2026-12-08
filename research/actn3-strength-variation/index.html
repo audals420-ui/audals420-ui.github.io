@@ -82,7 +82,16 @@
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><ul><li>빠르게 움직일수록 개인차가 커졌다. 힘의 변동계수는 느린 수축에서 9.2 %, 빠른 수축에서 35.0 %였다.</li><li>유전자형이 설명하는 몫은 느린 구간에서 1 %도 안 되다가, 가장 빠른 구간에서 17.2 %가 됐다.</li><li><strong>그래도 개인차의 대부분(약 70~83 %)은 같은 유전자형 안의 차이였다.</strong> 유전자형만으로는 한 사람의 보정 계수를 정할 수 없다.</li><li>가운데 90 %의 사용자가 필요로 하는 보정 계수는 느린 구간 0.87~1.18, 빠른 구간 0.62~2.21이었다.</li><li>결론: 사용자마다 맞춰야 할 것은 근섬유 조성 추정값이 아니라, 착용한 상태에서 직접 재는 힘-속도 보정 계수다.</li></ul></div>
+        <div class="sec-body prose"><ul><li>빠르게 움직일수록 개인차가 커졌다. 힘의 변동계수는 느린 수축에서 9.2 %, 빠른 수축에서 35.0 %였다.</li><li>유전자형이 설명하는 몫은 느린 구간에서 1 %도 안 되다가, 가장 빠른 구간에서 17.2 %가 됐다.</li><li><strong>그래도 개인차의 대부분(약 70~83 %)은 같은 유전자형 안의 차이였다.</strong> 유전자형만으로는 한 사람의 보정 계수를 정할 수 없다.</li><li>가운데 90 %의 사용자가 필요로 하는 보정 계수는 느린 구간 0.87~1.18, 빠른 구간 0.62~2.21이었다.</li><li>결론: 사용자마다 맞춰야 할 것은 근섬유 조성 추정값이 아니라, 착용한 상태에서 직접 재는 힘-속도 보정 계수다.</li></ul><div class="tryit" id="hill"><h3>직접 해 보기: 속도에 따라 유전자형의 차이가 커진다</h3>
+<p class="note">노트북의 모델을 그대로 계산합니다. 근섬유 하나의 힘은 Hill의 식 \(\dfrac{P}{P_0} = \dfrac{(1+a)\,b}{v+b} - a\) (\(b = aV_0\), \(a = 0.25\))이고, 근육의 힘은 지근과 속근의 힘을 비율대로 더한 값입니다. 최대 단축 속도 \(V_0\)는 Broos 외(2016)의 값(지근 RR 0.97 · XX 1.12, 속근 RR 4.07 · XX 3.25 FL/s)이며 RX는 둘의 중간으로 두었습니다. 실제 사람을 잰 값이 아니라 모델의 계산입니다.</p>
+<div class="tryit-row"><label>단축 속도 v [FL/s] <output id="hill-v-o"></output><input id="hill-v" type="range" min="0" max="2" step="0.01" value="1.5"></label>
+<label>지근(Type I) 비율 <output id="hill-f-o"></output><input id="hill-f" type="range" min="10" max="90" step="1" value="55"></label></div>
+<div class="tryit-out"><div><span>RR의 상대 힘</span><b id="hill-rr"></b><i class="bar"><i id="hill-rrb"></i></i></div><div><span>RX의 상대 힘</span><b id="hill-rx"></b><i class="bar"><i id="hill-rxb"></i></i></div><div><span>XX의 상대 힘</span><b id="hill-xx"></b><i class="bar"><i id="hill-xxb"></i></i></div><div><span>XX가 RR만큼 내려면 필요한 보조</span><b id="hill-k"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var v=g("hill-v"),f=g("hill-f"),A=0.25;
+function hill(x,V0){var b=A*V0;return Math.max(0,(1+A)*b/(x+b)-A);}function F(x,fi,a,b){return fi*hill(x,a)+(1-fi)*hill(x,b);}
+function run(){var x=+v.value,fi=+f.value/100,rr=F(x,fi,0.97,4.07),xx=F(x,fi,1.12,3.25),rx=F(x,fi,1.045,3.66);g("hill-v-o").textContent=x.toFixed(2);g("hill-f-o").textContent=f.value+" %";
+[["rr",rr],["rx",rx],["xx",xx]].forEach(function(p){g("hill-"+p[0]).textContent=p[1].toFixed(3);g("hill-"+p[0]+"b").style.width=(p[1]*100)+"%";});g("hill-k").textContent=xx>0?"× "+(rr/xx).toFixed(2):"—";}
+v.addEventListener("input",run);f.addEventListener("input",run);run();})();</script></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
