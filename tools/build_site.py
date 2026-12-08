@@ -133,11 +133,11 @@ WORKS = [
 import json
 DOCS = json.load(open(Path(__file__).resolve().parent / "docs.json", encoding="utf-8"))
 ANIM = {
-    "perovskite-ccus-reading": ("solar", "빛을 받은 페로브스카이트 층에서 전자와 정공이 나뉘어 흐르는 원리"),
+    "perovskite-ccus-reading": ("solar", "빛을 받은 페로브스카이트 층에서 전자와 정공이 생기고, 서로 다른 층으로 갈라져 바깥 회로에 전류가 흐른다"),
     "neuron-robot-control": ("neuron", "LIF 모델: 막전위가 역치를 넘을 때만 스파이크를 내고 불응기 동안 쉰다"),
     "actn3-strength-variation": ("actn3", "유전자형에 따른 힘-속도 곡선. 빠르게 움직일수록 차이가 벌어진다"),
-    "dengue-vaccine": ("dengue", "한 혈청형의 항체가 다른 혈청형에는 맞지 않는 뎅기 바이러스"),
-    "mitochondria-reading": ("mito", "전자 전달계가 양성자를 퍼내고, 그 흐름이 ATP 합성 효소를 돌린다"),
+    "dengue-vaccine": ("dengue", "첫 감염 때 생긴 항체가 다른 혈청형에는 약하게만 붙어, 오히려 바이러스가 면역세포로 들어가도록 돕는다 (ADE)"),
+    "mitochondria-reading": ("mito", "전자전달계가 수소 이온을 막 밖으로 퍼 올리고, 되돌아오는 흐름이 ATP 합성효소를 돌린다"),
     "geology-field-survey": ("geology", "학교 주변 지층의 단면 모식도"),
     "tardiness-probability-map": ("tardy", "쉬는 시간이 짧아질수록 지도가 붉어진다"),
     "tendon-capstan": ("tendon", "관절을 굽힐수록 손끝까지 전달되는 장력이 지수함수로 줄어든다"),
@@ -151,11 +151,11 @@ ANIM = {
     "3d-pen-extrusion": ("pen", "손 속도가 바뀌어도 선의 굵기를 일정하게"),
     "diy-lidar": ("lidar", "거리 센서를 돌리며 각도와 거리를 점으로 찍는다"),
     "wearable-elbow-stf": ("impact", "충격 때 사람 팔에 전달되는 힘: 강체 관절과 유연 요소"),
-    "wind-tunnel-ai": ("wind", "날개 주위의 흐름과 피토관"),
+    "wind-tunnel-ai": ("wind", "연기로 보는 흐름과 압력 탭 측정값을 함께 놓고 해석한다"),
     "niti-selective-oxidation": ("oxide", "포물선 속도 법칙: 600 ℃에서는 산화막이 훨씬 빨리 자란다"),
-    "shape-memory-alloy": ("sma", "구부린 와이어가 가열하면 원래 모양으로 돌아간다"),
+    "shape-memory-alloy": ("sma", "식히고, 변형하고, 데우는 동안 결정 구조와 와이어 모양이 바뀌는 과정"),
     "ilseongjeongsiui": ("stardial", "북극 둘레를 도는 별의 각도로 밤 시각을 읽는 원리"),
-    "feynman-pechakucha": ("feynman", "파인만 도형"),
+    "feynman-pechakucha": ("feynman", "파인만 도형과 경로 적분: 두 전자가 광자를 주고받는 과정과, 가능한 모든 경로를 더한다는 생각"),
 }
 
 

@@ -356,6 +356,156 @@
   };
 
   /* ---------- 실행 ---------- */
+
+  /* ================= 문헌 조사 탐구용: 단계가 보이는 애니메이션 (v2) ================= */
+  function ease(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+  function seg(u, a, b) { return Math.max(0, Math.min(1, (u - a) / (b - a))); }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  function btxt(c, s, x, y, col, size, align) { c.fillStyle = col; c.font = "600 " + (size || 12) + "px Pretendard, 'IBM Plex Mono', sans-serif"; c.textAlign = align || "left"; c.fillText(s, x, y); }
+  function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function steps(c, w, h, C, list, idx) {
+    var y = h - 16, narrow = w < 560;
+    if (narrow) { btxt(c, (idx + 1) + "/" + list.length + "  " + list[idx], 14, y, C.ink, 12); return; }
+    var x = 16; list.forEach(function (s, k) { var on = k === idx, label = (k + 1) + " " + s; c.font = "600 12px Pretendard, 'IBM Plex Mono', sans-serif"; var tw = c.measureText(label).width + 20;
+      c.fillStyle = on ? C.ink : C.panel; c.strokeStyle = on ? C.ink : C.rule; rrect(c, x, y - 15, tw, 22, 11); c.fill(); c.stroke(); btxt(c, label, x + 9, y, on ? C.paper : C.muted, 12); x += tw + 6; });
+  }
+  function wavy(c, x1, y1, x2, y2, n, a, ph) { var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy), nx = -dy / L, ny = dx / L; c.beginPath(); for (var k = 0; k <= 40; k++) { var u = k / 40, o = sin(u * n * TAU + (ph || 0)) * a * sin(u * Math.PI); var px = x1 + dx * u + nx * o, py = y1 + dy * u + ny * o; if (k) c.lineTo(px, py); else c.moveTo(px, py); } c.stroke(); }
+
+  /* 페로브스카이트 태양전지: 빛 → 전자·정공 쌍 → 서로 다른 층으로 분리 → 바깥 회로 */
+  A.solar = function (c, w, h, t, C) {
+    var x0 = w * 0.08, sw = w * 0.46, y0 = h * 0.16, lh = (h * 0.62) / 5, names = w < 560 ? ["투명 전극", "전자 수송", "빛 흡수층", "정공 수송", "금속 전극"] : ["투명 전극 (FTO)", "전자 수송층", "페로브스카이트 (빛 흡수)", "정공 수송층", "금속 전극"];
+    for (var k = 0; k < 5; k++) { c.fillStyle = k === 2 ? C.ink : C.panel; c.globalAlpha = k === 2 ? 0.9 : 1; c.fillRect(x0, y0 + k * lh, sw, lh); c.globalAlpha = 1; c.strokeStyle = C.ink; c.lineWidth = 1; c.strokeRect(x0, y0 + k * lh, sw, lh); txt(c, names[k], x0 + sw + 12, y0 + k * lh + lh / 2 + 4, k === 2 ? C.ink : C.muted, 11); }
+    var T = 4.2, N = 4, stage = 0, cur = 0;
+    for (var i = 0; i < N; i++) {
+      var u = ((t + i * T / N) % T) / T, px = x0 + sw * (0.16 + 0.22 * i), ym = y0 + 2.5 * lh;
+      if (u < 0.3) { var v = u / 0.3; c.strokeStyle = C.red; c.lineWidth = 1.6; wavy(c, px + 26 * (1 - v) - 26, y0 - h * 0.14 + (ym - y0 + h * 0.14) * v - 26, px, y0 - h * 0.14 + (ym - y0 + h * 0.14) * v, 2.5, 4, -t * 12); if (i === 0) stage = 0; }
+      else if (u < 0.42) { var f = (u - 0.3) / 0.12; c.strokeStyle = C.red; c.lineWidth = 2; c.globalAlpha = 1 - f; ring(c, px, ym, 4 + f * 16); c.globalAlpha = 1; c.fillStyle = C.red; dot(c, px - 5, ym, 4); c.strokeStyle = C.paper; c.lineWidth = 1.6; ring(c, px + 5, ym, 4); if (i === 0) stage = 1; }
+      else { var g = ease((u - 0.42) / 0.5), ey = lerp(ym, y0 + lh * 0.5, g), hy = lerp(ym, y0 + lh * 4.5, g); c.fillStyle = C.red; dot(c, px - 5, ey, 4); c.strokeStyle = ey > y0 + 2 * lh && hy < y0 + 3 * lh ? C.paper : C.ink; c.lineWidth = 1.6; ring(c, px + 5, hy, 4); if (i === 0) stage = g < 1 ? 2 : 3; if (g > 0.9) cur += 1; }
+    }
+    // 바깥 회로
+    var rx = w < 560 ? w * 0.93 : Math.min(w * 0.93, x0 + sw + w * 0.36), ty = y0 + lh * 0.5, by = y0 + lh * 4.5, lx = x0 - w * 0.04;
+    c.strokeStyle = C.ink; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x0, ty); c.lineTo(lx, ty); c.lineTo(lx, y0 - h * 0.07); c.lineTo(rx, y0 - h * 0.07); c.lineTo(rx, y0 + 5 * lh + h * 0.07); c.lineTo(lx, y0 + 5 * lh + h * 0.07); c.lineTo(lx, by); c.lineTo(x0, by); c.stroke();
+    var path = [[x0, ty], [lx, ty], [lx, y0 - h * 0.07], [rx, y0 - h * 0.07], [rx, y0 + 5 * lh + h * 0.07], [lx, y0 + 5 * lh + h * 0.07], [lx, by], [x0, by]], len = [0], tot = 0, q;
+    for (q = 1; q < path.length; q++) { tot += Math.abs(path[q][0] - path[q - 1][0]) + Math.abs(path[q][1] - path[q - 1][1]); len.push(tot); }
+    for (var e = 0; e < 9; e++) { var d = ((t * 0.12 + e / 9) % 1) * tot; for (q = 1; q < path.length; q++) if (d <= len[q]) { var uu = (d - len[q - 1]) / (len[q] - len[q - 1]); c.fillStyle = C.red; dot(c, lerp(path[q - 1][0], path[q][0], uu), lerp(path[q - 1][1], path[q][1], uu), 2.6); break; } }
+    var my = y0 + 2.5 * lh, glow = 0.55 + 0.45 * sin(t * 5); c.fillStyle = C.panel; c.strokeStyle = C.ink; rrect(c, rx - 17, my - 17, 34, 34, 17); c.fill(); c.stroke(); c.strokeStyle = C.red; c.globalAlpha = glow; c.lineWidth = 2; line(c, rx - 7, my + 6, rx - 2, my - 7); line(c, rx - 2, my - 7, rx + 3, my + 6); line(c, rx + 3, my + 6, rx + 8, my - 7); c.globalAlpha = 1;
+    txt(c, "빛", x0, y0 - h * 0.1, C.red, 12); txt(c, "부하", rx, my + 34, C.muted, 11, "center");
+    c.fillStyle = C.red; dot(c, x0 + 6, h - 44, 4); txt(c, "전자", x0 + 16, h - 40, C.muted, 11); c.strokeStyle = C.ink; c.lineWidth = 1.6; ring(c, x0 + 64, h - 44, 4); txt(c, "정공", x0 + 74, h - 40, C.muted, 11);
+    steps(c, w, h, C, ["빛 흡수", "전자·정공 쌍 생성", "층마다 갈라져 이동", "바깥 회로로 전류"], stage);
+  };
+
+  /* 뎅기: 첫 감염의 항체가 다른 혈청형의 두 번째 감염을 돕는 현상(ADE) */
+  A.dengue = function (c, w, h, t, C) {
+    function virus(x, y, r, n, col) { c.strokeStyle = col; c.fillStyle = C.panel; c.lineWidth = 1.5; for (var k = 0; k < 12; k++) { var a = k / 12 * TAU + t * 0.5; line(c, x + cos(a) * r, y + sin(a) * r, x + cos(a) * (r + 5), y + sin(a) * (r + 5)); } c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke(); txt(c, String(n), x, y + 4, col, 12, "center"); }
+    function ab(x, y, a, col, s) { s = s || 1; c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = col; c.lineWidth = 2.2; line(c, 0, 0, 0, 11 * s); line(c, 0, 0, -6 * s, -8 * s); line(c, 0, 0, 6 * s, -8 * s); c.restore(); }
+    var T = 14, u = (t % T) / T, mid = w / 2, cy = h * 0.46, narrow = w < 560, stage;
+    c.strokeStyle = C.rule; c.setLineDash([4, 4]); line(c, mid, h * 0.08, mid, h * 0.82); c.setLineDash([]);
+    btxt(c, "첫 감염 · 1형", 16, h * 0.1, C.ink, 13); btxt(c, "두 번째 감염 · 2형", mid + 16, h * 0.1, C.ink, 13);
+    // 왼쪽: 꼭 맞는 항체가 바이러스를 둘러싸 무력화
+    var a1 = ease(seg(u, 0.03, 0.22)), vx = mid * 0.5, n1 = 6;
+    virus(vx, cy, 20, 1, a1 >= 1 ? C.muted : C.ink);
+    for (var k = 0; k < n1; k++) { var an = k / n1 * TAU, far = Math.min(mid * 0.42, h * 0.34), d = lerp(far, 31, a1); ab(vx + cos(an) * d, cy + sin(an) * d, an - Math.PI / 2, C.ink); }
+    if (a1 >= 1) txt(c, "꼭 맞는 항체 → 중화", vx, cy + Math.min(h * 0.3, 78), C.muted, 11, "center");
+    // 오른쪽: 약하게 붙은 항체 → 면역세포가 삼킴 → 세포 안에서 증식
+    var cx2 = mid + (w - mid) * (narrow ? 0.68 : 0.7), R = Math.min(h * 0.24, (w - mid) * 0.26), b = seg(u, 0.26, 0.5), mv = ease(seg(u, 0.5, 0.68)), gr = seg(u, 0.7, 0.86), out = ease(seg(u, 0.86, 0.99));
+    c.fillStyle = C.panel; c.strokeStyle = C.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(cx2, cy, R, 0, TAU); c.fill(); c.stroke();
+    for (var q = -1; q <= 1; q++) { var ra = Math.PI + q * 0.32; c.strokeStyle = C.ink; c.lineWidth = 2; line(c, cx2 + cos(ra) * R, cy + sin(ra) * R, cx2 + cos(ra) * (R + 8), cy + sin(ra) * (R + 8)); }
+    txt(c, "면역세포", cx2, cy + R + 18, C.muted, 11, "center");
+    stage = u < 0.26 ? 0 : u < 0.5 ? 1 : u < 0.7 ? 2 : 3;
+    if (u >= 0.24) {
+      var sx = mid + (w - mid) * 0.2, x = lerp(sx, cx2, mv), col = C.red;
+      if (gr <= 0) { virus(x, cy, 16, 2, col); for (var m = 0; m < 3; m++) { var am = [-0.5, 0.5, 0][m] + (m === 2 ? 0 : 0), aa = [-0.9, 0.9, 0][m]; if (b > m / 3) ab(x + cos(aa) * 30, cy + sin(aa) * 30 * (m === 2 ? 0 : 1) + (m === 2 ? -30 : 0), m === 2 ? Math.PI : aa * -1 + Math.PI / 2 * (m ? -1 : 1), C.muted, 0.9); } }
+      else { var cnt = 1 + Math.floor(gr * 5.99); for (var z = 0; z < cnt; z++) { var az = z / 6 * TAU + 0.4, rr = z === 0 ? 0 : R * 0.52, ox = cos(az) * rr * (1 + out * 1.9), oy = sin(az) * rr * (1 + out * 1.9); virus(cx2 + (z ? ox : 0), cy + (z ? oy : 0), 9, 2, col); } }
+      if (b > 0 && gr <= 0) txt(c, mv > 0 ? "항체를 손잡이 삼아 세포 안으로" : "예전 항체가 약하게만 붙음", mid + (w - mid) * 0.36, cy - R - 14, C.muted, 11, "center");
+      if (gr > 0) txt(c, "세포 안에서 오히려 더 증식", cx2, cy - R - 14, C.red, 11, "center");
+    }
+    steps(c, w, h, C, ["첫 감염: 항체 생성", "다른 형에 다시 감염", "항체가 침입을 도움", "바이러스 증가 (ADE)"], stage);
+  };
+
+  /* 미토콘드리아: 전자전달계가 H+를 퍼 올리고, 그 기울기로 ATP 합성효소가 돈다 */
+  A.mito = function (c, w, h, t, C) {
+    var x0 = w * 0.05, mw = w * 0.9, my = h * 0.43, mh = h * 0.13, names = w < 560 ? ["I", "III", "IV"] : ["복합체 I", "III", "IV"], xs = [0.16, 0.38, 0.58], sx = x0 + mw * 0.83;
+    c.fillStyle = C.ink; c.globalAlpha = 0.12; c.fillRect(x0, my, mw, mh); c.globalAlpha = 1; c.strokeStyle = C.ink; c.lineWidth = 1; line(c, x0, my, x0 + mw, my); line(c, x0, my + mh, x0 + mw, my + mh);
+    txt(c, "막 사이 공간 (H⁺ 많음)", x0, h * 0.1, C.muted, 11); txt(c, "기질 (H⁺ 적음)", x0, my + mh + h * 0.2, C.muted, 11); txt(c, "내막", x0 + mw, my + mh / 2 + 4, C.muted, 10, "right");
+    // 쌓인 H+
+    for (var k = 0; k < 34; k++) { var hx = x0 + rnd(k) * mw * 0.94, hy = h * 0.15 + rnd(k + 50) * (my - h * 0.2) + sin(t * 1.3 + k) * 3; c.fillStyle = C.red; c.globalAlpha = 0.55; dot(c, hx, hy, 2.4); } c.globalAlpha = 1;
+    for (k = 0; k < 7; k++) { c.fillStyle = C.red; c.globalAlpha = 0.4; dot(c, x0 + rnd(k + 90) * mw * 0.9, my + mh + h * 0.06 + rnd(k + 70) * h * 0.1, 2.4); } c.globalAlpha = 1;
+    // 복합체와 양성자 펌프
+    xs.forEach(function (f, i) { var cx = x0 + mw * f; c.fillStyle = C.panel; c.strokeStyle = C.ink; c.lineWidth = 1.5; rrect(c, cx - 22, my - 10, 44, mh + 20, 9); c.fill(); c.stroke(); txt(c, names[i], cx, my + mh + 26, C.muted, 10, "center");
+      for (var p = 0; p < 2; p++) { var u = ((t * 0.5 + i * 0.3 + p * 0.5) % 1); c.fillStyle = C.red; dot(c, cx - 8 + p * 16, lerp(my + mh + 14, my - 22, u), 3); } c.strokeStyle = C.red; c.lineWidth = 1; line(c, cx, my - 26, cx, my - 36); line(c, cx - 4, my - 32, cx, my - 37); line(c, cx + 4, my - 32, cx, my - 37); });
+    // 전자가 복합체를 따라 이동
+    var eu = (t * 0.22) % 1, ex = lerp(x0 + mw * 0.08, x0 + mw * 0.6, ease(eu)), ey = my + mh / 2 + sin(eu * Math.PI * 3) * mh * 0.25; c.fillStyle = C.ink; dot(c, ex, ey, 4.5); txt(c, "e⁻", ex, ey - 9, C.ink, 10, "center");
+    if (w >= 560) { txt(c, "NADH", x0 + mw * 0.06, my + mh + 26, C.ink, 10, "center"); txt(c, "O₂ → H₂O", x0 + mw * 0.6, my + mh + 42, C.ink, 10, "center"); }
+    // ATP 합성효소
+    c.fillStyle = C.panel; c.strokeStyle = C.ink; c.lineWidth = 1.5; rrect(c, sx - 13, my - 8, 26, mh + 16, 6); c.fill(); c.stroke(); line(c, sx, my + mh + 8, sx, my + mh + 20);
+    var hr = Math.min(22, h * 0.08), hy2 = my + mh + 20 + hr; c.beginPath(); c.arc(sx, hy2, hr, 0, TAU); c.fill(); c.stroke(); for (k = 0; k < 3; k++) { var a = t * 2.6 + k * TAU / 3; line(c, sx, hy2, sx + cos(a) * hr, hy2 + sin(a) * hr); }
+    for (k = 0; k < 3; k++) { var du = (t * 0.7 + k / 3) % 1; c.fillStyle = C.red; dot(c, sx, lerp(my - 26, my + mh + 12, du), 3); }
+    var au = (t * 0.5) % 1; c.globalAlpha = 1 - au; btxt(c, "ATP", sx + hr + 8 + au * 26, hy2 + 4 - au * 6, C.red, 13); c.globalAlpha = 1; if (w >= 560) { txt(c, "ADP + Pᵢ", sx - hr - 8, hy2 + 4, C.muted, 10, "right"); txt(c, "ATP 합성효소", sx, my - 16, C.muted, 10, "center"); }
+    steps(c, w, h, C, ["전자가 복합체를 지남", "H⁺를 막 밖으로 퍼 올림", "H⁺가 되돌아오며 효소가 돎", "ATP 생성"], Math.floor((t / 2.6) % 4));
+  };
+
+  /* 파인만: 파인만 도형과 '가능한 모든 경로의 합' */
+  A.feynman = function (c, w, h, t, C) {
+    var narrow = w < 560, lw = narrow ? w : w * 0.52, cx = lw * 0.5, cy = h * 0.44, s = Math.min(lw * 0.3, h * 0.26), T = 5, u = (t % T) / T;
+    var v1 = [cx - s * 0.42, cy], v2 = [cx + s * 0.42, cy], P = [[cx - s * 1.25, cy + s], [cx - s * 1.25, cy - s], [cx + s * 1.25, cy + s], [cx + s * 1.25, cy - s]];
+    c.strokeStyle = C.rule; c.lineWidth = 1; line(c, cx - s * 1.5, cy + s * 1.25, cx + s * 1.5, cy + s * 1.25); txt(c, "공간 →", cx + s * 1.5, cy + s * 1.25 + 14, C.muted, 10, "right"); line(c, cx - s * 1.5, cy + s * 1.25, cx - s * 1.5, cy - s * 1.2); txt(c, "시간 ↑", cx - s * 1.5 + 6, cy - s * 1.2 + 4, C.muted, 10);
+    var a = ease(seg(u, 0, 0.3)), b = ease(seg(u, 0.3, 0.6)), d = ease(seg(u, 0.6, 0.9));
+    c.strokeStyle = C.ink; c.lineWidth = 2; line(c, P[0][0], P[0][1], lerp(P[0][0], v1[0], a), lerp(P[0][1], v1[1], a)); line(c, P[2][0], P[2][1], lerp(P[2][0], v2[0], a), lerp(P[2][1], v2[1], a));
+    if (b > 0) { c.strokeStyle = C.red; c.lineWidth = 2; wavy(c, v1[0], v1[1], lerp(v1[0], v2[0], b), v2[1], 4 * b + 0.01, 6, -t * 6); txt(c, "γ (가상 광자)", cx, cy - 14, C.red, 11, "center"); }
+    if (d > 0) { c.strokeStyle = C.ink; c.lineWidth = 2; line(c, v1[0], v1[1], lerp(v1[0], P[1][0], d), lerp(v1[1], P[1][1], d)); line(c, v2[0], v2[1], lerp(v2[0], P[3][0], d), lerp(v2[1], P[3][1], d)); }
+    c.fillStyle = C.ink; if (a >= 1) { dot(c, v1[0], v1[1], 4); dot(c, v2[0], v2[1], 4); }
+    var mvx = function (p, v, q, f) { return f < 0.5 ? [lerp(p[0], v[0], f * 2), lerp(p[1], v[1], f * 2)] : [lerp(v[0], q[0], f * 2 - 1), lerp(v[1], q[1], f * 2 - 1)]; }, f = seg(u, 0, 0.9), m1 = mvx(P[0], v1, P[1], f), m2 = mvx(P[2], v2, P[3], f);
+    c.fillStyle = C.red; dot(c, m1[0], m1[1], 5); dot(c, m2[0], m2[1], 5); txt(c, "e⁻", P[0][0] - 4, P[0][1] + 16, C.ink, 12, "center"); txt(c, "e⁻", P[2][0] + 4, P[2][1] + 16, C.ink, 12, "center");
+    btxt(c, "파인만 도형: 두 전자가 광자를 주고받으며 밀어낸다", 16, h * 0.09, C.ink, narrow ? 12 : 13);
+    if (!narrow) {
+      var px = lw + (w - lw) * 0.12, pw = (w - lw) * 0.76, py = cy, A0 = [px, py + s * 0.7], B0 = [px + pw, py - s * 0.7], n = 13;
+      btxt(c, "경로 적분: 가능한 모든 경로를 더한다", lw + 8, h * 0.09, C.ink, 13);
+      for (var k = 0; k < n; k++) { var off = (k - (n - 1) / 2) / ((n - 1) / 2), amp = off * s * 1.15, ph = t * (1.2 + Math.abs(off) * 5); c.strokeStyle = k === (n - 1) / 2 ? C.red : C.ink; c.globalAlpha = k === (n - 1) / 2 ? 1 : 0.16 + 0.22 * (0.5 + 0.5 * cos(ph)); c.lineWidth = k === (n - 1) / 2 ? 2.4 : 1.2; c.beginPath(); for (var q = 0; q <= 30; q++) { var uu = q / 30, xx = lerp(A0[0], B0[0], uu), yy = lerp(A0[1], B0[1], uu) + sin(uu * Math.PI) * amp; if (q) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.stroke(); }
+      c.globalAlpha = 1; c.fillStyle = C.ink; dot(c, A0[0], A0[1], 5); dot(c, B0[0], B0[1], 5); txt(c, "A", A0[0] - 4, A0[1] + 18, C.ink, 12, "center"); txt(c, "B", B0[0] + 4, B0[1] - 10, C.ink, 12, "center");
+      txt(c, "멀리 돌아가는 경로끼리는 서로 지워지고", lw + (w - lw) / 2, cy + s * 1.25, C.muted, 11, "center"); txt(c, "고전 경로 근처만 남는다", lw + (w - lw) / 2, cy + s * 1.25 + 16, C.red, 11, "center");
+    }
+    steps(c, w, h, C, ["전자 두 개가 다가옴", "광자를 주고받음", "방향이 바뀌어 멀어짐"], u < 0.3 ? 0 : u < 0.6 ? 1 : 2);
+  };
+
+  /* 형상기억합금: 식히면 쌍정, 힘을 주면 한쪽으로 정렬, 데우면 오스테나이트로 돌아가며 원래 모양 */
+  A.sma = function (c, w, h, t, C) {
+    var T = 12, u = (t % T) / T, st = u < 0.25 ? 0 : u < 0.5 ? 1 : u < 0.75 ? 2 : 3, f = ease(seg(u % 0.25, 0.04, 0.2));
+    // 격자: shear(행)의 부호와 크기로 세 상태를 나타낸다
+    var gx = w * 0.07, gw = Math.min(w * 0.4, h * 0.9), cols = 7, rows = 6, cs = gw / (cols + 1.5), gy = h * 0.2, k = 0.36;
+    function shear(r) { var tw = (r % 2 ? 1 : -1) * k, one = k; if (st === 0) return lerp(0, tw, f); if (st === 1) return lerp(tw, one, f); if (st === 2) return lerp(one, 0, f); return 0; }
+    var hot = st === 2 ? f : st === 3 ? 1 - f : 0, xoff = [0], r, q;
+    for (r = 0; r < rows; r++) xoff.push(xoff[r] + shear(r) * cs);
+    for (r = 0; r < rows; r++) for (q = 0; q < cols; q++) { var xa = gx + cs + q * cs + xoff[r], xb = gx + cs + q * cs + xoff[r + 1], ya = gy + r * cs, yb = gy + (r + 1) * cs; c.strokeStyle = C.ink; c.lineWidth = 1.2; c.fillStyle = C.red; c.globalAlpha = 0.07 + 0.3 * hot; c.beginPath(); c.moveTo(xa, ya); c.lineTo(xa + cs, ya); c.lineTo(xb + cs, yb); c.lineTo(xb, yb); c.closePath(); c.fill(); c.globalAlpha = 1; c.stroke(); c.fillStyle = C.ink; dot(c, xa, ya, 2.4); }
+    txt(c, ["마르텐사이트 (쌍정)", "마르텐사이트 (한쪽으로 정렬)", "오스테나이트", "오스테나이트 → 식는 중"][st], gx + cs, gy + rows * cs + 22, C.muted, 11);
+    // 온도계
+    var tx = gx + gw + w * 0.05, th = rows * cs; c.strokeStyle = C.ink; c.lineWidth = 1.2; rrect(c, tx - 5, gy, 10, th, 5); c.stroke(); c.fillStyle = C.red; var lv = 0.18 + 0.7 * hot; c.fillRect(tx - 3, gy + th * (1 - lv), 6, th * lv - 2); txt(c, "온도", tx, gy - 8, C.muted, 10, "center");
+    // 와이어 모양
+    var wx = w < 560 ? w * 0.58 : w * 0.62, ww = w < 560 ? w * 0.36 : w * 0.3, wy = h * 0.42, bend = st === 0 ? 0 : st === 1 ? f : st === 2 ? 1 - f : 0;
+    c.strokeStyle = C.ink; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); for (q = 0; q <= 40; q++) { var uu = q / 40, yy = wy + sin(uu * Math.PI * 2) * h * 0.13 * bend + uu * uu * h * 0.12 * bend; if (q) c.lineTo(wx + uu * ww, yy); else c.moveTo(wx, yy); } c.stroke(); c.lineCap = "butt";
+    btxt(c, (w < 560 ? ["모양 그대로", "휘어진 채 유지", "원래 모양으로", "모양 유지"] : ["식힘: 모양은 그대로", "힘을 줌: 휘어진 채 유지", "데움: 원래 모양으로 복귀", "다시 식힘: 모양 유지"])[st], wx, h * 0.2, st === 2 ? C.red : C.ink, w < 560 ? 11 : 13);
+    txt(c, "와이어", wx, wy + h * 0.3, C.muted, 11);
+    if (st === 1) { c.strokeStyle = C.muted; c.lineWidth = 1.5; var ax = wx + ww * 0.75; line(c, ax, wy - h * 0.16, ax, wy - h * 0.04); line(c, ax - 5, wy - h * 0.08, ax, wy - h * 0.04); line(c, ax + 5, wy - h * 0.08, ax, wy - h * 0.04); }
+    if (st === 2) for (q = 0; q < 5; q++) { c.strokeStyle = C.red; c.lineWidth = 1.5; wavy(c, wx + ww * (0.1 + q * 0.2), wy + h * 0.26, wx + ww * (0.1 + q * 0.2), wy + h * 0.14, 2, 3, -t * 8); }
+    steps(c, w, h, C, ["식힘", "변형", "가열", "복귀"], st);
+  };
+
+  /* 풍동: 날개 주위의 유선과 연기, 윗면의 낮은 압력 */
+  A.wind = function (c, w, h, t, C) {
+    var cx = w * 0.4, cy = h * 0.4, ch = Math.min(w * 0.34, h * 0.8), th = ch * 0.085, aoa = -0.1;
+    function dy(x, y) { var u = (x - (cx - ch * 0.5)) / ch, base = y - cy, s = base >= 0 ? 1 : -1, near = exp(-Math.abs(base) / (ch * 0.26)), bump = u > -0.5 && u < 1.6 ? Math.pow(Math.max(0, sin(Math.PI * Math.min(1, Math.max(0, (u + 0.25) / 1.5)))), 1.4) : 0; return s * near * bump * th * (base >= 0 ? 0.9 : 2.3) - 0.16 * (x - cx) * near * 0.5 * 0; }
+    var n = 11, k, q;
+    for (k = 0; k < n; k++) { var y0 = h * 0.1 + k * (h * 0.62) / (n - 1); c.strokeStyle = C.rule; c.lineWidth = 1; c.beginPath(); for (q = 0; q <= 60; q++) { var x = w * 0.03 + q / 60 * w * 0.74, y = y0 + dy(x, y0) * (y0 < cy ? -1 : 1) * (y0 < cy ? 1 : 1); if (y0 < cy) y = y0 - Math.abs(dy(x, y0)); else y = y0 + Math.abs(dy(x, y0)); if (q) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+      for (var p = 0; p < 4; p++) { var sp = y0 < cy ? 1.35 - Math.abs(y0 - cy) / h : 0.95, uu = ((t * 0.16 * sp + p / 4 + rnd(k) * 0.3) % 1), px = w * 0.03 + uu * w * 0.74, py = y0 < cy ? y0 - Math.abs(dy(px, y0)) : y0 + Math.abs(dy(px, y0)); c.fillStyle = C.muted; c.globalAlpha = 0.55; c.fillRect(px - 9, py - 1, 18, 2); c.globalAlpha = 1; } }
+    c.save(); c.translate(cx, cy); c.rotate(aoa); c.fillStyle = C.ink; c.beginPath(); c.moveTo(-ch * 0.5, 0); c.bezierCurveTo(-ch * 0.45, -th * 2.4, ch * 0.1, -th * 1.9, ch * 0.5, 0); c.bezierCurveTo(ch * 0.1, th * 0.55, -ch * 0.4, th * 0.9, -ch * 0.5, 0); c.fill();
+    for (k = 0; k < 6; k++) { var ux = -ch * 0.4 + k * ch * 0.15, len = th * (2.6 - k * 0.36) * (0.85 + 0.15 * sin(t * 3 + k)); c.strokeStyle = C.red; c.lineWidth = 1.5; line(c, ux, -th * (1.75 - k * 0.2), ux, -th * (1.75 - k * 0.2) - len); line(c, ux - 3, -th * (1.75 - k * 0.2) - len + 5, ux, -th * (1.75 - k * 0.2) - len); line(c, ux + 3, -th * (1.75 - k * 0.2) - len + 5, ux, -th * (1.75 - k * 0.2) - len); } c.restore();
+    txt(c, "윗면: 흐름이 빨라지고 압력이 낮아짐", cx - ch * 0.5, cy - th * 6.2, C.red, 11); txt(c, "연기 유선", w * 0.03, h * 0.07, C.muted, 11);
+    // 압력 탭 → 막대
+    var bx = w * 0.82, bw = w * 0.14, by = h * 0.16, bh = h * 0.52; txt(c, "압력 탭 측정값", bx, by - 10, C.muted, 11); c.strokeStyle = C.rule; line(c, bx, by + bh, bx + bw, by + bh);
+    for (k = 0; k < 6; k++) { var v = (0.9 - k * 0.13) * (0.9 + 0.1 * sin(t * 3 + k)); c.fillStyle = k < 2 ? C.red : C.ink; c.globalAlpha = k < 2 ? 1 : 0.7; c.fillRect(bx + k * bw / 6 + 2, by + bh - v * bh, bw / 6 - 4, v * bh); c.globalAlpha = 1; }
+    txt(c, "앞 ← 날개 위치 → 뒤", bx + bw / 2, by + bh + 16, C.muted, 10, "center");
+    steps(c, w, h, C, ["연기로 흐름을 본다", "압력 탭으로 수치를 잰다", "둘을 함께 해석한다"], Math.floor((t / 3) % 3));
+  };
+
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function colors() { var s = getComputedStyle(document.documentElement), g = function (n) { return s.getPropertyValue(n).trim(); }; return { ink: g("--ink"), red: g("--red"), muted: g("--muted"), rule: g("--rule"), panel: g("--panel"), paper: g("--paper") }; }
   Array.prototype.forEach.call(document.querySelectorAll("canvas.anim"), function (cv) {
