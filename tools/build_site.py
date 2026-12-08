@@ -302,7 +302,7 @@ def r_tags(r):
     rid = r["id"]; t = []
     if r.get("video") or r.get("audio") or (rid in DV_REAL): t.append(("real", "실제 자료"))
     if (FT / f"{rid}.json").exists(): t.append(("", "보고서 전문"))
-    if r.get("app") or r.get("apps"): t.append(("", "직접 해 보기"))
+    if r.get("app") or r.get("apps") or 'class="tryit"' in (r.get("extra") or ""): t.append(("", "직접 해 보기"))
     if rid in DOCS: t.append(("", "파일"))
     return ('<span class="r-tags">' + "".join(f'<i class="{c}">{x}</i>' for c, x in t) + "</span>") if t else ""
 

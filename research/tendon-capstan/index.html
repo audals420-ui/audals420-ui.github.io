@@ -89,7 +89,17 @@
           <tr><td>0.147</td><td>79.4 %</td><td>63.0 %</td><td>50.0 %</td><td>3.00</td></tr>
           <tr><td>0.25</td><td>67.5 %</td><td>45.6 %</td><td>30.8 %</td><td>1.77</td></tr>
           <tr><td>0.35</td><td>57.7 %</td><td>33.3 %</td><td>19.2 %</td><td>1.26</td></tr></tbody></table></div>
-          <p class="note">관절을 90°씩 굽힐 때 손끝까지 전달되는 힘의 비율. 관절 수에 대해 등비수열을 이룬다.</p></div>
+          <p class="note">관절을 90°씩 굽힐 때 손끝까지 전달되는 힘의 비율. 관절 수에 대해 등비수열을 이룬다.</p><div class="tryit" id="cap"><h3>직접 해 보기: 줄이 관절을 지날 때 남는 힘</h3>
+<p class="note">보고서의 두 식을 그대로 계산합니다. 캡스턴 식 \(\eta = e^{-\mu\theta n}\) 과, 관절마다 모서리 두 개에서 꺾인다고 본 모서리 모델 \(\eta = \left(\dfrac{1-\mu\tan(\theta/4)}{1+\mu\tan(\theta/4)}\right)^{2n}\) 입니다. 측정값이 아니라 식의 계산 결과입니다.</p>
+<div class="tryit-row"><label>마찰계수 μ <output id="cap-mu-o"></output><input id="cap-mu" type="range" min="0.03" max="0.4" step="0.001" value="0.147"></label>
+<label>관절 하나의 굽힘각 θ <output id="cap-th-o"></output><input id="cap-th" type="range" min="5" max="120" step="1" value="90"></label>
+<label>관절 수 n <output id="cap-n-o"></output><input id="cap-n" type="range" min="1" max="6" step="1" value="3"></label></div>
+<div class="tryit-out"><div><span>캡스턴 식</span><b id="cap-a"></b><i class="bar"><i id="cap-ab"></i></i></div><div><span>모서리 모델</span><b id="cap-b"></b><i class="bar"><i id="cap-bb"></i></i></div><div><span>힘이 절반이 되는 관절 수</span><b id="cap-h"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var mu=g("cap-mu"),th=g("cap-th"),n=g("cap-n");
+function run(){var m=+mu.value,t=+th.value*Math.PI/180,k=+n.value,a=Math.exp(-m*t*k),x=m*Math.tan(t/4),b=x<1?Math.pow((1-x)/(1+x),2*k):0;
+g("cap-mu-o").textContent=m.toFixed(3);g("cap-th-o").textContent=th.value+"°";g("cap-n-o").textContent=k+"개";
+g("cap-a").textContent=(a*100).toFixed(1)+" %";g("cap-b").textContent=(b*100).toFixed(1)+" %";g("cap-ab").style.width=(a*100)+"%";g("cap-bb").style.width=(b*100)+"%";g("cap-h").textContent=(Math.log(2)/(m*t)).toFixed(2)+"개";}
+[mu,th,n].forEach(function(e){e.addEventListener("input",run);});run();})();</script></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>

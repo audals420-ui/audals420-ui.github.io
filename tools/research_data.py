@@ -809,3 +809,49 @@ _upd("samara-autorotation", figs=_r["figs"] + [("pre-calm.webp", "사전 실험(
 _r = [x for x in R if x["id"] == "diy-lidar"][0]
 _upd("diy-lidar", results=_r["results"] + ["<strong>V2 부품 12개를 모델링했다</strong>(12월 8일 저장본): 아래 하우징, 베어링 블록과 캡, 톱니 80개짜리 링 기어 턴테이블, 안쪽 · 바깥 스페이서, TFmini 받침대, 수신 코일을 끼우는 아래 칼라와 코일 어댑터, AS5600 브래킷, 0도 기준 탭."],
      figs=[("parts-v2.webp", "V2 전체 부품. 3D 모델 파일을 그대로 그린 것으로, 출력판에 늘어놓은 배치다")])
+
+_CAP = '''<div class="tryit" id="cap"><h3>직접 해 보기: 줄이 관절을 지날 때 남는 힘</h3>
+<p class="note">보고서의 두 식을 그대로 계산합니다. 캡스턴 식 \\(\\eta = e^{-\\mu\\theta n}\\) 과, 관절마다 모서리 두 개에서 꺾인다고 본 모서리 모델 \\(\\eta = \\left(\\dfrac{1-\\mu\\tan(\\theta/4)}{1+\\mu\\tan(\\theta/4)}\\right)^{2n}\\) 입니다. 측정값이 아니라 식의 계산 결과입니다.</p>
+<div class="tryit-row"><label>마찰계수 μ <output id="cap-mu-o"></output><input id="cap-mu" type="range" min="0.03" max="0.4" step="0.001" value="0.147"></label>
+<label>관절 하나의 굽힘각 θ <output id="cap-th-o"></output><input id="cap-th" type="range" min="5" max="120" step="1" value="90"></label>
+<label>관절 수 n <output id="cap-n-o"></output><input id="cap-n" type="range" min="1" max="6" step="1" value="3"></label></div>
+<div class="tryit-out"><div><span>캡스턴 식</span><b id="cap-a"></b><i class="bar"><i id="cap-ab"></i></i></div><div><span>모서리 모델</span><b id="cap-b"></b><i class="bar"><i id="cap-bb"></i></i></div><div><span>힘이 절반이 되는 관절 수</span><b id="cap-h"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var mu=g("cap-mu"),th=g("cap-th"),n=g("cap-n");
+function run(){var m=+mu.value,t=+th.value*Math.PI/180,k=+n.value,a=Math.exp(-m*t*k),x=m*Math.tan(t/4),b=x<1?Math.pow((1-x)/(1+x),2*k):0;
+g("cap-mu-o").textContent=m.toFixed(3);g("cap-th-o").textContent=th.value+"°";g("cap-n-o").textContent=k+"개";
+g("cap-a").textContent=(a*100).toFixed(1)+" %";g("cap-b").textContent=(b*100).toFixed(1)+" %";g("cap-ab").style.width=(a*100)+"%";g("cap-bb").style.width=(b*100)+"%";g("cap-h").textContent=(Math.log(2)/(m*t)).toFixed(2)+"개";}
+[mu,th,n].forEach(function(e){e.addEventListener("input",run);});run();})();</script>'''
+_r = [x for x in R if x["id"] == "tendon-capstan"][0]
+_upd("tendon-capstan", extra=(_r.get("extra") or "") + _CAP)
+
+_SAM = '''<div class="tryit" id="sam"><h3>직접 해 보기: 형상을 바꾸면 모델 지표가 어떻게 변할까</h3>
+<p class="note">보고서의 정의 그대로 계산합니다. 면적 \\(S = 480\\ \\text{mm}^2\\), 날개 길이 \\(b = \\sqrt{AR \\cdot S}\\), 전체 길이 \\(L = b + 7.5\\), 회전 반지름 \\(R = L\\left(1 - \\dfrac{CG}{100}\\right)\\). 지표 \\(R^2/b\\)가 작을수록 모델은 옆바람에 강하다고 예측합니다. 실험에서 3번(23.2)은 4 m/s에서 유지, 5번(26.9)은 붕괴했습니다.</p>
+<div class="tryit-row"><label>종횡비 AR <output id="sam-ar-o"></output><input id="sam-ar" type="range" min="2.2" max="3.2" step="0.01" value="2.43"></label>
+<label>무게중심 CG [%L] <output id="sam-cg-o"></output><input id="sam-cg" type="range" min="22" max="38" step="0.1" value="32.5"></label></div>
+<div class="tryit-out"><div><span>날개 길이 b · 전체 길이 L</span><b id="sam-b"></b></div><div><span>회전 반지름 R</span><b id="sam-r"></b></div><div><span>모델 지표 R²/b</span><b id="sam-i"></b><i class="bar"><i id="sam-ib"></i></i></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var ar=g("sam-ar"),cg=g("sam-cg");
+function run(){var a=+ar.value,c=+cg.value,b=Math.sqrt(a*480),L=b+7.5,R=L*(1-c/100),i=R*R/b;g("sam-ar-o").textContent=a.toFixed(2);g("sam-cg-o").textContent=c.toFixed(1);
+g("sam-b").textContent=b.toFixed(1)+" · "+L.toFixed(1)+" mm";g("sam-r").textContent=R.toFixed(1)+" mm";g("sam-i").textContent=i.toFixed(1)+" mm";g("sam-ib").style.width=Math.max(0,Math.min(100,(i-18)/(34-18)*100))+"%";}
+ar.addEventListener("input",run);cg.addEventListener("input",run);run();})();</script>'''
+_r = [x for x in R if x["id"] == "samara-autorotation"][0]
+_upd("samara-autorotation", extra=_r["extra"] + _SAM)
+
+_DB = '''<div class="tryit" id="db"><h3>직접 해 보기: 배경 소음 빼기</h3>
+<p class="note">보고서의 식 \\(P = 10^{L/10}\\), \\(P_{\\text{교정}} = P_{\\text{측정}} - P_{\\text{소음}}\\) 을 그대로 계산합니다. 데시벨은 그냥 빼면 안 되고 에너지로 바꾸어 빼야 한다는 것을 볼 수 있습니다.</p>
+<div class="tryit-row"><label>측정값 [dB] <output id="db-m-o"></output><input id="db-m" type="range" min="-90" max="-20" step="0.5" value="-50"></label>
+<label>배경 소음 [dB] <output id="db-n-o"></output><input id="db-n" type="range" min="-90" max="-20" step="0.5" value="-53"></label></div>
+<div class="tryit-out"><div><span>소음을 뺀 값</span><b id="db-c"></b></div><div><span>측정값과의 차이</span><b id="db-d"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var m=g("db-m"),n=g("db-n");
+function run(){var a=+m.value,b=+n.value,p=Math.pow(10,a/10)-Math.pow(10,b/10),ok=p>1e-10,c=10*Math.log10(ok?p:1e-10);g("db-m-o").textContent=a.toFixed(1);g("db-n-o").textContent=b.toFixed(1);
+g("db-c").textContent=ok?c.toFixed(1)+" dB":"최솟값 (−100 dB)";g("db-d").textContent=ok?(c-a).toFixed(1)+" dB":"소음에 묻힘";}
+m.addEventListener("input",run);n.addEventListener("input",run);run();})();</script>'''
+_upd("printer-acoustic-anomaly", extra=_DB)
+
+_EAR = '''<div class="tryit" id="ear"><h3>직접 해 보기: 관의 길이와 공명 주파수</h3>
+<p class="note">한쪽이 막힌 관의 1차 공명 주파수 \\(f = \\dfrac{v}{4L}\\) 를 계산합니다. 소리의 속도는 \\(v = 343\\ \\text{m/s}\\)(약 20 ℃)로 두었습니다.</p>
+<div class="tryit-row"><label>관(외이도)의 길이 L [cm] <output id="ear-l-o"></output><input id="ear-l" type="range" min="1.5" max="4" step="0.05" value="2.7"></label></div>
+<div class="tryit-out"><div><span>1차 공명 주파수</span><b id="ear-f"></b></div><div><span>모기 날갯짓 450 Hz의 몇 배음에 가까운가</span><b id="ear-h"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var l=g("ear-l");
+function run(){var L=+l.value/100,f=343/(4*L);g("ear-l-o").textContent=(+l.value).toFixed(2);g("ear-f").textContent=Math.round(f).toLocaleString()+" Hz";g("ear-h").textContent=Math.round(f/450)+"배음";}
+l.addEventListener("input",run);run();})();</script>'''
+_upd("mosquito-hearing", extra=_EAR)

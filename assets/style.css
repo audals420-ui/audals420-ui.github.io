@@ -649,3 +649,11 @@ blockquote.own p { margin: 0 0 10px; }
 .files .row a { text-decoration: none; }
 .files .row a:hover b { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
 .files .row a.sub { color: var(--muted); font-size: 13px; }
+.tryit input[type=range] { width: min(240px, 62vw); padding: 0; border: 0; background: none; accent-color: var(--red); }
+.tryit output { font: 600 14px "IBM Plex Mono", monospace; color: var(--ink); margin-left: 6px; }
+.tryit-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 6px; }
+.tryit-out > div { background: var(--paper); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+.tryit-out span { font-size: 12px; color: var(--muted); }
+.tryit-out b { font: 600 22px "IBM Plex Mono", monospace; }
+.tryit-out .bar { display: block; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.tryit-out .bar i { display: block; height: 100%; background: var(--red); }

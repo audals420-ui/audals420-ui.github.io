@@ -81,7 +81,15 @@
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><ul><li><strong>예비 측정을 했다.</strong> 같은 모델을 정상으로 출력할 때와, 스파게티 현상 · 층간 갈라짐(줄)이 생기도록 일부러 출력할 때의 소리를 녹음해 비교했다.</li><li>프린터실 소음이 커서 배경 소음만 따로 재고, 데시벨을 에너지로 바꾸어 뺀 뒤 비교했다: \(P = 10^{L/10}\), \(P_{\text{교정}} = P_{\text{측정}} - P_{\text{소음}}\). 뺀 값이 0 이하가 되는 곳은 최솟값 \(10^{-10}\)으로 두었다.</li><li>결함이 있는 출력에서 소리가 더 크고 스펙트럼이 더 복잡하게 나왔다고 정리했다. 봉지과자 탐구의 '구조가 불규칙할수록 소리가 복잡하다'는 결과와 같은 방향이다.</li><li>12주 연구 계획서 초안을 쓰고, 선행 연구를 네 갈래(음향 FDM 진단, 진동 · IMU, 음향 사이드채널, 소음 환경 이상 탐지)로 정리했다.</li></ul></div>
+        <div class="sec-body prose"><ul><li><strong>예비 측정을 했다.</strong> 같은 모델을 정상으로 출력할 때와, 스파게티 현상 · 층간 갈라짐(줄)이 생기도록 일부러 출력할 때의 소리를 녹음해 비교했다.</li><li>프린터실 소음이 커서 배경 소음만 따로 재고, 데시벨을 에너지로 바꾸어 뺀 뒤 비교했다: \(P = 10^{L/10}\), \(P_{\text{교정}} = P_{\text{측정}} - P_{\text{소음}}\). 뺀 값이 0 이하가 되는 곳은 최솟값 \(10^{-10}\)으로 두었다.</li><li>결함이 있는 출력에서 소리가 더 크고 스펙트럼이 더 복잡하게 나왔다고 정리했다. 봉지과자 탐구의 '구조가 불규칙할수록 소리가 복잡하다'는 결과와 같은 방향이다.</li><li>12주 연구 계획서 초안을 쓰고, 선행 연구를 네 갈래(음향 FDM 진단, 진동 · IMU, 음향 사이드채널, 소음 환경 이상 탐지)로 정리했다.</li></ul><div class="tryit" id="db"><h3>직접 해 보기: 배경 소음 빼기</h3>
+<p class="note">보고서의 식 \(P = 10^{L/10}\), \(P_{\text{교정}} = P_{\text{측정}} - P_{\text{소음}}\) 을 그대로 계산합니다. 데시벨은 그냥 빼면 안 되고 에너지로 바꾸어 빼야 한다는 것을 볼 수 있습니다.</p>
+<div class="tryit-row"><label>측정값 [dB] <output id="db-m-o"></output><input id="db-m" type="range" min="-90" max="-20" step="0.5" value="-50"></label>
+<label>배경 소음 [dB] <output id="db-n-o"></output><input id="db-n" type="range" min="-90" max="-20" step="0.5" value="-53"></label></div>
+<div class="tryit-out"><div><span>소음을 뺀 값</span><b id="db-c"></b></div><div><span>측정값과의 차이</span><b id="db-d"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var m=g("db-m"),n=g("db-n");
+function run(){var a=+m.value,b=+n.value,p=Math.pow(10,a/10)-Math.pow(10,b/10),ok=p>1e-10,c=10*Math.log10(ok?p:1e-10);g("db-m-o").textContent=a.toFixed(1);g("db-n-o").textContent=b.toFixed(1);
+g("db-c").textContent=ok?c.toFixed(1)+" dB":"최솟값 (−100 dB)";g("db-d").textContent=ok?(c-a).toFixed(1)+" dB":"소음에 묻힘";}
+m.addEventListener("input",run);n.addEventListener("input",run);run();})();</script></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>

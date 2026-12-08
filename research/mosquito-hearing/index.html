@@ -81,7 +81,13 @@
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><ul><li>모기 날갯짓의 기본 주파수는 350~500 Hz이고, 그 2 · 3 · 4 · 5배의 배음이 함께 난다.</li><li>이 배음들이 외이도의 공명 대역(약 2.5~3.2 kHz)과 사람이 가장 민감한 2~4 kHz 대역에 들어오면, 실제 음압보다 훨씬 크게 느껴진다고 정리했다.</li><li>사람의 피를 빠는 것은 알을 낳을 단백질이 필요한 암컷 모기뿐이라는 점도 알게 되었다.</li></ul></div>
+        <div class="sec-body prose"><ul><li>모기 날갯짓의 기본 주파수는 350~500 Hz이고, 그 2 · 3 · 4 · 5배의 배음이 함께 난다.</li><li>이 배음들이 외이도의 공명 대역(약 2.5~3.2 kHz)과 사람이 가장 민감한 2~4 kHz 대역에 들어오면, 실제 음압보다 훨씬 크게 느껴진다고 정리했다.</li><li>사람의 피를 빠는 것은 알을 낳을 단백질이 필요한 암컷 모기뿐이라는 점도 알게 되었다.</li></ul><div class="tryit" id="ear"><h3>직접 해 보기: 관의 길이와 공명 주파수</h3>
+<p class="note">한쪽이 막힌 관의 1차 공명 주파수 \(f = \dfrac{v}{4L}\) 를 계산합니다. 소리의 속도는 \(v = 343\ \text{m/s}\)(약 20 ℃)로 두었습니다.</p>
+<div class="tryit-row"><label>관(외이도)의 길이 L [cm] <output id="ear-l-o"></output><input id="ear-l" type="range" min="1.5" max="4" step="0.05" value="2.7"></label></div>
+<div class="tryit-out"><div><span>1차 공명 주파수</span><b id="ear-f"></b></div><div><span>모기 날갯짓 450 Hz의 몇 배음에 가까운가</span><b id="ear-h"></b></div></div></div>
+<script>(function(){function g(i){return document.getElementById(i);}var l=g("ear-l");
+function run(){var L=+l.value/100,f=343/(4*L);g("ear-l-o").textContent=(+l.value).toFixed(2);g("ear-f").textContent=Math.round(f).toLocaleString()+" Hz";g("ear-h").textContent=Math.round(f/450)+"배음";}
+l.addEventListener("input",run);run();})();</script></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
