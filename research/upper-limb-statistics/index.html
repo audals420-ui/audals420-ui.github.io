@@ -51,7 +51,7 @@
     <div class="chips"><span class="label red">정보 · 정보 포트폴리오</span><span class="chip on"><span class="status"><span class="dot done"></span>제출</span></span><span class="chip">2026.07</span><span class="chip">공학 · 제작</span></div>
     <h1>웨어러블 로봇은 누구에게 가장 필요할까</h1>
     <p class="lede">팔과 손의 기능에 불편을 겪는 사람들의 통계청 자료를 전처리하고 분석해, 상지 보조 웨어러블 로봇의 주요 대상을 찾아본 탐구</p>
-    <dl class="specs"><div><dt>구분</dt><dd>정보 포트폴리오</dd></div><div><dt>자료</dt><dd>통계청 통계</dd></div><div><dt>방법</dt><dd>전처리 · 시각화</dd></div><div><dt>목표</dt><dd>설계 대상 그룹 찾기</dd></div></dl>
+    <dl class="specs"><div><dt>구분</dt><dd>정보 포트폴리오</dd></div><div><dt>자료</dt><dd>통계청 · 2023년 조사</dd></div><div><dt>방법</dt><dd>전처리 · 시각화</dd></div><div><dt>목표</dt><dd>설계 대상 그룹 찾기</dd></div></dl>
     
   </section>
   <div class="detail">
@@ -63,7 +63,7 @@
         <li><a href="#results">결과</a></li>
         <li><a href="#limits">한계와 피드백</a></li>
         <li><a href="#next">다음 단계</a></li>
-        <li><a href="#media">그림 · 애니메이션</a></li>
+        <li><a href="#media">그림 · 자료</a></li>
       </ol>
     </nav>
     <div>
@@ -77,19 +77,19 @@
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><div class="ph">결과를 적을 자리: 측정값, 그래프, 관찰한 것</div></div>
+        <div class="sec-body prose"><ul><li>자료에서 바로 읽히는 것만 적는다. 상지(어깨 · 팔 · 손) 근육통이 있다고 답한 비율은 전체 32.3 %였다.</li><li><strong>나이가 많을수록 높았다.</strong> 15~19세 7.6 % → 30대 20.6 % → 50대 37.6 % → 60세 이상 51.0 %.</li><li>직업별로는 농림어업 숙련 종사자가 64.2 %로 가장 높았고, 기능원 48.4 %, 단순노무 44.9 % 순이었다. 사무 종사자는 17.2 %로 가장 낮았다.</li><li>여성(34.7 %)이 남성(30.5 %)보다 조금 높았고, 종사상 지위로는 무급가족종사자(48.5 %)와 고용인이 없는 자영업자(46.2 %)가 임금근로자(28.7 %)보다 높았다.</li></ul></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
-        <div class="sec-body prose"><div class="ph">한계와 받은 피드백을 적을 자리</div></div>
+        <div class="sec-body prose"><ul><li>비율은 스스로 응답한 값이고, 나이 · 직업 · 근로시간이 서로 얽혀 있어 한 요인의 효과만 따로 말할 수 없다.</li><li>광업처럼 표본이 매우 적은 집단은 값이 크게 흔들릴 수 있다.</li></ul></div>
       </section>
       <section class="sec" id="next" aria-labelledby="h-next">
         <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
         <div class="sec-body prose"><div class="ph">이어서 할 일을 적을 자리</div></div>
       </section>
       <section class="sec" id="media" aria-labelledby="h-media">
-        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 애니메이션</h2></div>
-        <div class="sec-body prose"><figure class="anim-box"><canvas class="anim" data-anim="bars" role="img" aria-label="집단별 자료를 정렬해 주요 대상을 찾는 과정"></canvas><figcaption><span>집단별 자료를 정렬해 주요 대상을 찾는 과정</span><button type="button" class="small" data-anim-toggle>멈춤</button></figcaption><p class="note">원리를 보여 주려고 만든 애니메이션입니다. 실제 측정 자료가 아닙니다.</p></figure></div>
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 자료</h2></div>
+        <div class="sec-body prose"><figure class="dv" data-dv="upperlimb" data-src="../../assets/data/upperlimb.json"><div class="dv-head"><b>상지 근육통이 있다고 답한 비율</b><span class="tag-real">실제 측정 자료</span></div><div class="dv-ctl"><div class="seg" role="group"><button type="button" data-cat="연령별" aria-pressed="true">연령</button><button type="button" data-cat="성별" aria-pressed="false">성</button><button type="button" data-cat="직업별" aria-pressed="false">직업</button><button type="button" data-cat="산업별" aria-pressed="false">산업</button><button type="button" data-cat="종사상 지위별" aria-pressed="false">종사상 지위</button><button type="button" data-cat="주당 근로시간별" aria-pressed="false">주당 근로시간</button></div></div><canvas role="img" aria-label="상지 근육통이 있다고 답한 비율"></canvas><p class="dv-msg note">통계청에서 내려받은 2023년 조사 자료 그대로입니다. 막대는 '상지(어깨 · 팔 · 손) 근육통이 있다'고 답한 비율이고, 점선은 전체 평균입니다.</p></figure></div>
       </section>
       <nav class="pn" aria-label="같은 과목의 다른 탐구"><a href="../student-performance-data/"><span class="label">← 이전</span><b>수면 시간과 공부 시간의 상관관계</b></a><a class="nx" href="../ai-debate-orchestrator/"><span class="label">다음 →</span><b>세 AI 토론 오케스트레이터</b></a></nav>
     </div>
@@ -114,6 +114,6 @@
 </footer>
 
 <script src="../../assets/site.js"></script>
-<script src="../../assets/anim.js"></script>
+<script src="../../assets/dataviz.js"></script>
 </body>
 </html>

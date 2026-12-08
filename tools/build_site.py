@@ -24,6 +24,7 @@ KATEX = """
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\\\(',right:'\\\\)',display:false},{left:'\\\\[',right:'\\\\]',display:true}]})"></script>"""
 
 ANIMJS = '\n<script src="{pre}assets/anim.js"></script>'
+DVJS = '\n<script src="{pre}assets/dataviz.js"></script>'
 
 NAV = [("about", "#about", "ABOUT"), ("work", "work/", "WORK"),
        ("research", "research/", "RESEARCH"), ("archive", "archive/", "ARCHIVE"),
@@ -105,7 +106,7 @@ def page(title, depth, current, body, desc=None):
   </div>
 </footer>
 
-<script src="{pre}assets/site.js"></script>{ANIMJS.format(pre=pre) if 'class="anim"' in body else ""}
+<script src="{pre}assets/site.js"></script>{ANIMJS.format(pre=pre) if 'class="anim"' in body else ""}{DVJS.format(pre=pre) if 'class="dv"' in body else ""}
 </body>
 </html>
 """
@@ -132,24 +133,19 @@ WORKS = [
 import json
 DOCS = json.load(open(Path(__file__).resolve().parent / "docs.json", encoding="utf-8"))
 ANIM = {
-    "snack-acoustic-ndt": ("snack", "봉지를 흔들 때 조각들이 부딪히며 내는 소리를 주파수 성분으로 나누는 과정"),
-    "samara-autorotation": ("samara", "옆바람 속에서 스스로 돌며 떨어지는 시과"),
     "keratin-carbon-capture": ("keratin", "아민기가 CO₂를 붙잡으면서 챔버 안 농도가 내려가는 모습 (약 5000 → 2100 ppm)"),
     "perovskite-ccus-reading": ("solar", "빛을 받은 페로브스카이트 층에서 전자와 정공이 나뉘어 흐르는 원리"),
     "neuron-robot-control": ("neuron", "LIF 모델: 막전위가 역치를 넘을 때만 스파이크를 내고 불응기 동안 쉰다"),
     "actn3-strength-variation": ("actn3", "유전자형에 따른 힘-속도 곡선. 빠르게 움직일수록 차이가 벌어진다"),
     "dengue-vaccine": ("dengue", "한 혈청형의 항체가 다른 혈청형에는 맞지 않는 뎅기 바이러스"),
     "mitochondria-reading": ("mito", "전자 전달계가 양성자를 퍼내고, 그 흐름이 ATP 합성 효소를 돌린다"),
-    "elnino-cheongju-rain": ("elnino", "무역풍의 세기에 따라 태평양의 따뜻한 물이 동서로 움직인다"),
     "geology-field-survey": ("geology", "학교 주변 지층의 단면 모식도"),
     "tardiness-probability-map": ("tardy", "쉬는 시간이 짧아질수록 지도가 붉어진다"),
     "tendon-capstan": ("tendon", "관절을 굽힐수록 손끝까지 전달되는 장력이 지수함수로 줄어든다"),
     "asset-optimization": ("weber", "베버-페히너 법칙: 만족은 로그로 늘어난다"),
     "worldcup-fuzzy-analytics": ("voronoi", "선수 위치로 나눈 보로노이 영역과 공간 지배율"),
     "student-performance-data": ("scatter", "산점도를 그리고 추세선을 구하는 과정"),
-    "upper-limb-statistics": ("bars", "집단별 자료를 정렬해 주요 대상을 찾는 과정"),
     "ai-debate-orchestrator": ("debate", "세 모델이 차례로 의견을 내고 서로 고친다"),
-    "printer-acoustic-anomaly": ("printer", "출력 소리가 정상 범위를 벗어나면 프린터를 멈춘다"),
     "cansat-reaction-sphere": ("cansat", "바깥 구를 돌린 반작용으로 안쪽 본체의 방향을 잡는다"),
     "stepper-gimbal": ("gimbal", "받침이 기울어도 카메라는 수평을 유지한다"),
     "gymball-antisway": ("sway", "매단 점을 움직여 진자의 흔들림을 줄인다"),
@@ -174,6 +170,16 @@ HEAD_RE = re.compile(r"^(Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ|Ⅵ|[0-9]{1,2}[.)] |[0-9]-[0-9]|\[[
 
 def _note_box(items):
     return ('<aside class="fnbox">' + "".join(f'<p><b>{n}</b><span><em>{_html.escape(k)}</em> {txt}</span></p>' for n, k, txt in items) + "</aside>") if items else ""
+
+
+_TEAM = "함께 연구한 사람들의 이름과 연락처, 제출 서식의 안내문은 빼고 실었습니다. 그 밖의 본문은 제출한 최종본 그대로이며, 각주 해설은 처음 읽는 사람을 위해 덧붙인 것입니다."
+REPORT_NOTE = {
+    "samara-autorotation": _TEAM + " 그림은 위의 '그림 · 자료'에 따로 실었습니다.",
+    "snack-acoustic-ndt": _TEAM + " 목차와 그래프 27장은 싣지 않았습니다.",
+    "printer-acoustic-anomaly": "전람회 보고서에 이어 쓴 추가 탐구 원문 그대로입니다. 그림은 위의 '그림 · 자료'에 실었습니다.",
+    "wearable-elbow-stf": "1학기 물리 포트폴리오 원문 그대로입니다. 봉지과자 탐구와 이 시뮬레이션이 함께 들어 있습니다. 각주 해설은 처음 읽는 사람을 위해 덧붙인 것입니다.",
+    "mosquito-hearing": "원문에서 개인적인 내용 한 문장만 빼고 그대로 실었습니다. 원문에 들어 있던 그림(등청감곡선, 모기 소리 스펙트럼)은 다른 사람의 자료라 싣지 않았습니다.",
+}
 
 
 def report_section(r):
@@ -202,6 +208,12 @@ def report_section(r):
         paras = json.load(open(FT / f"{rid}.json", encoding="utf-8"))
         todo = [(c, t) for c, t in notes]; num = 0; chars = 0
         for ps in paras:
+            if isinstance(ps, dict):
+                rows = ps["table"]
+                body.append('<div class="tbl-wrap"><table class="tbl">' + (f'<caption>{_html.escape(ps["cap"])}</caption>' if ps.get("cap") else "")
+                            + "<thead><tr>" + "".join(f"<th>{_html.escape(c)}</th>" for c in rows[0]) + "</tr></thead><tbody>"
+                            + "".join("<tr>" + "".join(f"<td>{_html.escape(c)}</td>" for c in row) + "</tr>" for row in rows[1:]) + "</tbody></table></div>")
+                chars += sum(len(c) for row in rows for c in row); continue
             out = ""; here = []
             for x in ps:
                 if isinstance(x, dict):
@@ -226,7 +238,7 @@ def report_section(r):
             f'<button type="button" data-rmode="notes" aria-pressed="false">각주 해설 <span>{used}</span></button></div>'
             f'<span class="report-meta">{kind}</span><button type="button" class="small" data-rexpand>전체 펼치기</button></div>'
             f'<div class="report-body">{"".join(body)}</div>'
-            '<p class="note">원문은 제출한 최종본 그대로이며, 각주 해설은 처음 읽는 사람을 위해 용어 설명을 덧붙인 것입니다. 표와 그림 배치는 내려받은 파일에서 정확히 볼 수 있습니다.</p></div>')
+            f'<p class="note">{REPORT_NOTE.get(rid, "원문은 제출한 최종본 그대로이며, 각주 해설은 처음 읽는 사람을 위해 용어 설명을 덧붙인 것입니다. 표와 그림 배치는 내려받은 파일에서 정확히 볼 수 있습니다.")}</p></div>')
 
 
 def fsize(n):
@@ -701,6 +713,36 @@ def ul(items):
     return "<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
 
 
+def _seg(attr, items, on):
+    return '<div class="seg" role="group">' + "".join(f'<button type="button" data-{attr}="{v}" aria-pressed="{"true" if v == on else "false"}">{lb}</button>' for v, lb in items) + "</div>"
+
+
+# 실제 측정 자료로 그리는 그림: id → (그리기 이름, 자료 파일, 제목, 조작 버튼, 설명)
+DV = {
+    "samara-autorotation": ("samara", "samara.json", "본실험 41회 낙하의 실제 궤적",
+        _seg("wind", [(0, "무풍"), (2, "2 m/s"), (3, "3 m/s"), (4, "4 m/s")], 4),
+        "초고속 카메라 영상에서 프레임마다 추적한 시편의 위치입니다. 굵은 실선은 자동회전을 한 낙하(회전 · 유지), 빨간 점선은 붕괴, 흐린 선은 진입 실패입니다. 거리 환산 오차는 약 ±10 %입니다."),
+    "snack-acoustic-ndt": ("snack", "snack.json", "콘칩 녹음 3개의 실제 스펙트럼과 파형",
+        '<div class="seg" role="group">' + "".join(f'<button type="button" data-k="{k}" aria-pressed="true">콘칩 {k}</button>' for k in ("0", "50", "100")) + "</div>",
+        "탐구 때 녹음한 콘칩 소리 파일 3개(파일 이름의 0 · 50 · 100)를 이 사이트에서 다시 푸리에 변환한 것입니다. 위는 평균 스펙트럼, 아래는 시간에 따른 소리 크기입니다. 조건마다 녹음 1개씩이고 보고서의 SPEAR 분석과는 방법이 달라, 값을 그대로 비교할 수는 없습니다."),
+    "printer-acoustic-anomaly": ("printer", "printer.json", "정상 · 스파게티 · 줄 출력의 실제 소리 스펙트럼",
+        '<div class="seg" role="group">' + "".join(f'<button type="button" data-k="{k}" aria-pressed="true">{lb}</button>' for k, lb in (("normal", "정상"), ("spaghetti", "스파게티"), ("line", "줄"))) + '</div><button type="button" class="small" data-sub aria-pressed="false">배경 소음 빼기</button>',
+        "Audacity로 뽑은 스펙트럼 측정 파일 4개(정상, 스파게티, 줄, 배경 소음)를 그대로 그렸습니다. '배경 소음 빼기'는 보고서의 식대로 데시벨을 에너지로 바꾸어 뺀 뒤 다시 데시벨로 바꾼 값입니다."),
+    "elnino-cheongju-rain": ("elnino", "elnino.json", "ONI와 청주 관측값: 달마다의 관계",
+        _seg("v", [(3, "강수량"), (4, "기온")], 3) + _seg("m", [(m, f"{m}월") for m in range(1, 13)], 11),
+        "기상청 청주 관측값(1967~2026)과 NOAA의 ONI 지수입니다. 달을 고르면 그 달의 값만 모아 ONI와 비교합니다. 기온은 온난화 추세를 직선으로 빼고 그렸습니다. 사이트에서 다시 계산한 값이라 보고서의 수치와 조금 다를 수 있습니다."),
+    "upper-limb-statistics": ("upperlimb", "upperlimb.json", "상지 근육통이 있다고 답한 비율",
+        _seg("cat", [(c, c.replace("별", "")) for c in ("연령별", "성별", "직업별", "산업별", "종사상 지위별", "주당 근로시간별")], "연령별"),
+        "통계청에서 내려받은 2023년 조사 자료 그대로입니다. 막대는 '상지(어깨 · 팔 · 손) 근육통이 있다'고 답한 비율이고, 점선은 전체 평균입니다."),
+}
+
+
+def dv_box(rid):
+    nm, src, title, ctl, desc = DV[rid]
+    return (f'<figure class="dv" data-dv="{nm}" data-src="../../assets/data/{src}"><div class="dv-head"><b>{title}</b><span class="tag-real">실제 측정 자료</span></div>'
+            f'<div class="dv-ctl">{ctl}</div><canvas role="img" aria-label="{title}"></canvas><p class="dv-msg note">{desc}</p></figure>')
+
+
 def exhibit_page(r):
     lst = by_subj[r["subject"]]; i = lst.index(r)
     prev_r = lst[i - 1] if i > 0 else None
@@ -714,7 +756,9 @@ def exhibit_page(r):
         ("next", "다음 단계", ul(r["next"]) if r["next"] else ph("이어서 할 일을 적을 자리")),
     ]
     media = ""
-    if r["id"] in ANIM:
+    if r["id"] in DV:
+        media += dv_box(r["id"])
+    elif r["id"] in ANIM:
         nm, cap = ANIM[r["id"]]
         media += (f'<figure class="anim-box"><canvas class="anim" data-anim="{nm}" role="img" aria-label="{cap}"></canvas>'
                   f'<figcaption><span>{cap}</span><button type="button" class="small" data-anim-toggle>멈춤</button></figcaption>'
@@ -722,7 +766,7 @@ def exhibit_page(r):
     if r.get("figs"):
         media += '<div class="fig-grid">' + "".join(f'<figure class="shot"><a href="../../assets/img/research/{r["id"]}/{f}"><img src="../../assets/img/research/{r["id"]}/{f}" alt="{c}" loading="lazy"></a><figcaption>{c}</figcaption></figure>' for f, c in r["figs"]) + "</div>"
     if media:
-        secs.append(("media", "그림 · 애니메이션", media))
+        secs.append(("media", "그림 · 자료" if r["id"] in DV else "그림 · 애니메이션", media))
     if r["id"] in DOCS:
         rows = "".join(f'<a class="doc" href="../../files/{r["id"]}/{fn}" download><span class="ext">{fn.rsplit(".", 1)[-1].upper()}</span><span class="dn"><b>{lb}</b><span>{fn.split("/")[-1]}</span></span><span class="sz">{fsize(sz)}</span><span class="go">내려받기 ↓</span></a>' for fn, lb, sz in DOCS[r["id"]])
         secs.append(("docs", "문서", f'<div class="docs">{rows}</div>'))

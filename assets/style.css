@@ -599,3 +599,22 @@ sup.fn, .fnbox { display: none; }
 .fnbox p { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 14px; line-height: 1.7; margin: 0; }
 .fnbox b { font-family: var(--font-mono); font-size: 11px; color: var(--red); padding-top: 3px; }
 .fnbox em { font-style: normal; font-weight: 700; margin-right: 6px; }
+
+/* v8 실제 측정 자료 그림 */
+.dv { margin: 0 0 24px; }
+.dv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.dv-head b { font-size: 16px; }
+.tag-real { font: 500 11px/1 "IBM Plex Mono", monospace; letter-spacing: .06em; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+.dv-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+.dv-ctl .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; gap: 2px; background: var(--panel); }
+.dv-ctl .seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+.dv-ctl .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.dv-ctl button.small[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.dv canvas { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); }
+.dv .note { margin-top: 10px; }
+@media (max-width: 640px) { .dv canvas { aspect-ratio: 4 / 5; } .dv-ctl .seg { border-radius: 14px; } }
+.detail .prose:has(.dv) { max-width: none; }
+.report-body .tbl-wrap { margin: 14px 0; }
+.report-body table caption { caption-side: top; text-align: left; font-size: 13px; color: var(--muted); padding: 0 0 8px; }
+.dv[data-dv="upperlimb"] canvas { aspect-ratio: 16 / 8; }
+@media (max-width: 640px) { .dv[data-dv="upperlimb"] canvas { aspect-ratio: 4 / 5; } }
