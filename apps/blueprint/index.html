@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>충곽 블루프린트 앱 · 박명민</title>
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<meta name="description" content="3년 설계도와 이번 주 작업 지시서를 한 화면에. 충곽 3년 나침반과 수행평가 플래너를 합친 계획 도구">
+<meta name="description" content="3년 설계도, 겨울방학 12주 계획, 이번 주 작업 지시서를 한 화면에. 충곽 3년 나침반과 수행평가 플래너를 합친 계획 도구">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,9 @@
   --paper: #f2f4f3; --panel: #fbfcfc; --ink: #16212b; --muted: #5a6771;
   --rule: #d6dde0; --grid: rgba(22, 33, 43, 0.045); --red: #c8381f;
   --soft: rgba(22, 33, 43, 0.05); --warn-bg: rgba(200, 56, 31, 0.08);
+  --blue: #1f4e9c; --blue-bg: rgba(31, 78, 156, 0.08);
+  --c-math: #1f4e9c; --c-phys: #b4541a; --c-chem: #0f7b6c; --c-bio: #4d7a1f; --c-lab: #7447a8;
+  --shadow: 0 1px 2px rgba(22, 33, 43, 0.04), 0 14px 28px -24px rgba(22, 33, 43, 0.4);
   --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   color-scheme: light;
@@ -25,6 +28,9 @@
     --paper: #0e1317; --panel: #141b20; --ink: #e3e9ec; --muted: #94a2ab;
     --rule: #2a353c; --grid: rgba(227, 233, 236, 0.04); --red: #ff6b4f;
     --soft: rgba(227, 233, 236, 0.05); --warn-bg: rgba(255, 107, 79, 0.1);
+    --blue: #8ab4ff; --blue-bg: rgba(138, 180, 255, 0.1);
+    --c-math: #8ab4ff; --c-phys: #f0a26b; --c-chem: #5fd1bd; --c-bio: #a5d06a; --c-lab: #c3a1f0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 28px -24px rgba(0, 0, 0, 0.8);
     color-scheme: dark;
   }
 }
@@ -32,6 +38,9 @@
   --paper: #0e1317; --panel: #141b20; --ink: #e3e9ec; --muted: #94a2ab;
   --rule: #2a353c; --grid: rgba(227, 233, 236, 0.04); --red: #ff6b4f;
   --soft: rgba(227, 233, 236, 0.05); --warn-bg: rgba(255, 107, 79, 0.1);
+  --blue: #8ab4ff; --blue-bg: rgba(138, 180, 255, 0.1);
+  --c-math: #8ab4ff; --c-phys: #f0a26b; --c-chem: #5fd1bd; --c-bio: #a5d06a; --c-lab: #c3a1f0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 28px -24px rgba(0, 0, 0, 0.8);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -55,54 +64,74 @@ body.embed .wrap { padding: 0 16px; }
 h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
 p { margin: 0; }
 
-/* 머리 */
-.app-top { padding: 28px 0 0; }
-body.embed .app-top { padding-top: 16px; }
-.app-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1.5px solid var(--ink); }
-.app-title h1 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
-.app-title p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+/* 머리: 도면 표제란 */
+.app-top { padding: 28px 0 20px; }
+body.embed .app-top { padding: 16px 0 12px; }
+.app-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 32px; }
+.app-title h1 { font-size: clamp(28px, 4.6vw, 44px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; margin-top: 6px; }
+.app-title h1::after { content: ""; display: inline-block; width: 0.22em; height: 0.22em; background: var(--red); border-radius: 50%; margin-left: 0.12em; }
+.app-title p { color: var(--muted); font-size: 14px; margin-top: 8px; max-width: 46ch; }
+body.embed .app-title h1 { font-size: 24px; }
 .back { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-decoration: none; display: inline-block; margin-bottom: 14px; }
 .back:hover { color: var(--ink); }
 body.embed .back { display: none; }
-.meta-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; border: 1px solid var(--rule); background: var(--panel); padding: 3px 10px; border-radius: 999px; color: var(--muted); white-space: nowrap; }
-.chip.on { border-color: var(--ink); color: var(--ink); }
-.chip.warn { border-color: var(--red); color: var(--red); }
+.tblock { display: grid; grid-template-columns: repeat(2, minmax(104px, auto)); border: 1.5px solid var(--ink); border-radius: 4px; background: var(--panel); box-shadow: var(--shadow); }
+.tb { padding: 7px 12px 8px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: grid; gap: 1px; }
+.tb:nth-child(2n) { border-right: 0; }
+.tb:nth-last-child(-n+2) { border-bottom: 0; }
+.tb span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--muted); }
+.tb b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tb.warn b { color: var(--red); }
+@media (max-width: 720px) { .app-title { grid-template-columns: 1fr; } .tblock { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--rule); margin-top: 4px; scrollbar-width: none; }
-.tabs button { background: none; border: 0; padding: 12px 14px 11px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabs button:hover { color: var(--ink); }
-.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
-.tabs .n { font-family: var(--mono); font-size: 10px; color: var(--red); margin-right: 6px; }
+.tabbar { position: sticky; top: 0; z-index: 20; background: var(--paper); background: color-mix(in srgb, var(--paper) 84%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { background: none; border: 0; padding: 13px 14px 12px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s, background 0.15s; }
+.tabs button:hover { color: var(--ink); background: var(--soft); }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--red); }
+.tabs .n { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--red); margin-right: 6px; }
+.tabs .season { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--blue); background: var(--blue-bg); border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
 
-main { padding: 24px 0 48px; }
+main { padding: 24px 0 56px; }
 .panel { display: grid; gap: 20px; }
 .panel[hidden] { display: none; }
+.panel > * { min-width: 0; }
 
 /* 공통 블록 */
-.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; }
-.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.card-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 22px; box-shadow: var(--shadow); }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.card-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
 .card-head .hint { font-size: 12px; color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.stat { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
-.stat b { display: block; font-family: var(--mono); font-weight: 500; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.stat span { font-size: 12px; color: var(--muted); }
+.stat { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 15px; box-shadow: var(--shadow); display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; min-width: 0; }
+.stat b { display: block; font-family: var(--mono); font-weight: 500; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.stat span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stat.alert { border-color: var(--red); background: var(--warn-bg); }
 .stat.alert b { color: var(--red); }
 @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.two > * { min-width: 0; }
 @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
 
-.banner { border: 1px solid var(--red); background: var(--warn-bg); border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+.banner { border: 1px solid var(--red); background: var(--warn-bg); border-radius: 12px; padding: 12px 16px; font-size: 14px; }
 .banner b { color: var(--red); }
 .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
+
+/* 오늘 화면의 겨울 계획 바로가기 */
+.w-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--blue); border-radius: 12px; padding: 12px 16px; cursor: pointer; box-shadow: var(--shadow); transition: border-color 0.15s; }
+.w-link:hover { border-color: var(--blue); }
+.w-link .wn { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--blue); letter-spacing: -0.03em; }
+.w-link .wt { font-weight: 600; }
+.w-link .ws { font-size: 12px; color: var(--muted); }
+.w-link .go { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 
 /* 할 일 목록 */
 .list { list-style: none; margin: 0; padding: 0; }
 .item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 0; border-top: 1px solid var(--rule); }
 .item:first-child { border-top: 0; }
-.item input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ink); }
+input[type="checkbox"] { accent-color: var(--ink); }
+.item input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; }
 .item .t { font-weight: 600; }
 .item .s { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .item .r { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
@@ -115,7 +144,7 @@ main { padding: 24px 0 48px; }
 .imp i.on { background: var(--ink); }
 .small-btn { border: 1px solid var(--rule); background: var(--panel); border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .small-btn:hover { border-color: var(--ink); }
-.btn { border: 1px solid var(--ink); background: var(--panel); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn { border: 1px solid var(--ink); background: var(--panel); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
 .btn:hover { background: var(--soft); }
 .btn.primary { background: var(--ink); color: var(--paper); }
 .btn.primary:hover { background: var(--red); border-color: var(--red); }
@@ -124,8 +153,8 @@ main { padding: 24px 0 48px; }
 
 /* 이번 주 */
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.day { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px; min-height: 150px; display: grid; align-content: start; gap: 6px; }
-.day.today { border-color: var(--ink); box-shadow: inset 0 3px 0 var(--red); }
+.day { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 10px; min-height: 150px; display: grid; align-content: start; gap: 6px; }
+.day.today { border-color: var(--ink); background: var(--panel); box-shadow: inset 0 3px 0 var(--red); }
 .day.exam { background: var(--soft); }
 .day-h { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
 .day-h b { font-size: 13px; }
@@ -149,7 +178,7 @@ main { padding: 24px 0 48px; }
 .matrix { display: grid; grid-template-columns: 52px repeat(3, minmax(0, 1fr)); grid-template-rows: auto repeat(3, minmax(120px, auto)); gap: 8px; }
 .mx-h { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: center; text-align: center; letter-spacing: 0.06em; }
 .mx-h.row { justify-content: flex-start; text-align: left; font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: 0; }
-.cell { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; display: grid; align-content: start; gap: 6px; }
+.cell { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; display: grid; align-content: start; gap: 6px; }
 .cell .ct { font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
 .cell .ct span { font-family: var(--mono); color: var(--muted); font-weight: 400; }
 .cell.hot { border-color: var(--red); background: var(--warn-bg); }
@@ -159,30 +188,118 @@ main { padding: 24px 0 48px; }
 @media (max-width: 640px) { .matrix { grid-template-columns: 34px repeat(3, minmax(0, 1fr)); gap: 4px; } .cell { padding: 8px; } .pill { flex-direction: column; } }
 
 /* 3년 설계도 */
-.road { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-.sem { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; align-content: start; gap: 8px; min-height: 220px; }
-.sem.now { border-color: var(--ink); box-shadow: inset 0 3px 0 var(--red); }
+.road { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)) 76px repeat(4, minmax(150px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.sem { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; align-content: start; gap: 8px; min-height: 220px; }
+.sem.now { border-color: var(--ink); background: var(--panel); box-shadow: inset 0 3px 0 var(--red); }
 .sem.past { opacity: 0.62; }
 .sem-h { display: flex; justify-content: space-between; align-items: baseline; }
 .sem-h b { font-size: 14px; }
+.brk { border: 1px dashed var(--blue); background: var(--blue-bg); border-radius: 10px; color: var(--blue); cursor: pointer; display: grid; align-content: space-between; justify-items: center; padding: 12px 6px; min-height: 220px; transition: background 0.15s; }
+.brk:hover { background: var(--panel); }
+.brk .v { writing-mode: vertical-rl; font-weight: 700; font-size: 14px; letter-spacing: 0.12em; }
+.brk .p { font-family: var(--mono); font-size: 11px; text-align: center; line-height: 1.4; }
 .ms { font-size: 13px; border-left: 2px solid var(--ink); padding: 2px 0 2px 8px; display: flex; justify-content: space-between; gap: 6px; }
 .ms .k { font-family: var(--mono); font-size: 10px; color: var(--red); display: block; letter-spacing: 0.06em; }
 .ms button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
 .ms button:hover { color: var(--red); }
 .sem form { display: grid; gap: 4px; margin-top: auto; }
-.sem input, .sem select { width: 100%; font-size: 12px; padding: 5px 7px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); }
+.sem input, .sem select { width: 100%; font-size: 12px; padding: 5px 7px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
 .sem .row2 { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+
+/* 겨울방학 12주 */
+.w-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 32px; align-items: end; border-top: 3px solid var(--blue); }
+.w-hero h2 { font-size: clamp(22px, 3vw, 28px); font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+.w-hero .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.w-now { display: flex; align-items: baseline; gap: 10px; margin-top: 16px; }
+.w-now b { font-family: var(--mono); font-weight: 500; font-size: 44px; line-height: 1; letter-spacing: -0.04em; color: var(--blue); font-variant-numeric: tabular-nums; }
+.w-now span { font-size: 13px; color: var(--muted); }
+.bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; margin-top: 12px; }
+.bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; transition: width 0.3s; }
+.bar-cap { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+.w-dd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.w-dd div { padding: 12px 14px; border-right: 1px solid var(--rule); display: grid; gap: 2px; min-width: 0; }
+.w-dd div:last-child { border-right: 0; }
+.w-dd span { font-size: 12px; color: var(--muted); }
+.w-dd b { font-family: var(--mono); font-weight: 500; font-size: 22px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.w-dd em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.w-dd .hot b { color: var(--red); }
+.w-dd .gone b { color: var(--muted); }
+@media (max-width: 860px) { .w-hero { grid-template-columns: 1fr; } }
+
+.w-scroll { overflow-x: auto; padding-bottom: 4px; }
+.w-phase, .w-line { display: grid; grid-template-columns: repeat(12, minmax(74px, 1fr)); gap: 6px; min-width: 954px; }
+.w-phase { margin-bottom: 6px; }
+.w-phase span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); border-top: 1.5px solid var(--ink); padding-top: 5px; white-space: nowrap; }
+.w-phase .b { grid-column: span 8; border-top-color: var(--blue); color: var(--blue); }
+.w-phase .a { grid-column: span 4; }
+.wk { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 9px 9px 10px; display: grid; gap: 5px; align-content: start; text-align: left; cursor: pointer; min-height: 104px; transition: border-color 0.15s, background 0.15s; }
+.wk:hover { border-color: var(--muted); }
+.wk b { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+.wk b small { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--blue); }
+.wk .d { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.wk .flag { font-size: 10.5px; font-weight: 600; color: var(--red); line-height: 1.3; }
+.wk .dots { display: flex; gap: 3px; margin-top: auto; }
+.wk .dots i { flex: 1; height: 5px; border-radius: 2px; background: var(--rule); }
+.wk .dots i.rest { background: none; border: 1px dashed var(--rule); }
+.wk.past { opacity: 0.6; }
+.wk.now { border-color: var(--blue); background: var(--blue-bg); opacity: 1; }
+.wk[aria-pressed="true"] { border-color: var(--ink); background: var(--panel); box-shadow: inset 0 3px 0 var(--red); opacity: 1; }
+
+.w-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); gap: 10px; }
+.trk { --c: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--c); border-radius: 10px; padding: 12px 14px 14px; display: grid; gap: 8px; align-content: start; }
+.trk-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.trk-h b { font-size: 14px; color: var(--c); }
+.trk-h input { width: 18px; height: 18px; margin: 0; accent-color: var(--c); }
+.trk .bk { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.02em; }
+.trk ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.5; }
+.trk li { padding-left: 10px; border-left: 2px solid var(--rule); }
+.trk.done { background: var(--panel); }
+.trk.done li { color: var(--muted); text-decoration: line-through; }
+.trk.rest { border-style: dashed; border-top-style: dashed; }
+.trk.rest li { color: var(--muted); border-left-style: dashed; }
+.t-math { --c: var(--c-math); } .t-phys { --c: var(--c-phys); } .t-chem { --c: var(--c-chem); } .t-bio { --c: var(--c-bio); } .t-lab { --c: var(--c-lab); }
+.wk .dots i.on.t-math, .wk .dots i.on.t-phys, .wk .dots i.on.t-chem, .wk .dots i.on.t-bio, .wk .dots i.on.t-lab { background: var(--c); }
+
+.dayplan { display: flex; height: 40px; border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); }
+.dayplan div { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; padding: 0 6px; }
+.dayplan .s1 { flex: 3; background: var(--c-math); color: var(--panel); }
+.dayplan .s2 { flex: 3; background: var(--blue-bg); color: var(--blue); border-right: 1px solid var(--rule); }
+.dayplan .s3 { flex: 8; background: var(--soft); }
+.dayplan-cap { display: flex; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; }
+.dayplan-cap span:first-child { flex: 6; } .dayplan-cap span:last-child { flex: 8; }
+@media (max-width: 480px) { .dayplan div { font-size: 11px; padding: 0 2px; } }
+.kv { display: grid; gap: 0; margin: 14px 0 0; font-size: 13.5px; }
+.kv div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.kv dt { font-weight: 600; }
+.kv dd { margin: 0; color: var(--muted); }
+.kv dt::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--ink)); margin-right: 7px; }
+
+.w-table td { vertical-align: top; font-size: 13px; line-height: 1.5; min-width: 150px; }
+.w-table td:first-child, .w-table th:first-child { min-width: 86px; position: sticky; left: 0; background: var(--panel); }
+.w-table td:first-child b { display: block; }
+.w-table td:first-child span { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.w-table tr.now td { background: var(--blue-bg); }
+.w-table tr.now td:first-child { background: var(--panel); box-shadow: inset 3px 0 0 var(--blue); }
+.w-table td.ok { color: var(--muted); text-decoration: line-through; }
+.w-table td.rest { color: var(--muted); }
+.w-table th i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--c); margin-right: 6px; }
+details.card > summary { cursor: pointer; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "펼치기 ＋"; font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+details.card[open] > summary::after { content: "접기 －"; }
+details.card[open] > summary { margin-bottom: 14px; }
 
 /* 과제 관리 */
 .form { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 0.8fr 1fr auto; gap: 8px; align-items: end; }
 .form label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
 .form input, .form select, .set input, .set select { height: 40px; }
 .form input, .form select, textarea, .set input, .set select { width: 100%; min-width: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); padding: 8px 10px; font-size: 14px; color: var(--ink); }
+.form input:focus, .form select:focus, textarea:focus, .set input:focus, .set select:focus { border-color: var(--ink); }
 @media (max-width: 860px) { .form { grid-template-columns: 1fr 1fr; } .form .full { grid-column: 1 / -1; } }
 .tbl-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
 th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
-th { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; }
+th { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; white-space: nowrap; }
 td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 tr.done td { color: var(--muted); }
 tr.done td:nth-child(2) { text-decoration: line-through; }
@@ -216,23 +333,27 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         <h1>충곽 블루프린트</h1>
         <p>3년 설계도와 이번 주 작업 지시서를 한 화면에서. 마감에서 거꾸로 계산해 언제 시작할지 알려 줍니다.</p>
       </div>
-      <div class="meta-chips" id="chips"></div>
+      <div class="tblock" id="chips"></div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="화면">
-      <button role="tab" id="tab-today" aria-controls="p-today" aria-selected="true"><span class="n">01</span>오늘</button>
-      <button role="tab" id="tab-week" aria-controls="p-week" aria-selected="false"><span class="n">02</span>이번 주 · 병목</button>
-      <button role="tab" id="tab-matrix" aria-controls="p-matrix" aria-selected="false"><span class="n">03</span>3×3 매트릭스</button>
-      <button role="tab" id="tab-road" aria-controls="p-road" aria-selected="false"><span class="n">04</span>3년 설계도</button>
-      <button role="tab" id="tab-tasks" aria-controls="p-tasks" aria-selected="false"><span class="n">05</span>과제 관리</button>
-    </nav>
   </div>
 </header>
+<div class="tabbar">
+  <nav class="tabs wrap" role="tablist" aria-label="화면">
+    <button role="tab" id="tab-today" aria-controls="p-today" aria-selected="true"><span class="n">01</span>오늘</button>
+    <button role="tab" id="tab-winter" aria-controls="p-winter" aria-selected="false"><span class="n">02</span>겨울방학<span class="season" id="tab-winter-chip"></span></button>
+    <button role="tab" id="tab-week" aria-controls="p-week" aria-selected="false"><span class="n">03</span>이번 주 · 병목</button>
+    <button role="tab" id="tab-matrix" aria-controls="p-matrix" aria-selected="false"><span class="n">04</span>3×3 매트릭스</button>
+    <button role="tab" id="tab-road" aria-controls="p-road" aria-selected="false"><span class="n">05</span>3년 설계도</button>
+    <button role="tab" id="tab-tasks" aria-controls="p-tasks" aria-selected="false"><span class="n">06</span>과제 관리</button>
+  </nav>
+</div>
 
 <main class="wrap">
   <!-- 01 오늘 -->
   <section class="panel" id="p-today" role="tabpanel" aria-labelledby="tab-today">
     <div class="stats" id="today-stats"></div>
     <div id="today-banner"></div>
+    <div id="today-winter"></div>
     <div class="two">
       <div class="card">
         <div class="card-head"><h2>오늘 할 일</h2><span class="hint" id="today-date"></span></div>
@@ -246,7 +367,47 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     </div>
   </section>
 
-  <!-- 02 이번 주 · 병목 -->
+  <!-- 02 겨울방학 -->
+  <section class="panel" id="p-winter" role="tabpanel" aria-labelledby="tab-winter" hidden>
+    <div class="card w-hero" id="w-hero"></div>
+    <div class="card">
+      <div class="card-head"><h2>12주 흐름</h2><span class="hint">주를 누르면 아래에 그 주 할 일이 나옵니다 · 색 막대는 끝낸 과목</span></div>
+      <div class="w-scroll">
+        <div class="w-phase"><span class="a">2학기 마무리 · KSEF</span><span class="b">겨울방학 · 특강 매일 6시간</span></div>
+        <div class="w-line" id="w-line"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 id="w-week-title">이번 주 할 일</h2><span class="hint" id="w-week-hint"></span></div>
+      <div class="w-tracks" id="w-tracks"></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="card-head"><h2>방학 중 하루</h2><span class="hint">1/1부터 · 설 연휴 빼고 매일</span></div>
+        <div class="dayplan" role="img" aria-label="특강 6시간(그중 3시간은 미적분2 진도), 자습 8시간">
+          <div class="s1">미적분2 3h</div><div class="s2">그 외 3h</div><div class="s3">자습 8h</div>
+        </div>
+        <div class="dayplan-cap"><span>특강 6h</span><span>자습 8h</span></div>
+        <p class="hint" style="font-size:13px;color:var(--muted);margin-top:12px">특강 6시간 중 절반이 정석 미적분2 진도라서, 방학 중 수학은 "특강 당일 복습"이 기본입니다. 나머지 과목은 자습 8시간 안에서 나눠 씁니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>과목별 교재와 목표</h2><span class="hint">12주 기준</span></div>
+        <dl class="kv">
+          <div class="t-math"><dt>수학</dt><dd>미적분2 · 기하 · 확통. 정석, 마플시너지, 마플교과서, 미플</dd></div>
+          <div class="t-phys"><dt>고급물리</dt><dd>할리데이 1~37장 전범위</dd></div>
+          <div class="t-chem"><dt>고급화학</dt><dd>줌달 전범위, 마지막 주에 옥스토비로 보충</dd></div>
+          <div class="t-bio"><dt>고급생명</dt><dd>캠벨 2~20장 (4주차부터)</dd></div>
+          <div class="t-lab"><dt>탐구</dt><dd>KSEF 계획서 제출(12/23), 이후 전람회 주제와 예비 실험</dd></div>
+        </dl>
+      </div>
+    </div>
+    <details class="card">
+      <summary>전체 12주 한눈에 보기</summary>
+      <div class="tbl-wrap"><table class="w-table" id="w-table"></table></div>
+    </details>
+  </section>
+
+  <!-- 03 이번 주 · 병목 -->
   <section class="panel" id="p-week" role="tabpanel" aria-labelledby="tab-week" hidden>
     <div class="card">
       <div class="card-head"><h2>오늘부터 7일</h2><span class="hint">마감 전날부터 거꾸로 하루 최대 2.5시간씩 배분</span></div>
@@ -263,7 +424,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     </div>
   </section>
 
-  <!-- 03 매트릭스 -->
+  <!-- 04 매트릭스 -->
   <section class="panel" id="p-matrix" role="tabpanel" aria-labelledby="tab-matrix" hidden>
     <div class="card">
       <div class="card-head"><h2>3×3 아이젠하워 매트릭스</h2><span class="hint">중요도 3단계 × 긴급도 3단계 · 완료하지 않은 과제만</span></div>
@@ -271,16 +432,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     </div>
   </section>
 
-  <!-- 04 3년 설계도 -->
+  <!-- 05 3년 설계도 -->
   <section class="panel" id="p-road" role="tabpanel" aria-labelledby="tab-road" hidden>
     <div class="card">
-      <div class="card-head"><h2>3년 설계도</h2><span class="hint">학기마다 목표를 세워 두면 지금 학기가 강조됩니다</span></div>
+      <div class="card-head"><h2>3년 설계도</h2><span class="hint">학기마다 목표를 세워 두면 지금 학기가 강조됩니다 · 파란 칸은 겨울방학</span></div>
       <div class="road" id="road"></div>
       <p class="hint" style="font-size:13px;color:var(--muted);margin-top:12px">과목별 수행평가 주제와 공부 로드맵 자동 생성은 <a href="../compass/">충곽 3년 나침반</a>에서 할 수 있어요.</p>
     </div>
   </section>
 
-  <!-- 05 과제 관리 -->
+  <!-- 06 과제 관리 -->
   <section class="panel" id="p-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
     <div class="card">
       <div class="card-head"><h2 id="form-title">과제 추가</h2><span class="hint">중요도 3 = 높음</span></div>
@@ -325,7 +486,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   </section>
 </main>
 
-<footer><div class="wrap"><span>충곽 블루프린트 · 충곽 3년 나침반 + 수행평가 플래너</span><span>입력한 내용은 이 브라우저에만 저장됩니다</span></div></footer>
+<footer><div class="wrap"><span>충곽 블루프린트 · 충곽 3년 나침반 + 수행평가 플래너 + 겨울방학 12주</span><span>입력한 내용은 이 브라우저에만 저장됩니다</span></div></footer>
 
 <div class="dialog" id="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dialog-msg">
   <div class="box"><p id="dialog-msg"></p><div class="actions"><button class="btn primary" id="dialog-ok" type="button">확인</button><button class="btn ghost" id="dialog-no" type="button">취소</button></div></div>
@@ -463,14 +624,107 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   }
   function impHtml(n) { var s = '<span class="imp" title="중요도 ' + n + '">'; for (var i = 1; i <= 3; i++) s += '<i class="' + (i <= n ? "on" : "") + '"></i>'; return s + "</span>"; }
 
+  /* ---------- 겨울방학 12주 (2026-12-07 ~ 2027-02-28) ---------- */
+  var W0 = "2026-12-07", WN = 12;
+  var TRACKS = [
+    { k: "math", n: "수학", b: "정석 · 마플시너지 · 마플교과서" },
+    { k: "phys", n: "고급물리", b: "할리데이" },
+    { k: "chem", n: "고급화학", b: "줌달 · 옥스토비" },
+    { k: "bio", n: "고급생명", b: "캠벨" },
+    { k: "lab", n: "KSEF · 전람회", b: "탐구" }
+  ];
+  var WDATES = [
+    { d: "2026-12-23", n: "KSEF 마감" }, { d: "2027-01-01", n: "겨울방학 시작" }, { d: "2027-02-28", n: "12주 끝 · 개학 준비" }
+  ];
+  // [수학, 고급물리, 고급화학, 고급생명, KSEF·전람회, 표시]
+  var WINTER = [
+    ["기하: 이차곡선 70% (마플교과서) / 미적분2: 정석 2~3단원 복습 + 마플시너지", "쉬기 (진도 계획 확인)", "쉬기 (진도 계획 확인)", "쉬기", "KSEF: 주제 확정, 선행연구, 계획서 뼈대", ""],
+    ["기하: 이차곡선 마무리, 공간도형 시작 (마플교과서) / 미적분2: 정석 4~5단원 복습 + 마플시너지", "1~2장 측정, 직선운동 훑기", "1~2장 화학의 기초, 원자·분자·이온 훑기", "쉬기", "KSEF: 계획서 초안 완성 (12/20까지)", ""],
+    ["기하: 공간도형과 공간좌표 (마플교과서) / 미적분2: 정석 6~7단원 복습 + 마플시너지", "3~4장 벡터, 2·3차원 운동", "3~4장 화학량론, 용액 반응", "쉬기", "KSEF: 수정 후 제출 (12/23 마감) / 이후 전람회 주제 후보 정리", "KSEF 12/23"],
+    ["기하: 벡터 (마플교과서) / 미적분2: 정석 8~9단원 복습 + 마플시너지", "5~6장 힘과 운동", "5장 기체", "2~3장 생명의 화학, 물", "전람회: 주제 확정, 전전 팀원 구하기", "방학 · 특강 1/1"],
+    ["미적분2: 특강 당일 복습 + 마플시너지 (특강 진도 단원) / 확통: 경우의 수 (정석)", "7~9장 일과 에너지, 에너지 보존, 운동량", "6~7장 열화학, 원자 구조와 주기성", "4~5장 탄소, 생체 고분자", "전람회: 선행연구 조사", ""],
+    ["미적분2: 특강 당일 복습 + 마플시너지 / 확통: 확률 (정석)", "10~11장 회전, 토크와 각운동량", "8~9장 화학 결합, 궤도함수", "6~7장 세포 구조, 세포막", "전람회: 실험 설계", ""],
+    ["미적분2: 특강 당일 복습 + 마플시너지 / 확통: 통계 (정석)", "12~15장 평형, 중력, 유체, 진동", "10~11장 액체와 고체, 용액의 성질", "8~9장 물질대사, 세포호흡", "전람회: 재료·장비 준비", ""],
+    ["미적분2: 특강 당일 복습 + 마플시너지 / 확통: 마플시너지 + 오답", "16~20장 파동, 열역학", "12장 반응 속도론", "10~12장 광합성, 세포 신호, 세포 주기", "전람회: 예비 실험 1차", ""],
+    ["미적분2: 특강 당일 복습 + 마플시너지 / 기하 2회독: 이차곡선 (정석 + 마플시너지)", "21~24장 전하, 전기장, 가우스 법칙, 전위", "13~14장 화학 평형, 산과 염기", "13~15장 감수분열, 멘델 유전, 염색체", "설 연휴 즈음: 전람회는 쉬기", "설 연휴"],
+    ["미적분2: 특강 당일 복습 + 마플시너지 / 기하 2회독: 공간도형과 공간좌표", "25~28장 전기용량, 전류와 저항, 회로, 자기장", "15~16장 산-염기 평형, 용해도 평형", "16~17장 DNA, 유전자 발현", "전람회: 예비 실험 2차, 데이터 정리", ""],
+    ["미적분2: 특강 당일 복습 + 미플 약한 단원 / 기하 2회독: 벡터", "29~32장 전류의 자기장, 전자기 유도, 교류, 맥스웰 방정식", "17~18장 엔트로피와 자유에너지, 전기화학", "18~20장 발현 조절, 바이러스, 생명공학", "전람회: 본 실험 계획 확정", ""],
+    ["미적분2·확통·기하 전체 오답 / 밀린 것 정리", "33~37장 전자기파, 광학, 상대성 (핵심만) / 전체 복습", "21장 배위 화학 / 약한 단원 복습 (옥스토비는 여기서)", "읽은 범위 복습", "개학 준비, 다음 학기 탐구 일정 정리", ""]
+  ];
+  var wSel = null;
+  function wState() { if (!S.winter || typeof S.winter.done !== "object" || !S.winter.done) S.winter = { done: {} }; return S.winter; }
+  function wIsRest(w, t) { return /쉬기/.test(WINTER[w][t]); }
+  function wDone(w, t) { return !!wState().done[w + "-" + TRACKS[t].k]; }
+  function wNowIndex() { return Math.floor(diff(today(), W0) / 7); }
+  function wRange(w) { return md(addDays(W0, w * 7)) + "~" + md(addDays(W0, w * 7 + 6)); }
+  function wCount(w) {
+    var tot = 0, ok = 0;
+    for (var t = 0; t < TRACKS.length; t++) if (!wIsRest(w, t)) { tot++; if (wDone(w, t)) ok++; }
+    return { tot: tot, ok: ok };
+  }
+  function wAll() { var tot = 0, ok = 0; for (var w = 0; w < WN; w++) { var c = wCount(w); tot += c.tot; ok += c.ok; } return { tot: tot, ok: ok }; }
+  function wParts(s) { return s.split(" / ").map(function (p) { return "<li>" + esc(p) + "</li>"; }).join(""); }
+  function wLabel() { var n = wNowIndex(); return n < 0 ? "시작 전" : n >= WN ? "끝남" : (n + 1) + "주차"; }
+
+  function renderWinter() {
+    var now = wNowIndex(), cur = Math.min(WN - 1, Math.max(0, now)), all = wAll(), t0 = today();
+    if (wSel === null) wSel = cur;
+    var pct = all.tot ? Math.round(all.ok / all.tot * 100) : 0;
+    var dd = WDATES.map(function (x) {
+      var d = diff(x.d, t0);
+      return '<div class="' + (d < 0 ? "gone" : d <= 7 ? "hot" : "") + '"><span>' + x.n + "</span><b>" + (d < 0 ? "지남" : d === 0 ? "D-day" : "D-" + d) + "</b><em>" + md(x.d) + " (" + DAYS[dow(x.d)] + ")</em></div>";
+    }).join("");
+    document.getElementById("w-hero").innerHTML =
+      '<div><span class="label" style="color:var(--blue)">WINTER 2026 · 12 WEEKS</span><h2>이번 겨울방학</h2>' +
+      '<p class="sub">기말고사 다음 날부터 개학 전까지, ' + md(W0) + "부터 " + md(addDays(W0, WN * 7 - 1)) + "까지 12주 동안의 진도 계획입니다.</p>" +
+      '<div class="w-now"><b>' + (now < 0 ? "D-" + (-diff(t0, W0)) : now >= WN ? "끝" : pad(now + 1)) + "</b><span>" + (now < 0 ? "시작까지" : now >= WN ? "12주를 마쳤어요" : "주차 / 12주 · " + wRange(cur)) + "</span></div>" +
+      '<div class="bar" role="img" aria-label="전체 진행 ' + pct + '%"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="bar-cap"><span>끝낸 칸 ' + all.ok + " / " + all.tot + "</span><span>" + pct + "%</span></div></div>" +
+      '<div class="w-dd">' + dd + "</div>";
+
+    document.getElementById("w-line").innerHTML = WINTER.map(function (row, w) {
+      var c = wCount(w), dots = TRACKS.map(function (tr, t) {
+        return '<i class="' + (wIsRest(w, t) ? "rest" : "t-" + tr.k + (wDone(w, t) ? " on" : "")) + '"></i>';
+      }).join("");
+      return '<button type="button" class="wk' + (w < now ? " past" : "") + (w === now ? " now" : "") + '" data-wk="' + w + '" aria-pressed="' + (w === wSel) + '" aria-label="' + (w + 1) + "주차 " + wRange(w) + ", " + c.ok + "/" + c.tot + ' 완료">' +
+        "<b>" + (w + 1) + "주" + (w === now ? "<small>NOW</small>" : "") + '</b><span class="d">' + wRange(w) + "</span>" +
+        (row[5] ? '<span class="flag">' + esc(row[5]) + "</span>" : "") + '<span class="dots">' + dots + "</span></button>";
+    }).join("");
+
+    var sc = wCount(wSel);
+    document.getElementById("w-week-title").textContent = (wSel + 1) + "주차 할 일";
+    document.getElementById("w-week-hint").textContent = wRange(wSel) + (wSel === now ? " · 이번 주" : "") + " · " + sc.ok + "/" + sc.tot + " 완료";
+    document.getElementById("w-tracks").innerHTML = TRACKS.map(function (tr, t) {
+      var rest = wIsRest(wSel, t), done = wDone(wSel, t);
+      return '<div class="trk t-' + tr.k + (rest ? " rest" : "") + (done ? " done" : "") + '"><div class="trk-h"><b>' + tr.n + "</b>" +
+        (rest ? '<span class="label">쉬는 주</span>' : '<input type="checkbox" data-wchk="' + wSel + "-" + tr.k + '"' + (done ? " checked" : "") + ' aria-label="' + (wSel + 1) + "주차 " + tr.n + ' 끝냄">') +
+        '</div><span class="bk">' + tr.b + "</span><ul>" + wParts(WINTER[wSel][t]) + "</ul></div>";
+    }).join("");
+
+    document.getElementById("w-table").innerHTML = "<thead><tr><th>주차</th>" + TRACKS.map(function (tr) { return '<th class="t-' + tr.k + '"><i></i>' + tr.n + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      WINTER.map(function (row, w) {
+        return '<tr class="' + (w === now ? "now" : "") + '"><td><b>' + (w + 1) + "주</b><span>" + wRange(w) + "</span></td>" +
+          TRACKS.map(function (tr, t) { return '<td class="' + (wIsRest(w, t) ? "rest" : wDone(w, t) ? "ok" : "") + '">' + esc(row[t]).replace(/ \/ /g, "<br>") + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody>";
+
+    var link = document.getElementById("today-winter");
+    if (now >= WN) link.innerHTML = "";
+    else {
+      var cc = wCount(cur);
+      link.innerHTML = '<button type="button" class="w-link" data-goto="winter"><span class="wn">' + (now < 0 ? "W01" : "W" + pad(now + 1)) + '</span><span><span class="wt">겨울방학 12주 계획 · ' + wLabel() + '</span><br><span class="ws">' + wRange(cur) + " · 이번 주 " + cc.ok + "/" + cc.tot + " 완료 · 전체 " + pct + '%</span></span><span class="go">열기 →</span></button>';
+    }
+  }
+
   /* ---------- 그리기 ---------- */
   var A;
   function renderChips() {
     var open = S.tasks.filter(function (t) { return !t.done; }).length;
-    var html = (S.example ? '<span class="chip warn">예시 데이터</span>' : "") +
-      '<span class="chip on">' + esc(S.set.sem.replace("-", "학년 ")) + "학기</span>" +
-      '<span class="chip">평일 ' + S.set.weekday + "h · 주말 " + S.set.weekend + "h</span>" +
-      '<span class="chip">남은 과제 ' + open + "</span>";
+    var wa = wAll();
+    var html = '<div class="tb"><span>SEMESTER</span><b>' + esc(S.set.sem.replace("-", "학년 ")) + "학기</b></div>" +
+      '<div class="tb"><span>SELF-STUDY</span><b>평일 ' + S.set.weekday + "h · 주말 " + S.set.weekend + "h</b></div>" +
+      '<div class="tb' + (S.example ? " warn" : "") + '"><span>TASKS</span><b>' + (S.example ? "예시 " : "남은 과제 ") + open + "건</b></div>" +
+      '<div class="tb"><span>WINTER</span><b>' + wLabel() + " · " + wa.ok + "/" + wa.tot + "</b></div>";
+    document.getElementById("tab-winter-chip").textContent = wLabel();
     document.getElementById("chips").innerHTML = html;
   }
 
@@ -577,6 +831,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   function semIndex(s) { return SEMS.indexOf(s); }
   function renderRoad() {
     var now = semIndex(S.set.sem);
+    var wa = wAll(), brk = '<button type="button" class="brk" data-goto="winter" aria-label="겨울방학 12주 계획 열기"><span class="label" style="color:inherit">W</span><span class="v">겨울방학 12주</span><span class="p">' + wLabel() + "<br>" + wa.ok + "/" + wa.tot + "</span></button>";
     document.getElementById("road").innerHTML = SEMS.map(function (sem, i) {
       var ms = S.miles.map(function (m, idx) { return { m: m, idx: idx }; }).filter(function (x) { return x.m.sem === sem; });
       var extra = i === now ? '<span class="label red">지금 · 과제 ' + S.tasks.filter(function (t) { return !t.done; }).length + "</span>" : "";
@@ -584,7 +839,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         '<div class="sem-h"><b>' + sem.replace("-", "학년 ") + '학기</b><span class="label">' + (i < now ? "지남" : i === now ? "NOW" : "") + "</span></div>" + extra +
         ms.map(function (x) { return '<div class="ms"><span><span class="k">' + esc(x.m.kind) + "</span>" + esc(x.m.title) + '</span><button type="button" data-delms="' + x.idx + '" aria-label="' + esc(x.m.title) + ' 지우기">×</button></div>'; }).join("") +
         '<form data-sem="' + sem + '"><input name="t" placeholder="목표 추가" aria-label="' + sem + ' 학기 목표"><div class="row2"><select name="k" aria-label="종류">' +
-        KINDS.map(function (k) { return "<option>" + k + "</option>"; }).join("") + '</select><button class="small-btn" type="submit">추가</button></div></form></div>';
+        KINDS.map(function (k) { return "<option>" + k + "</option>"; }).join("") + '</select><button class="small-btn" type="submit">추가</button></div></form></div>' + (i === 1 ? brk : "");
     }).join("");
   }
 
@@ -606,7 +861,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   function render() {
     A = allocate();
-    renderChips(); renderToday(); renderWeek(); renderMatrix(); renderRoad(); renderTasks();
+    renderChips(); renderToday(); renderWinter(); renderWeek(); renderMatrix(); renderRoad(); renderTasks();
   }
   function commit() { S.example = S.example && S.tasks.every(function (t) { return t.example; }); save(); render(); }
 
@@ -625,7 +880,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       if (n) { var nb = tabs[(i + n + tabs.length) % tabs.length]; select(nb); nb.focus(); }
     });
   });
-  select(tabs[0]);
+  select(location.hash === "#winter" ? document.getElementById("tab-winter") : tabs[0]);
 
   /* ---------- 대화상자 ---------- */
   function ask(msg, ok) {
@@ -665,6 +920,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   document.addEventListener("change", function (e) {
     var el = e.target;
+    if (el.dataset.wchk) { var wd = wState().done; if (el.checked) wd[el.dataset.wchk] = true; else delete wd[el.dataset.wchk]; save(); render(); return; }
     if (el.dataset.done) { var t = byId(el.dataset.done); t.done = el.checked; commit(); }
     if (el.dataset.log) { var t2 = byId(el.dataset.log); t2.doneH = r1((t2.doneH || 0) + (+el.dataset.h)); if (t2.doneH >= t2.hours - 0.05) t2.done = true; commit(); }
     if (el.id && el.id.indexOf("s-") === 0) {
@@ -678,6 +934,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   });
   document.addEventListener("click", function (e) {
     var el = e.target.closest("button"); if (!el) return;
+    if (el.dataset.wk !== undefined) { wSel = +el.dataset.wk; renderWinter(); var nb = document.querySelector('.wk[data-wk="' + wSel + '"]'); if (nb) nb.focus(); return; }
+    if (el.dataset.goto === "winter") { select(document.getElementById("tab-winter")); window.scrollTo(0, 0); return; }
     if (el.dataset.del) { var t = byId(el.dataset.del); ask("'" + t.title + "' 과제를 지울까요?", function () { S.tasks = S.tasks.filter(function (x) { return x.id !== t.id; }); commit(); }); }
     if (el.dataset.edit) {
       var e2 = byId(el.dataset.edit); editing = e2.id;
@@ -713,8 +971,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     document.getElementById("paste-msg").textContent = ok + "건 추가" + (bad ? ", " + bad + "줄은 형식이 맞지 않아 건너뜀" : "");
     if (ok) { document.getElementById("paste").value = ""; commit(); }
   });
-  document.getElementById("reset-btn").addEventListener("click", function () { ask("입력한 내용을 지우고 예시 데이터로 되돌릴까요?", function () { S = example(); save(); render(); }); });
-  document.getElementById("clear-btn").addEventListener("click", function () { ask("과제와 목표를 모두 지울까요? 설정은 남습니다.", function () { S.tasks = []; S.miles = []; S.example = false; save(); render(); }); });
+  document.getElementById("reset-btn").addEventListener("click", function () { ask("입력한 내용을 지우고 예시 데이터로 되돌릴까요?", function () { var w = S.winter; S = example(); S.winter = w; save(); render(); }); });
+  document.getElementById("clear-btn").addEventListener("click", function () { ask("과제와 목표를 모두 지울까요? 설정과 겨울방학 체크는 남습니다.", function () { S.tasks = []; S.miles = []; S.example = false; save(); render(); }); });
 
   render();
 })();
