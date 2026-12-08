@@ -52,6 +52,7 @@
     <h1>스텝모터 카메라 짐벌</h1>
     <p class="lede">차량이나 로봇에 얹는 카메라 짐벌을 BLDC 대신 스텝모터로 만들어, 저속 떨림과 탈조를 제어로 극복하려는 프로젝트</p>
     <dl class="specs"><div><dt>구분</dt><dd>프로젝트 계획</dd></div><div><dt>구동</dt><dd>NEMA 17 · TMC2209</dd></div><div><dt>센서</dt><dd>MPU6050 IMU</dd></div><div><dt>제어</dt><dd>상보 필터 + 속도 PID</dd></div></dl>
+    
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -62,7 +63,7 @@
         <li><a href="#results">결과</a></li>
         <li><a href="#limits">한계와 피드백</a></li>
         <li><a href="#next">다음 단계</a></li>
-        <li><a href="#media">사진 · 영상</a></li>
+        <li><a href="#media">그림 · 사진</a></li>
         <li><a href="#docs">문서</a></li>
       </ol>
     </nav>
@@ -73,7 +74,7 @@
       </section>
       <section class="sec" id="method" aria-labelledby="h-method">
         <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
-        <div class="sec-body prose"><ol class="steps"><li>하드웨어: ESP32 또는 STM32, NEMA 17 스텝모터, TMC2209 드라이버, MPU6050, GT2 타이밍 벨트 3:1~4:1 감속, 12 V 3S 리튬폴리머 전지.</li><li>상보 필터로 각도를 추정하고 속도 기반 PID로 제어한다. 200 Hz 타이머 인터럽트 루프, I2C 400 kHz.</li><li>7주 6단계: 모듈 검증 → CAD · 3D프린팅 → 인터럽트 파이프라인 → 1축 피치 PID → 2축 확장 → RC카 탑재 시험.</li></ol></div>
+        <div class="sec-body prose"><ol class="steps"><li><div>하드웨어: ESP32 또는 STM32, NEMA 17 스텝모터, TMC2209 드라이버, MPU6050, GT2 타이밍 벨트 3:1~4:1 감속, 12 V 3S 리튬폴리머 전지.</div></li><li><div>상보 필터로 각도를 추정하고 속도 기반 PID로 제어한다. 200 Hz 타이머 인터럽트 루프, I2C 400 kHz.</div></li><li><div>7주 6단계: 모듈 검증 → CAD · 3D프린팅 → 인터럽트 파이프라인 → 1축 피치 PID → 2축 확장 → RC카 탑재 시험.</div></li></ol></div>
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
@@ -88,7 +89,7 @@
         <div class="sec-body prose"><div class="ph">이어서 할 일을 적을 자리</div></div>
       </section>
       <section class="sec" id="media" aria-labelledby="h-media">
-        <div class="sec-head"><span class="label">06</span><h2 id="h-media">사진 · 영상</h2></div>
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 사진</h2></div>
         <div class="sec-body prose"><div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div></div>
       </section>
       <section class="sec" id="docs" aria-labelledby="h-docs">

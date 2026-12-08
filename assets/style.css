@@ -553,3 +553,9 @@ footer .sign { font-weight: 800; }
 .more-row .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 .toc a.on { color: var(--ink); font-weight: 600; }
 .toc a.on::before { content: "→"; }
+.fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.fig-grid .shot:first-child { grid-column: 1 / -1; }
+.fig-grid .shot img { background: #fff; }
+.fig-grid a { display: block; }
+@media (max-width: 760px) { .fig-grid { grid-template-columns: 1fr; } }
+.detail .prose:has(.fig-grid) { max-width: none; }

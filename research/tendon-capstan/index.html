@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 손가락의 줄은 관절마다 힘을 얼마나 잃을까 · 박명민</title>
+<meta name="description" content="줄로 당기는 로봇 손가락에서 관절을 지날 때마다 줄어드는 힘을, 캡스턴 방정식을 등비수열의 극한으로 유도해 계산하고 시뮬레이션으로 확장한 탐구">
+<meta property="og:title" content="로봇 손가락의 줄은 관절마다 힘을 얼마나 잃을까 · 박명민">
+<meta property="og:description" content="줄로 당기는 로봇 손가락에서 관절을 지날 때마다 줄어드는 힘을, 캡스턴 방정식을 등비수열의 극한으로 유도해 계산하고 시뮬레이션으로 확장한 탐구">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]})"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../../">myeongmin<b>.</b></a>
+    <nav aria-label="주요 메뉴">
+      <a href="../../#about">ABOUT</a>
+      <a href="../../work/">WORK</a>
+      <a href="../../research/" aria-current="page">RESEARCH</a>
+      <a href="../../archive/">ARCHIVE</a>
+      <a href="../../#contact">CONTACT</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="overlay">MENU ＋</button>
+  </div>
+</header>
+<div class="overlay" id="overlay" hidden>
+  <div class="o-top"><a class="logo" href="../../">myeongmin<b>.</b></a><button class="o-close" type="button" aria-label="메뉴 닫기">×</button></div>
+  <span class="label">EXPLORE THE INDEX</span>
+  <ol>
+    <li><a href="../../#about"><span>01</span>ABOUT</a></li>
+    <li><a href="../../work/"><span>02</span>WORK</a></li>
+    <li><a href="../../research/"><span>03</span>RESEARCH</a></li>
+    <li><a href="../../archive/"><span>04</span>ARCHIVE</a></li>
+    <li><a href="../../#contact"><span>05</span>CONTACT</a></li>
+  </ol>
+</div>
+
+<main id="main" class="wrap">
+  <a class="back" href="../#math">← RESEARCH · 수학</a>
+  <section class="page-head">
+    <div class="chips"><span class="label red">수학 · 대수 주제탐구</span><span class="chip on"><span class="status"><span class="dot done"></span>보고서 제출</span></span><span class="chip">2026.11</span><span class="chip">공학 · 제작</span><span class="chip">물리</span></div>
+    <h1>로봇 손가락의 줄은 관절마다 힘을 얼마나 잃을까</h1>
+    <p class="lede">줄로 당기는 로봇 손가락에서 관절을 지날 때마다 줄어드는 힘을, 캡스턴 방정식을 등비수열의 극한으로 유도해 계산하고 시뮬레이션으로 확장한 탐구</p>
+    <dl class="specs"><div><dt>구분</dt><dd>대수 주제탐구</dd></div><div><dt>개념</dt><dd>수열 · 지수 · 로그 · 삼각함수</dd></div><div><dt>식</dt><dd>캡스턴 방정식</dd></div><div><dt>도구</dt><dd>PyElastica 시뮬레이션</dd></div></dl>
+    
+  </section>
+  <div class="detail">
+    <nav class="toc" aria-label="이 페이지 목차">
+      <span class="label">ON THIS PAGE</span>
+      <ol>
+        <li><a href="#question">탐구 질문</a></li>
+        <li><a href="#method">방법</a></li>
+        <li><a href="#results">결과</a></li>
+        <li><a href="#limits">한계와 피드백</a></li>
+        <li><a href="#next">다음 단계</a></li>
+        <li><a href="#media">그림 · 사진</a></li>
+        <li><a href="#docs">문서</a></li>
+      </ol>
+    </nav>
+    <div>
+      <section class="sec" id="question" aria-labelledby="h-question">
+        <div class="sec-head"><span class="label">01</span><h2 id="h-question">탐구 질문</h2></div>
+        <div class="sec-body prose"><p class="question">마찰력은 보통 곱셈 한 번으로 구한다. 그런데 줄의 마찰에서는 왜 힘이 지수함수로 변할까? 3D프린터로 만든 모서리 같은 가이드에도 같은 식을 써도 될까? 뻣뻣한 강선에도 맞을까?</p></div>
+      </section>
+      <section class="sec" id="method" aria-labelledby="h-method">
+        <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
+        <div class="sec-body prose"><ol class="steps"><li><div>줄이 감긴 각을 \(n\)조각으로 나눠 조각마다 장력이 일정한 비로 커진다고 보고, 등비수열의 극한으로 캡스턴 방정식을 유도했다: \( \dfrac{T_2}{T_1} = \lim_{n\to\infty}\left(1 + \dfrac{\mu\Theta}{n}\right)^{n} = e^{\mu\Theta} \)</div></li><li><div>둥근 원기둥이 아니라 모서리에서 꺾이는 경우의 식을 삼각함수로 따로 세워 두 모델을 비교했다.</div></li><li><div>관절 수에 따른 전달 효율을 등비수열로 계산하고, 효율이 절반이 되는 관절 수를 로그로 구했다.</div></li><li><div>측정 오차를 난수로 넣은 가상 측정을 2만 번 반복해, 로그를 취한 직선의 기울기로 마찰계수를 얼마나 정확히 구할 수 있는지 확인했다.</div></li><li><div>굽힘 강성이 있는 줄은 Cosserat 막대 이론을 구현한 PyElastica로 시뮬레이션했다.</div></li></ol></div>
+      </section>
+      <section class="sec" id="results" aria-labelledby="h-results">
+        <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
+        <div class="sec-body prose"><ul><li>모서리 모델의 장력비는 항상 캡스턴 식보다 컸고, 조각 수를 늘리면 캡스턴 식으로 수렴했다. 오차는 근사식이 \(1/n\), 모서리 식이 \(1/n^2\)에 비례했다.</li><li>\( \mu\tan\dfrac{\alpha}{2} \ge 1 \) 이면 아무리 당겨도 미끄러지지 않는 자기잠금이 일어난다. \(\mu = 0.25\)에서는 꺾임각 151.9° 이상이라, 최대 45° 꺾이는 내 장치는 여유가 크다.</li><li><strong>관절 3개를 90°씩 굽히면 \(\mu = 0.25\)에서 효율은 30.8 %다.</strong> 손끝에서 200 g중을 내려면 모터는 약 650 g중으로 당겨야 한다.</li><li>모터 힘의 절반 이상을 손끝에 전달하려면 \( \mu \le \dfrac{\ln 2}{3\pi/2} = 0.147 \) 이어야 한다.</li><li>마찰계수를 절반으로 줄이는 것과 꺾임각을 절반으로 줄이는 것은 효과가 같다(\(\mu\theta\)가 일정).</li><li>가정한 오차 수준에서 이 측정법으로 \(\mu\)를 약 ±4 % 안에서 구할 수 있었다.</li></ul><div class="tbl-wrap"><table class="tbl num">
+          <thead><tr><th>마찰계수 \(\mu\)</th><th>관절 1개</th><th>관절 2개</th><th>관절 3개</th><th>효율이 절반이 되는 관절 수</th></tr></thead>
+          <tbody><tr><td>0.05</td><td>92.4 %</td><td>85.5 %</td><td>79.0 %</td><td>8.83</td></tr>
+          <tr><td>0.10</td><td>85.5 %</td><td>73.0 %</td><td>62.4 %</td><td>4.41</td></tr>
+          <tr><td>0.147</td><td>79.4 %</td><td>63.0 %</td><td>50.0 %</td><td>3.00</td></tr>
+          <tr><td>0.25</td><td>67.5 %</td><td>45.6 %</td><td>30.8 %</td><td>1.77</td></tr>
+          <tr><td>0.35</td><td>57.7 %</td><td>33.3 %</td><td>19.2 %</td><td>1.26</td></tr></tbody></table></div>
+          <p class="note">관절을 90°씩 굽힐 때 손끝까지 전달되는 힘의 비율. 관절 수에 대해 등비수열을 이룬다.</p></div>
+      </section>
+      <section class="sec" id="limits" aria-labelledby="h-limits">
+        <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
+        <div class="sec-body prose"><ul><li>\(\mu = 0.25\)는 측정값이 아니라 계산을 위해 정한 값이다.</li><li>측정 오차의 크기는 어림한 값이라 실제 장치에서 다시 확인해야 한다.</li><li>조건당 5번 측정으로는 두 모델을 가를 수 없고, 80번씩 재야 93 %의 확률로 구분할 수 있다.</li></ul></div>
+      </section>
+      <section class="sec" id="next" aria-labelledby="h-next">
+        <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
+        <div class="sec-body prose"><ul><li>3D프린터로 만든 손가락과 스테인리스 와이어로 실제 장력비를 측정한다.</li></ul></div>
+      </section>
+      <section class="sec" id="media" aria-labelledby="h-media">
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 사진</h2></div>
+        <div class="sec-body prose"><div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div></div>
+      </section>
+      <section class="sec" id="docs" aria-labelledby="h-docs">
+        <div class="sec-head"><span class="label">07</span><h2 id="h-docs">문서</h2></div>
+        <div class="sec-body prose"><div class="ph">보고서 PDF, 발표 자료, 코드를 내려받게 할 자리</div></div>
+      </section>
+      <nav class="pn" aria-label="같은 과목의 다른 탐구"><a href="../tardiness-probability-map/"><span class="label">← 이전</span><b>교실 이동 지각확률지도</b></a><a class="nx" href="../asset-optimization/"><span class="label">다음 →</span><b>베버-페히너 법칙으로 본 자산 관리 최적화</b></a></nav>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="sign">박명민의 탐구와 제작 기록</p>
+      <p class="copy">© 2026 박명민. 팀 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="../../research/">RESEARCH · 탐구 전시</a>
+      <a href="../../work/">WORK · 전체 작업</a>
+      <a href="../../archive/">ARCHIVE · 자료실</a>
+      <a href="../../rules/">RULES · 게시 원칙</a>
+      <a href="../../#about">ABOUT · 소개</a>
+      <a href="../../#contact">CONTACT · 연락</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>

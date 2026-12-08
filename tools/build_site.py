@@ -127,7 +127,7 @@ WORKS = [
          status=("done", "블루프린트로 통합"), thumb="assets/img/blueprint/matrix.webp", featured=False),
 ]
 SUBJ = dict(SUBJECTS)
-FEATURED_R = ["snack-acoustic-ndt", "samara-autorotation", "keratin-carbon-capture"]
+FEATURED_R = ["cansat-reaction-sphere", "tendon-capstan", "snack-acoustic-ndt"]
 AREA_KO = {"ENGINEERING": "개발 · 제작", "RESEARCH": "탐구"}
 
 
@@ -259,7 +259,7 @@ home = f"""  <section class="hero">
   <section class="sec" aria-labelledby="h-career">
     <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2></div>
     <div class="sec-body timeline">
-      <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><a href="research/diy-lidar/">자작 라이다 v0</a> 제작, <a href="research/cansat-reaction-sphere/">이중 구형 캔위성</a> 탐구 준비, 새 과학전람회 주제 선정</span></div>
+      <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><a href="research/cansat-reaction-sphere/">이중 구형 캔위성</a> 제작, <a href="research/diy-lidar/">자작 라이다 v0</a>, 새 과학전람회 주제 선정</span></div>
       <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제72회 충북과학전람회 학생부 물리 부문 출품 · <a href="research/snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></span></div>
       <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제3회 융합탐구 321체 대회 발표 · <a href="research/keratin-carbon-capture/">셔틀콕 깃털 케라틴 탄소 포집</a></span></div>
       <div><span class="when">2026</span><span class="kind">R&amp;E</span><span class="what"><a href="research/samara-autorotation/">단풍 시과 자동회전</a>, <a href="research/worldcup-fuzzy-analytics/">월드컵 경기 퍼지 분석</a></span></div>
@@ -601,11 +601,11 @@ def exhibit_page(r):
     s, st = r["status"]
     secs = [
         ("question", "탐구 질문", f'<p class="question">{r["question"]}</p>'),
-        ("method", "방법", '<ol class="steps">' + "".join(f"<li>{x}</li>" for x in r["method"]) + "</ol>"),
+        ("method", "방법", '<ol class="steps">' + "".join(f"<li><div>{x}</div></li>" for x in r["method"]) + "</ol>"),
         ("results", "결과", (ul(r["results"]) if r["results"] else ph("결과를 적을 자리: 측정값, 그래프, 관찰한 것")) + r.get("extra", "")),
         ("limits", "한계와 피드백", ul(r["limits"]) if r["limits"] else ph("한계와 받은 피드백을 적을 자리")),
         ("next", "다음 단계", ul(r["next"]) if r["next"] else ph("이어서 할 일을 적을 자리")),
-        ("media", "사진 · 영상", '<div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div>'),
+        ("media", "그림 · 사진", ('<div class="fig-grid">' + "".join(f'<figure class="shot"><a href="../../assets/img/research/{r["id"]}/{f}"><img src="../../assets/img/research/{r["id"]}/{f}" alt="{c}" loading="lazy"></a><figcaption>{c}</figcaption></figure>' for f, c in r["figs"]) + "</div>") if r.get("figs") else '<div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div>'),
         ("docs", "문서", ph("보고서 PDF, 발표 자료, 코드를 내려받게 할 자리")),
     ]
     toc = "\n        ".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _ in secs)
@@ -625,6 +625,7 @@ def exhibit_page(r):
     <h1>{r["title"]}</h1>
     <p class="lede">{r["summary"]}</p>
     <dl class="specs">{specs}</dl>
+    {f'<div class="actions"><a class="btn primary" href="../../{r["app"]}">시뮬레이션 열기 ↗</a></div>' if r.get("app") else ""}
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -727,7 +728,7 @@ for rel, html in files.items():
 (ROOT / "files/.gitkeep").write_text("", encoding="utf-8")
 (ROOT / "apps/compass").mkdir(parents=True, exist_ok=True)
 (ROOT / "apps/planner/index.html").write_text(planner_app, encoding="utf-8")
-urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/compass/"] + [k[:-10] for k in files if k.count("/") == 2]
+urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/compass/", "apps/stairs-sim/"] + [k[:-10] for k in files if k.count("/") == 2]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://audals420-ui.github.io/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://audals420-ui.github.io/sitemap.xml\n", encoding="utf-8")
 print("built", len(files) + 2, "pages")

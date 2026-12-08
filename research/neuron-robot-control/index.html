@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>뉴런 신호 전달을 웨어러블 로봇 제어에 · 박명민</title>
-<meta name="description" content="뉴런의 신호 전달 모델(LIF · STDP · SNN)을 웨어러블 로봇 제어에 적용해 PID 제어의 대안을 살펴본 보고서">
+<meta name="description" content="뉴런이 역치를 넘을 때만 신호를 내는 방식(LIF 모델 · STDP)을 웨어러블 로봇 제어에 옮겨, 늘 계산하는 PID보다 전력을 덜 쓰는 제어를 설계한 탐구">
 <meta property="og:title" content="뉴런 신호 전달을 웨어러블 로봇 제어에 · 박명민">
-<meta property="og:description" content="뉴런의 신호 전달 모델(LIF · STDP · SNN)을 웨어러블 로봇 제어에 적용해 PID 제어의 대안을 살펴본 보고서">
+<meta property="og:description" content="뉴런이 역치를 넘을 때만 신호를 내는 방식(LIF 모델 · STDP)을 웨어러블 로봇 제어에 옮겨, 늘 계산하는 PID보다 전력을 덜 쓰는 제어를 설계한 탐구">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
@@ -48,10 +48,11 @@
 <main id="main" class="wrap">
   <a class="back" href="../#biology">← RESEARCH · 생명과학</a>
   <section class="page-head">
-    <div class="chips"><span class="label red">생명과학 · 고급 생명과학 보고서</span><span class="chip on"><span class="status"><span class="dot done"></span>보고서 완료</span></span><span class="chip">2026</span><span class="chip">공학 · 제작</span></div>
+    <div class="chips"><span class="label red">생명과학 · 생명과학 심화탐구</span><span class="chip on"><span class="status"><span class="dot done"></span>보고서 완료</span></span><span class="chip">2026.07</span><span class="chip">공학 · 제작</span></div>
     <h1>뉴런 신호 전달을 웨어러블 로봇 제어에</h1>
-    <p class="lede">뉴런의 신호 전달 모델(LIF · STDP · SNN)을 웨어러블 로봇 제어에 적용해 PID 제어의 대안을 살펴본 보고서</p>
-    <dl class="specs"><div><dt>구분</dt><dd>생명과학 보고서</dd></div><div><dt>모델</dt><dd>LIF 뉴런</dd></div><div><dt>학습</dt><dd>STDP</dd></div><div><dt>비교</dt><dd>PID 제어</dd></div></dl>
+    <p class="lede">뉴런이 역치를 넘을 때만 신호를 내는 방식(LIF 모델 · STDP)을 웨어러블 로봇 제어에 옮겨, 늘 계산하는 PID보다 전력을 덜 쓰는 제어를 설계한 탐구</p>
+    <dl class="specs"><div><dt>구분</dt><dd>생명과학 심화탐구</dd></div><div><dt>모델</dt><dd>불응기를 넣은 LIF 뉴런</dd></div><div><dt>학습</dt><dd>STDP · 항상성 가소성</dd></div><div><dt>센서</dt><dd>근전도 · 근음도</dd></div></dl>
+    
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -62,40 +63,40 @@
         <li><a href="#results">결과</a></li>
         <li><a href="#limits">한계와 피드백</a></li>
         <li><a href="#next">다음 단계</a></li>
-        <li><a href="#media">사진 · 영상</a></li>
+        <li><a href="#media">그림 · 사진</a></li>
         <li><a href="#docs">문서</a></li>
       </ol>
     </nav>
     <div>
       <section class="sec" id="question" aria-labelledby="h-question">
         <div class="sec-head"><span class="label">01</span><h2 id="h-question">탐구 질문</h2></div>
-        <div class="sec-body prose"><p class="question">뉴런이 신호를 주고받는 방식을 본뜬 스파이킹 신경망(SNN)으로 웨어러블 로봇을 제어하면 PID 제어를 대신할 수 있을까?</p></div>
+        <div class="sec-body prose"><p class="question">PID 제어는 사용자가 가만히 있어도 계속 계산하며 전력을 쓴다. 뉴런은 어떤 장치 덕분에 적은 에너지로 정확하게 신호를 전달하는가? 그 장치를 로봇 제어로 옮길 수 있을까?</p></div>
       </section>
       <section class="sec" id="method" aria-labelledby="h-method">
         <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
-        <div class="sec-body prose"><ol class="steps"><li>누설 적분 발화(LIF) 뉴런 모델과 스파이크 타이밍 의존 가소성(STDP)을 정리했다.</li><li>이를 스파이킹 신경망 제어기로 묶어 웨어러블 로봇 제어에 적용하는 방안을 썼다.</li><li>평가 기준표로 보고서를 점검해 과학적 오류를 찾아 고쳤다.</li></ol></div>
+        <div class="sec-body prose"><ol class="steps"><li><div>활동전위, 불응기, 도약전도, 시냅스 가소성, 고유수용감각이 각각 어떤 기능을 하는지 정리했다.</div></li><li><div>Hodgkin-Huxley 모델은 계산량이 많아, 불응기를 넣은 누설 적분 발화(LIF) 모델을 직접 만들어 막전위와 스파이크를 모델링했다.</div></li><li><div>근방추는 관절 각도 센서에, 골지건기관은 과부하를 막는 토크 센서에 대응시켰다.</div></li><li><div>근육의 진동을 읽는 유연 압저항 근음도 센서(PDMS 피라미드 미세 배열 + 탄소나노튜브)를 제작했다.</div></li><li><div>근전도와 근음도의 시간 차, 근피로 지표, 불응기 길이에 따른 에너지 효과 등 실험 여섯 가지를 설계했다.</div></li></ol></div>
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><div class="ph">결과를 적을 자리: 측정값, 그래프, 관찰한 것</div></div>
+        <div class="sec-body prose"><ul><li>직접 만든 LIF 모델의 막전위 변화와 스파이크 시점이 활동전위 파형과 같은 형태로 나왔다.</li></ul></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
-        <div class="sec-body prose"><div class="ph">한계와 받은 피드백을 적을 자리</div></div>
+        <div class="sec-body prose"><ul><li>실험 대상이 나 한 사람뿐이었다. 근섬유 조성과 피로 저항이 다른 여러 사람으로 검증해야 한다.</li><li>말초 피로만 다뤘고 중추 피로의 영향은 남겨 두었다.</li></ul></div>
       </section>
       <section class="sec" id="next" aria-labelledby="h-next">
         <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
-        <div class="sec-body prose"><ul><li>웨어러블 로봇 쪽은 <a href="../wearable-elbow-stf/">전단 농화 유체 팔꿈치 로봇</a> 구상과 이어진다.</li></ul></div>
+        <div class="sec-body prose"><ul><li>개인차 문제는 2학기에 <a href="../actn3-strength-variation/">근력 개인차와 ACTN3 유전자</a> 탐구로 이어 갔다.</li><li><a href="../wearable-elbow-stf/">팔꿈치 웨어러블 로봇 충격 해석</a></li></ul></div>
       </section>
       <section class="sec" id="media" aria-labelledby="h-media">
-        <div class="sec-head"><span class="label">06</span><h2 id="h-media">사진 · 영상</h2></div>
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 사진</h2></div>
         <div class="sec-body prose"><div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div></div>
       </section>
       <section class="sec" id="docs" aria-labelledby="h-docs">
         <div class="sec-head"><span class="label">07</span><h2 id="h-docs">문서</h2></div>
         <div class="sec-body prose"><div class="ph">보고서 PDF, 발표 자료, 코드를 내려받게 할 자리</div></div>
       </section>
-      <nav class="pn" aria-label="같은 과목의 다른 탐구"><span></span><span></span></nav>
+      <nav class="pn" aria-label="같은 과목의 다른 탐구"><span></span><a class="nx" href="../actn3-strength-variation/"><span class="label">다음 →</span><b>근력 개인차와 ACTN3 유전자</b></a></nav>
     </div>
   </div>
 </main>

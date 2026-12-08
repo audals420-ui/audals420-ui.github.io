@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교실 이동 지각확률지도 · 박명민</title>
-<meta name="description" content="쉬는 시간에 다음 교실까지 이동할 때 늦을 확률을 계산해 지도로 보여 주는 인터랙티브 웹 도구">
+<meta name="description" content="쉬는 시간에 다음 교실까지 이동할 때 늦을 확률을 실측 평면도 위에 지도로 그린 탐구. 1학기 버전을 미분방정식과 구조 최적화 기법(ESO)으로 확장했다.">
 <meta property="og:title" content="교실 이동 지각확률지도 · 박명민">
-<meta property="og:description" content="쉬는 시간에 다음 교실까지 이동할 때 늦을 확률을 계산해 지도로 보여 주는 인터랙티브 웹 도구">
+<meta property="og:description" content="쉬는 시간에 다음 교실까지 이동할 때 늦을 확률을 실측 평면도 위에 지도로 그린 탐구. 1학기 버전을 미분방정식과 구조 최적화 기법(ESO)으로 확장했다.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
@@ -16,6 +16,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]})"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -48,10 +51,11 @@
 <main id="main" class="wrap">
   <a class="back" href="../#math">← RESEARCH · 수학</a>
   <section class="page-head">
-    <div class="chips"><span class="label red">수학 · 공통수학2 주제탐구</span><span class="chip on"><span class="status"><span class="dot done"></span>구현 · 보고서 완료</span></span><span class="chip">2026</span><span class="chip">정보</span></div>
+    <div class="chips"><span class="label red">수학 · 공통수학2 → 미적분Ⅰ 주제탐구</span><span class="chip on"><span class="status"><span class="dot done"></span>구현 · 보고서 완료</span></span><span class="chip">2026.06~11</span><span class="chip">정보</span></div>
     <h1>교실 이동 지각확률지도</h1>
-    <p class="lede">쉬는 시간에 다음 교실까지 이동할 때 늦을 확률을 계산해 지도로 보여 주는 인터랙티브 웹 도구</p>
-    <dl class="specs"><div><dt>구분</dt><dd>공통수학2 주제탐구</dd></div><div><dt>개념</dt><dd>도형의 방정식 · 집합 · 합성함수</dd></div><div><dt>통계</dt><dd>베타-이항 베이즈 갱신</dd></div><div><dt>알고리즘</dt><dd>다익스트라 · 몬테카를로</dd></div></dl>
+    <p class="lede">쉬는 시간에 다음 교실까지 이동할 때 늦을 확률을 실측 평면도 위에 지도로 그린 탐구. 1학기 버전을 미분방정식과 구조 최적화 기법(ESO)으로 확장했다.</p>
+    <dl class="specs"><div><dt>구분</dt><dd>공통수학2 · 미적분Ⅰ 주제탐구</dd></div><div><dt>격자</dt><dd>한 변 0.5 m, 9,688칸</dd></div><div><dt>모델</dt><dd>속도-밀도 · 오일러 근사</dd></div><div><dt>경로</dt><dd>다익스트라 · ESO</dd></div></dl>
+    
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -62,40 +66,40 @@
         <li><a href="#results">결과</a></li>
         <li><a href="#limits">한계와 피드백</a></li>
         <li><a href="#next">다음 단계</a></li>
-        <li><a href="#media">사진 · 영상</a></li>
+        <li><a href="#media">그림 · 사진</a></li>
         <li><a href="#docs">문서</a></li>
       </ol>
     </nav>
     <div>
       <section class="sec" id="question" aria-labelledby="h-question">
         <div class="sec-head"><span class="label">01</span><h2 id="h-question">탐구 질문</h2></div>
-        <div class="sec-body prose"><p class="question">쉬는 시간 안에 다음 교실에 도착하지 못할 확률은 출발 위치와 경로에 따라 얼마나 다른가?</p></div>
+        <div class="sec-body prose"><p class="question">쉬는 시간 안에 교실을 옮기면서 물 마시기, 화장실 같은 일도 해야 한다. 실제로 늦을 확률은 얼마이고, 무엇이 그 확률을 키우는가?</p></div>
       </section>
       <section class="sec" id="method" aria-labelledby="h-method">
         <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
-        <div class="sec-body prose"><ol class="steps"><li>학교 건물 네 곳을 좌표평면 위에 놓고 도형의 방정식으로 통로를 표현했다.</li><li>다익스트라 알고리즘으로 최단 경로를 찾았다.</li><li>몬테카를로 시뮬레이션으로 이동 시간의 분포를 구했다.</li><li>실제 지각 여부를 관측할 때마다 베타-이항 모델로 확률을 갱신했다.</li><li>HTML로 인터랙티브 지도를 구현하고 보고서를 썼다.</li></ol></div>
+        <div class="sec-body prose"><ol class="steps"><li><div>세 건물 11개 층을 한 변 0.5 m 정사각형 9,688칸으로 나누고, 계단 7곳과 연결 통로 3곳으로 이었다. 복도 길이와 폭은 직접 쟀다.</div></li><li><div>이동 시간은 다익스트라 알고리즘으로 초 단위까지 구했다.</div></li><li><div>복도가 붐빌 때는 밀도가 커질수록 걷는 속도가 줄어드는 Greenshields 모델 \( v(\rho) = v_0\left(1 - \dfrac{\rho}{\rho_{\max}}\right) \) 을 쓰고, 구간 인원의 변화율로 미분방정식을 세워 오일러 근사로 풀었다.</div></li><li><div>기계공학의 구조 최적화 기법 ESO를 가져와, 응력 대신 '그 칸을 지날 때 걸리는 시간'을 기준으로 느린 칸을 지워 가며 경로를 찾았다.</div></li><li><div>준비 활동 네 가지는 하거나 안 하는 베르누이 시행으로 보아 16가지 경우의 확률을 모두 더했다. 지각 확률은 여유 시간 \(s\)의 함수 \(G(s)\)로 나타냈다.</div></li></ol></div>
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><ul><li>지각 확률을 지도 위에서 바로 확인할 수 있는 웹 도구를 완성했다.</li><li>3D 실내 대피 문제로 확장하는 내용을 보고서에 담았다.</li></ul></div>
+        <div class="sec-body prose"><ul><li>가장 먼 이동도 약 3.1분이라 쉬는 시간이 10분이면 지각 확률은 0 %다. 쉬는 시간이 줄어들 때 문제가 생긴다.</li><li>쉬는 시간 7분에 0.9 %, 5분에 12.4 %, 3분에 53.9 %. 평균변화율이 −5.7에서 −20.8 %p/분으로 가팔라졌다.</li><li>밀도 \(\rho \approx 3.50\) 명/㎡에서 ESO가 남기는 경로가 직진에서 우회로 바뀌었고, 식으로 구한 값과 1 % 이내로 일치했다.</li><li><strong>지각은 복도의 병목보다 머무르는 시간이 좌우했다.</strong> 화장실 대기(+18.9 %p), 수업이 1분 늦게 끝남(+12.1 %p)의 영향이 컸고, 걷는 속도나 우회 경로는 1 %p 이하였다.</li><li>학생이 바꿀 수 있는 것만 바꿔도 지각 확률이 32.1 %에서 3.0 %로 줄었다.</li></ul></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
-        <div class="sec-body prose"><div class="ph">한계와 받은 피드백을 적을 자리</div></div>
+        <div class="sec-body prose"><ul><li>준비 활동의 확률과 시간, 학급당 인원은 가정값이고 최대 밀도는 문헌값이라, 결론이 가정에 좌우된다.</li><li>계단 시간은 한 사람이 한 번 잰 값이다. 마주 오는 흐름은 다루지 못했다.</li></ul></div>
       </section>
       <section class="sec" id="next" aria-labelledby="h-next">
         <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
-        <div class="sec-body prose"><ul><li>층 구조를 넣은 3D 지도로 확장(학교 도면 필요)</li><li>이 보고서를 미적분Ⅰ 수행평가로 고쳐 쓰기</li></ul></div>
+        <div class="sec-body prose"><div class="ph">이어서 할 일을 적을 자리</div></div>
       </section>
       <section class="sec" id="media" aria-labelledby="h-media">
-        <div class="sec-head"><span class="label">06</span><h2 id="h-media">사진 · 영상</h2></div>
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 사진</h2></div>
         <div class="sec-body prose"><div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div></div>
       </section>
       <section class="sec" id="docs" aria-labelledby="h-docs">
         <div class="sec-head"><span class="label">07</span><h2 id="h-docs">문서</h2></div>
         <div class="sec-body prose"><div class="ph">보고서 PDF, 발표 자료, 코드를 내려받게 할 자리</div></div>
       </section>
-      <nav class="pn" aria-label="같은 과목의 다른 탐구"><span></span><a class="nx" href="../asset-optimization/"><span class="label">다음 →</span><b>베버-페히너 법칙으로 본 자산 관리 최적화</b></a></nav>
+      <nav class="pn" aria-label="같은 과목의 다른 탐구"><span></span><a class="nx" href="../tendon-capstan/"><span class="label">다음 →</span><b>로봇 손가락의 줄은 관절마다 힘을 얼마나 잃을까</b></a></nav>
     </div>
   </div>
 </main>

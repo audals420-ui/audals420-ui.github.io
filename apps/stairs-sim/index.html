@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+  *{margin:0;box-sizing:border-box;}
+  #wrap{position:relative;width:100%;height:100vh;min-height:620px;overflow:hidden;font-family:-apple-system,'Segoe UI',sans-serif;background:#0e1116;}
+  #wrap canvas{display:block;}
+  #hud{position:absolute;top:12px;left:12px;color:#e6ebf2;background:rgba(16,20,28,.74);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:13px 15px;width:240px;pointer-events:none;z-index:3;}
+  #hud .title{font-weight:700;font-size:13.5px;margin-bottom:5px;color:#fff;}
+  #hud .phase{font-size:12px;color:#4fd1c5;margin-bottom:9px;min-height:15px;font-weight:600;}
+  #hud .row{display:flex;justify-content:space-between;font-size:12px;margin:4px 0;color:#aeb7c4;}
+  #hud .row b{color:#fff;font-weight:600;}
+  #gpanel{position:absolute;top:12px;right:12px;width:322px;background:rgba(16,20,28,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;z-index:3;}
+  #gtabs{display:flex;gap:4px;margin-bottom:6px;}
+  #gtabs button{flex:1;background:#2b3650;color:#8b94a3;border:none;border-radius:6px;padding:4px 0;font-size:10.5px;cursor:pointer;font-weight:600;}
+  #gtabs button.on{background:#3a6ee0;color:#fff;}
+  #graph{width:100%;height:150px;display:block;}
+  #res{margin-top:8px;font-size:11px;color:#aeb7c4;border-top:1px solid rgba(255,255,255,.1);padding-top:8px;}
+  #res .rl{margin:3px 0;} #res .rl b{color:#fff;} #res .rl span{color:#7e8794;font-size:10px;}
+  #res .rr{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:11px;}
+  #res .rr i{width:9px;height:3px;border-radius:2px;display:inline-block;flex:0 0 auto;}
+  #res .rr .pk{color:#cdd5e0;margin-left:auto;} #res .dg{color:#ff5555;font-weight:700;} #res .wn{color:#ffd23e;font-weight:700;}
+  #res .hint2{color:#8b94a3;font-size:9.5px;margin-top:6px;line-height:1.5;}
+  #bioInfo{display:none;position:absolute;bottom:15px;right:15px;width:250px;background:rgba(20,25,35,.88);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:13px;font-size:11px;color:#aeb7c4;line-height:1.7;z-index:9;backdrop-filter:blur(4px);pointer-events:none;}
+  #bioInfo b{color:#fff;} #bioInfo i{color:#8b94a3;font-size:9.5px;}
+  #ctrl{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center;background:rgba(16,20,28,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;color:#e6ebf2;font-size:12px;max-width:96%;z-index:3;}
+  #ctrl .lbl{font-size:9.5px;color:#7e8794;}
+  #ctrl .mbtns,#ctrl .lbtns,#ctrl .rowb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;}
+  #ctrl button{background:#2b3650;color:#fff;border:none;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer;font-weight:600;}
+  #ctrl button:hover{background:#3a4a6e;} #ctrl button.on{background:#3a6ee0;}
+  #ctrl .mbtns button.on{background:#e0683a;} #ctrl .lbtns button.on{background:#1f9b8e;}
+  #ctrl .rowb label{display:flex;align-items:center;gap:3px;} #ctrl .rowb label b{color:#fff;font-size:11px;min-width:34px;text-align:right;font-weight:700;}
+  @media(max-width:820px){#gpanel{width:240px;} #graph{height:130px;} #hud{width:182px;font-size:11px;}}
+</style>
+
+<div id="wrap">
+  <div id="hud">
+    <div class="title" id="mname">손잡이+바닥받침</div>
+    <div class="phase" id="phase">출발 준비</div>
+    <div class="row"><span>올라간 높이</span><b id="h">0.00 m</b></div>
+    <div class="row" title="L5/S1 순 반력 모멘트 (Newton–Euler 역동역학) · 신전｜측면굴곡｜비틀림"><span>척추 모멘트</span><b id="tau">0 N·m</b></div>
+    <div class="row" title="L5/S1 압박력 (NIOSH 주의 3400N / 위험 6400N)"><span>척추 압박력 C</span><b id="compC">0 N</b></div>
+    <div class="row" title="대퇴사두근 추정 힘 (≈3.87 BW)"><span>사두근 부하</span><b id="quadF">0 N</b></div>
+    <div class="row" title="정규화 대사 소모율 (τ^1.64 비례)"><span>대사 소모율 E</span><b id="metab">0 W</b></div>
+    <div class="row"><span>몸이 받는 짐</span><b id="load">0 kg</b></div>
+    <div class="row"><span>다리-짐 충돌력</span><b id="colF">0 N</b></div>
+    <div class="row"><span>무게중심 전방쏠림</span><b id="com">0 cm</b></div>
+    <div class="row"><span>무게중심 높이</span><b id="comh">0.00 m</b></div>
+    <div class="row"><span>노트북 흔들림</span><b id="sw">0°</b></div>
+  </div>
+  <div id="gpanel">
+    <div id="gtabs"><button id="btnGC" class="on">척추 압박력 C</button><button id="btnGE">대사 소모율 E</button></div>
+    <canvas id="graph"></canvas>
+    <div id="res"></div>
+  </div>
+  <div id="ctrl">
+    <div class="lbl">캐리어 자세</div><div class="mbtns" id="mbtns"></div>
+    <div class="lbl">백팩 위치</div><div class="lbtns" id="lbtns"></div>
+    <div class="rowb">
+      <button id="play">⏸</button><button id="restart">↻</button>
+      <button id="tj" class="on">관절</button><button id="tc" class="on">무게중심</button>
+      <label>속도 <input type="range" id="speed" min="0.3" max="2.5" step="0.1" value="1"></label>
+    </div>
+    <div class="rowb">
+      <label title="신체 중심에서 짐을 더 멀리 떨어뜨림">짐 이격 <input type="range" id="distAdj" min="0" max="0.30" step="0.01" value="0"><b id="val_distAdj">0.00 m</b></label>
+      <label>등 백팩 <input type="range" id="bpW" min="0" max="15" step="1" value="5"><b id="val_bpW">5 kg</b></label>
+      <label>캐리어 <input type="range" id="scW" min="5" max="40" step="1" value="20"><b id="val_scW">20 kg</b></label>
+      <label>보조 가방 <input type="range" id="lapW" min="0" max="15" step="1" value="3"><b id="val_lapW">3 kg</b></label>
+    </div>
+  </div>
+</div>
+<div id="bioInfo">
+  <b>생체역학 기준 (NIOSH·문헌)</b>
+  • L5/S1 압박력: 주의 <b>3,400 N</b> / 위험 <b>6,400 N</b><br>
+  • 기립근 모멘트 팔 d ≈ 5 cm<br>
+  • 사두근 피크 ≈ 3.87 BW<br>
+  • 인체 질량비: 상체 68% / 하체 32%<br>
+  <i>* 클릭으로 표시/숨김</i>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  if (typeof THREE === 'undefined') { document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>'); }
+</script>
+<script>
+  if (typeof THREE === 'undefined') { document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>'); }
+</script>
+<script>
+window.addEventListener('error', function(e) {
+  const errDiv = document.createElement('div');
+  errDiv.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(220,50,50,0.9);color:#fff;padding:20px;border-radius:10px;z-index:9999;max-width:80%;word-wrap:break-word;font-family:sans-serif;';
+  errDiv.innerHTML = '<b>시스템 오류 발생:</b><br>' + e.message + '<br><span style="font-size:12px;opacity:0.8">' + e.filename + ':' + e.lineno + '</span>';
+  document.body.appendChild(errDiv);
+});
+if (typeof THREE === 'undefined') {
+  throw new Error("3D 엔진(THREE.js) 로딩에 실패했습니다. 사내 보안망이나 광고 차단기가 외부 스크립트(CDN)를 차단하고 있는지 확인해주세요.");
+}
+const wrap=document.getElementById('wrap');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0e1116); scene.fog=new THREE.Fog(0x0e1116,12,26);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
+scene.add(new THREE.HemisphereLight(0xbcd0ff,0x202428,0.7));
+const sun=new THREE.DirectionalLight(0xffffff,1.0);
+sun.position.set(4,8,6); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-6; sun.shadow.camera.right=6; sun.shadow.camera.top=8; sun.shadow.camera.bottom=-2;
+sun.shadow.camera.near=1; sun.shadow.camera.far=25; scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x1a2030,roughness:1}));
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const G=9.8;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+
+const TREAD=0.30,RISER=0.30;
+const stairMat=new THREE.MeshStandardMaterial({color:0x6b7689,roughness:0.9});
+const edgeMat=new THREE.MeshStandardMaterial({color:0x8b97ab,roughness:0.8});
+function addStep(cx,topY,depthX,cz,widthZ){
+  const g=new THREE.Mesh(new THREE.BoxGeometry(depthX,topY,widthZ),stairMat);
+  g.position.set(cx,topY/2,cz); g.castShadow=true; g.receiveShadow=true; scene.add(g);
+  const e=new THREE.Mesh(new THREE.BoxGeometry(depthX,0.015,widthZ),edgeMat); e.position.set(cx,topY+0.008,cz); scene.add(e);
+}
+for(let k=1;k<=6;k++) addStep((k-0.5)*TREAD,k*RISER,TREAD,0.0,1.0);
+const landing=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.8,1.7),stairMat); landing.position.set(2.25,0.9,0.4); landing.castShadow=true; landing.receiveShadow=true; scene.add(landing);
+for(let j=1;j<=6;j++) addStep(1.8-(j-0.5)*TREAD,1.8+j*RISER,TREAD,0.8,1.0);
+const top2=new THREE.Mesh(new THREE.BoxGeometry(1.2,3.6,1.0),stairMat); top2.position.set(-0.3,1.8,0.8); top2.castShadow=true; top2.receiveShadow=true; scene.add(top2);
+
+const dummy=()=>new THREE.MeshStandardMaterial({color:0xf0c800,roughness:0.5,transparent:true,opacity:0.65});
+const skin=dummy(), shirt=dummy(), pants=dummy();
+const shoe=new THREE.MeshStandardMaterial({color:0x111111,roughness:0.8,transparent:true,opacity:0.85});
+const jointMat=new THREE.MeshStandardMaterial({color:0x222222,roughness:0.4,transparent:true,opacity:0.85});
+const comMat=new THREE.MeshBasicMaterial({color:0x111111});
+const joints=[];
+function addJoint(parent,x,y,z,r=0.032){const s=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),jointMat); s.position.set(x,y,z); parent.add(s); joints.push(s); return s;}
+function makeBone(len,rad,mat){
+  const g=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad*0.85,len,12),mat.clone()); m.position.y=-len/2; m.castShadow=true; g.add(m);
+  const cm=new THREE.Mesh(new THREE.SphereGeometry(rad*0.35,8,8),comMat); cm.position.set(rad*0.85,-len*0.43,0); g.add(cm);
+  const end=new THREE.Group(); end.position.y=-len; g.add(end); g.userData.end=end; return g;
+}
+const L1=0.45,L2=0.43,HIPW=0.10,STANDHIP=0.80,ANKLE=0.07;
+const root=new THREE.Group(); scene.add(root);
+function makeLeg(side){const hip=new THREE.Group(); hip.position.set(0,0,side*HIPW); addJoint(hip,0,0,0,0.042);
+  const thigh=makeBone(L1,0.09,pants), shin=makeBone(L2,0.07,pants); thigh.userData.end.add(shin); addJoint(thigh.userData.end,0,0,0,0.04);
+  const foot=new THREE.Group(); const fm=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.06,0.10),shoe.clone()); fm.position.set(0.05,-0.03,0); fm.castShadow=true; foot.add(fm);
+  shin.userData.end.add(foot); addJoint(shin.userData.end,0,0,0,0.036); hip.add(thigh); root.add(hip); return {thigh,shin,foot};}
+const legL=makeLeg(+1), legR=makeLeg(-1);
+const upper=new THREE.Group(); root.add(upper);
+const LEAN=0.12; upper.rotation.z=-LEAN; let baseLeanZ=-LEAN, leanFwd=0, leanLat=0;
+const pelvisM=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.18,0.28),pants.clone()); pelvisM.castShadow=true; upper.add(pelvisM);
+const torso=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.50,0.20),shirt.clone()); torso.position.y=0.25; torso.castShadow=true; upper.add(torso);
+const tCom=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8),comMat); tCom.position.z=0.10; torso.add(tCom);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.07,10),skin.clone()); neck.position.y=0.535; upper.add(neck);
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.11,20,16),skin.clone()); head.position.y=0.67; head.castShadow=true; upper.add(head);
+addJoint(upper,0,0.50,0,0.042);
+function makeArm(side){const sh=new THREE.Group(); sh.position.set(0,0.50,side*0.17); addJoint(sh,0,0,0,0.038);
+  const up=makeBone(0.30,0.055,shirt), fo=makeBone(0.26,0.05,skin); up.userData.end.add(fo); addJoint(up.userData.end,0,0,0,0.034);
+  const hand=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.10,0.05),skin.clone()); hand.position.y=-0.05; hand.castShadow=true; fo.userData.end.add(hand); addJoint(fo.userData.end,0,0,0,0.032);
+  sh.add(up); upper.add(sh); return {sh,up,fo,hand};}
+const armL=makeArm(+1), armR=makeArm(-1);
+
+function stretchBone(bone, baseLen, stretch) {
+  bone.children[0].scale.y = stretch;
+  bone.children[0].position.y = -(baseLen/2) * stretch;
+  bone.children[1].position.y = -(baseLen*0.43) * stretch;
+  bone.userData.end.position.y = -baseLen * stretch;
+}
+
+const navel=new THREE.Object3D(); navel.position.set(0,-0.04,0); upper.add(navel);
+const spineO=new THREE.Object3D(); spineO.position.set(-0.04,0.05,0); upper.add(spineO);
+
+const boxMat=new THREE.MeshStandardMaterial({color:0xd9dee5,roughness:0.5});
+const poleMat=new THREE.MeshStandardMaterial({color:0xcfd4da,metalness:0.6,roughness:0.3});
+const gripMat=new THREE.MeshStandardMaterial({color:0xe8b9c4,roughness:0.5});
+let scPivot, scSwing, sc, carrierBody, handleGroup, lapPivot, lapSwing, laptop, backpack, grip, items=[], wobbles=[], lapWob, SC_HALF=0.11;
+function makeItems(){
+  const bpMat=new THREE.MeshStandardMaterial({color:0x2b3650,roughness:0.8});
+  backpack=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.45,0.28), bpMat);
+  backpack.position.set(-0.16,0.20,0); backpack.castShadow=true; upper.add(backpack);
+
+  scPivot=new THREE.Group(); scPivot.position.set(0.30,-0.50,0); root.add(scPivot);
+  scSwing=new THREE.Group(); scPivot.add(scSwing);
+  carrierBody=new THREE.Group(); scSwing.add(carrierBody);   // 캐리어 본체 — 피벗에서 offsetY만큼 이동시켜 회전 기준점을 바꿈
+  sc=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.50,0.35), boxMat);
+  sc.position.set(0,0,0); sc.castShadow=true; carrierBody.add(sc);
+
+  handleGroup=new THREE.Group(); carrierBody.add(handleGroup);   // 신축 손잡이 — 손잡이로 들 때만 펼쳐 보임
+  [-0.12,0.12].forEach(z=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.30,10),poleMat); p.position.set(0,0.40,z); p.castShadow=true; handleGroup.add(p);});
+  grip=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.28,12),gripMat); grip.rotation.x=Math.PI/2; grip.position.set(0,0.55,0); grip.castShadow=true; handleGroup.add(grip);
+
+  lapPivot=new THREE.Group(); lapPivot.position.set(0.20,0.10,0); upper.add(lapPivot);
+  lapSwing=new THREE.Group(); lapPivot.add(lapSwing);
+  laptop=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.40,0.25), boxMat.clone()); laptop.material.color.setHex(0x111111);
+  laptop.position.set(0,-0.15,0); laptop.castShadow=true; lapSwing.add(laptop);
+
+  wobbles=[
+    {pivot:scPivot,swing:scSwing,L:0.30,zeta:0.55,gain:0.5,max:0.18,aF:0,vF:0,aL:0,vL:0,prev:new THREE.Vector3(),prev2:new THREE.Vector3(),init:false},
+    {pivot:lapPivot,swing:lapSwing,L:0.20,zeta:0.09,gain:1.7,max:0.45,aF:0,vF:0,aL:0,vL:0,prev:new THREE.Vector3(),prev2:new THREE.Vector3(),init:false}
+  ];
+  lapWob=wobbles[1];
+
+  items = [
+    {obj: scSwing, mesh: sc, hx: 0.11, hy: 0.25, hz: 0.175, rot: scSwing, wob: wobbles[0]},
+    {obj: lapSwing, mesh: laptop, hx: 0.075, hy: 0.20, hz: 0.125, rot: lapSwing, wob: wobbles[1]},
+    {obj: scSwing, mesh: grip, hx: 0.016, hy: 0.016, hz: 0.14, rot: scSwing, wob: wobbles[0]}
+  ];
+}
+makeItems();
+
+const bodyCOM=new THREE.Mesh(new THREE.SphereGeometry(0.05,16,12),new THREE.MeshStandardMaterial({color:0x35c2ff,emissive:0x0a3a55,roughness:0.4}));
+const totalCOM=new THREE.Mesh(new THREE.SphereGeometry(0.065,16,12),new THREE.MeshStandardMaterial({color:0xffd23e,emissive:0x6a5200,roughness:0.4}));
+const comLine=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,1,8),new THREE.MeshBasicMaterial({color:0xffd23e,transparent:true,opacity:0.5}));
+scene.add(bodyCOM,totalCOM,comLine); const comObjs=[bodyCOM,totalCOM,comLine];
+let joltK=1.0;
+const _p=new THREE.Vector3();
+function updateWob(w,f,dt){
+  w.pivot.getWorldPosition(_p);
+  if(!w.init){w.prev.copy(_p); w.prev2.copy(_p); w.init=true;}
+  let aX=clamp((_p.x-2*w.prev.x+w.prev2.x)/(dt*dt),-40,40), aZ=clamp((_p.z-2*w.prev.z+w.prev2.z)/(dt*dt),-40,40);
+  w.prev2.copy(w.prev); w.prev.copy(_p);
+  const aFwd=aX*Math.cos(f)+aZ*(-Math.sin(f)), aLat=aX*Math.sin(f)+aZ*Math.cos(f);
+  const om2=G/w.L, cc=2*w.zeta*Math.sqrt(om2), sub=4, h=dt/sub;
+  for(let i=0;i<sub;i++){w.vF+=(-om2*Math.sin(w.aF)-cc*w.vF-joltK*w.gain*aFwd/w.L)*h; w.aF+=w.vF*h; w.vL+=(-om2*Math.sin(w.aL)-cc*w.vL-joltK*w.gain*aLat/w.L)*h; w.aL+=w.vL*h;}
+  w.vF=clamp(w.vF,-6,6); w.vL=clamp(w.vL,-6,6);
+  w.aF=clamp(w.aF,-w.max,w.max); w.aL=clamp(w.aL,-w.max,w.max); w.swing.rotation.z=w.aF; w.swing.rotation.x=w.aL;
+}
+function resetWob(){wobbles.forEach(w=>{w.aF=w.vF=w.aL=w.vL=0; w.init=false;});}
+
+const LAPPLACE={
+  front:{parent:()=>upper,ppos:[-0.10,0.42,0],mpos:[0,0,0],L:0.15,zeta:0.30,gain:0.40,max:0.10,name:'양어깨'},
+  hand:{parent:()=>upper,ppos:[0,-0.05,0.28],mpos:[0,-0.15,0],L:0.20,zeta:0.2,gain:1.2,max:0.3,name:'한손 잡기'},
+  carrier:{parent:()=>scSwing,ppos:[0.12,0.40,0],mpos:[0,0,0],L:0.05,zeta:0.8,gain:0.2,max:0.05,name:'손잡이 끼우기'},
+};
+let lapPlace='carrier';
+function setLaptopPlacement(k){
+  lapPlace=k; const P=LAPPLACE[k]; P.parent().add(lapPivot);
+  lapPivot.position.set(P.ppos[0],P.ppos[1],P.ppos[2]); lapPivot.rotation.set(0,0,0);
+  laptop.position.set(P.mpos[0],P.mpos[1],P.mpos[2]);
+  lapWob.L=P.L; lapWob.zeta=P.zeta; lapWob.gain=P.gain; lapWob.max=P.max; lapWob.init=false; lapWob.aF=lapWob.vF=lapWob.aL=lapWob.vL=0;
+}
+
+const METHODS={
+  chest:{name:'두 손 가슴 안기',crouch:0.02,baseW:0.12,cadence:1.1,lift:0.13,loadFrac:1.0,jolt:1.0,
+    set:(c,d)=>{scPivot.position.set(0.29+d,0.22,0); scPivot.rotation.set(0,0,0);
+      carrierBody.position.y=0; wobbles[0].L=0.18; handleGroup.visible=false;   // 가슴 앞면 바깥에 밀착(관통 방지)
+      baseLeanZ=-LEAN-0.08-(1-c)*0.08;}},
+  handle:{name:'손잡이 잡고 들기',crouch:0.02,baseW:0.12,cadence:1.1,lift:0.12,loadFrac:1.0,jolt:0.8,
+    set:(c,d)=>{scPivot.position.set(0.10+d,0.05,-0.20); scPivot.rotation.set(0,0,0);
+      carrierBody.position.y=-0.30; wobbles[0].L=0.30; handleGroup.visible=true;   // 계단을 뚫지 않게 옆구리 높이로 들어올림
+      baseLeanZ=-LEAN-(1-c)*0.05;}},
+  bottom:{name:'바닥 받쳐 들기',crouch:0.04,baseW:0.14,cadence:1.15,lift:0.11,loadFrac:1.0,jolt:1.2,
+    set:(c,d)=>{scPivot.position.set(0.26+d,-0.02,0); scPivot.rotation.set(0,0,0);
+      carrierBody.position.y=0.25; wobbles[0].L=0.30; handleGroup.visible=false;   // 바닥을 받쳐 위로 얹음(손잡이 접힘)
+      baseLeanZ=-LEAN-(1-c)*0.15;}},
+};
+let methodKey='handle';
+const COL={'chest-front':'#7fe7a6','chest-hand':'#4fd1c5','chest-carrier':'#25857b','handle-front':'#6db3ff','handle-hand':'#3d83df','handle-carrier':'#1c5399','bottom-front':'#ffb454','bottom-hand':'#e08822','bottom-carrier':'#99560a'};
+const KEYS=Object.keys(COL);
+const SHORT={chest:'가슴안기',handle:'손잡이',bottom:'바닥받침'};
+const labelOf=k=>{const[m,l]=k.split('-');return SHORT[m]+'+'+LAPPLACE[l].name;};
+
+function center(k){if(k<=0)return{x:0,y:0,z:0}; if(k<=6)return{x:(k-0.5)*TREAD,y:k*RISER,z:0}; const j=k-6; return{x:1.8-(j-0.5)*TREAD,y:1.8+j*RISER,z:0.8};}
+const base2={x:1.8,y:1.8,z:0.8};
+const moves=[]; moves.push({type:'stand',c:center(0),facing:0,dur:0.8});
+for(let k=1;k<=6;k++) moves.push({type:'step',from:center(k-1),to:center(k),k,facing:0,dur:0.85});
+moves.push({type:'turn',from:center(6),to:base2,dur:3.0});
+for(let k=7;k<=12;k++) moves.push({type:'step',from:(k===7?base2:center(k-1)),to:center(k),k,facing:Math.PI,dur:0.85});
+moves.push({type:'finish',c:center(12),facing:Math.PI,dur:1.5});
+const PT={stand:'출발 준비',s1:'계단 (1/2) · 1층→회전참',turn:'회전참: 짐 내려놓고 180° 회전',s2:'계단 (2/2) · 회전참→2층',finish:'도착 — 2층 🎉'};
+let hipH=STANDHIP, baseW=HIPW, footLift=0.14, cadence=1.0, crouchSm=0, ankleAdj=0, lastOff=0;
+let prevPelvisY=STANDHIP, prevVY=0, smoothAY=0;
+function footWorld(c,f,side,arc){const lx=Math.sin(f),lz=Math.cos(f);return{x:c.x+lx*(side*baseW),y:c.y+ANKLE+arc,z:c.z+lz*(side*baseW)};}
+function legIK(fx,fy){
+  let d=Math.hypot(fx,fy); const maxd=L1+L2-0.005;
+  let stretch = 1; if(d>maxd){ stretch = d/maxd; const s=maxd/d; fx*=s; fy*=s; d=maxd; }
+  const beta=Math.atan2(fy,fx); const g=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));
+  const d1=beta+g,d2=beta-g, delta=(Math.cos(d1)>Math.cos(d2))?d1:d2; const th1=Math.atan2(Math.cos(delta),-Math.sin(delta));
+  const kx=L1*Math.cos(delta),ky=L1*Math.sin(delta); const eps=Math.atan2(fy-ky,fx-kx); const psi=Math.atan2(Math.cos(eps),-Math.sin(eps));
+  return {th1, th2:psi-th1, stretch};
+}
+function effDur(m){return m.dur*(m.type==='step'?cadence:1);}
+function findMove(t){let acc=0; for(const m of moves){const d=effDur(m); if(t<acc+d)return{m,p:(t-acc)/d}; acc+=d;} return{m:moves[moves.length-1],p:1};}
+function totalEff(){return moves.reduce((s,m)=>s+effDur(m),0);}
+function applyMove(m,p){
+  let pelvis,facing,fL,fR,carry=1; const lead=m.k?((m.k%2===1)?+1:-1):+1;
+  if(m.type==='stand'||m.type==='finish'){facing=m.facing; pelvis={x:m.c.x,y:m.c.y+ANKLE+hipH,z:m.c.z}; fL=footWorld(m.c,facing,+1,0); fR=footWorld(m.c,facing,-1,0);}
+  else if(m.type==='turn'){facing=lerp(0,Math.PI,smooth(clamp((p-0.25)/0.5,0,1)));
+    carry=(p<0.30)?lerp(1,0,smooth(p/0.30)):(p<0.70)?0:lerp(0,1,smooth((p-0.70)/0.30));
+    const c={x:lerp(m.from.x,m.to.x,smooth(p)),y:lerp(m.from.y,m.to.y,smooth(p)),z:lerp(m.from.z,m.to.z,smooth(p))};
+    pelvis={x:c.x,y:c.y+ANKLE+hipH,z:c.z}; fL=footWorld(c,facing,+1,0); fR=footWorld(c,facing,-1,0);}
+  else{facing=m.facing; const ex=lerp(m.from.x,m.to.x,smooth(p)),ez=lerp(m.from.z,m.to.z,smooth(p));
+    const ey=(p<0.5)?m.from.y:lerp(m.from.y,m.to.y,smooth((p-0.5)/0.5)); pelvis={x:ex,y:ey+ANKLE+hipH,z:ez};
+    let leadC,trailC,lArc=0,tArc=0;
+    if(p<0.5){const lp=smooth(p/0.5); leadC={x:lerp(m.from.x,m.to.x,lp),y:lerp(m.from.y,m.to.y,lp),z:lerp(m.from.z,m.to.z,lp)}; lArc=footLift*Math.sin(Math.PI*(p/0.5)); trailC=m.from;}
+    else{leadC=m.to; const tp=smooth((p-0.5)/0.5); trailC={x:lerp(m.from.x,m.to.x,tp),y:lerp(m.from.y,m.to.y,tp),z:lerp(m.from.z,m.to.z,tp)}; tArc=footLift*Math.sin(Math.PI*((p-0.5)/0.5));}
+    const wLead=footWorld(leadC,facing,lead,lArc),wTrail=footWorld(trailC,facing,-lead,tArc);
+    if(lead>0){fR=wLead; fL=wTrail;} else {fL=wLead; fR=wTrail;}}
+  return{pelvis,facing,fL,fR,carry};
+}
+function poseTo(st,distAdj){
+  root.position.set(st.pelvis.x,st.pelvis.y,st.pelvis.z); root.rotation.y=st.facing;
+  METHODS[methodKey].set(st.carry, distAdj);
+  upper.rotation.z=baseLeanZ+leanFwd; upper.rotation.x=leanLat;
+  const f=st.facing;
+  function ik(leg,fw){const dx=fw.x-st.pelvis.x,dy=fw.y-st.pelvis.y,dz=fw.z-st.pelvis.z; const lx=Math.cos(f)*dx-Math.sin(f)*dz;
+    const {th1,th2,stretch}=legIK(lx,dy); leg.thigh.rotation.z=th1; leg.shin.rotation.z=th2; leg.foot.rotation.z=-(th1+th2)+ankleAdj;
+    stretchBone(leg.thigh, L1, stretch); stretchBone(leg.shin, L2, stretch);}
+  ik(legL,st.fL); ik(legR,st.fR);
+}
+
+const BINS=120, HMAX=3.6, CMAX=7000, EMAX=1200, ACT=3400, MAXC=6400;
+const traces={}; KEYS.forEach(k=>traces[k]={curve:new Array(BINS).fill(null),curveE:new Array(BINS).fill(null),peakC:0,intRun:0,intDone:0});
+const WGRAV=Math.round((20+5)*G*3.6);
+const gcan=document.getElementById('graph'), gx=gcan.getContext('2d');
+let graphMode='C';
+function drawGraph(curK,curH,curC,curE){
+  const dpr=Math.min(window.devicePixelRatio,2), W=gcan.clientWidth, H=gcan.clientHeight;
+  if(gcan.width!==Math.round(W*dpr)){gcan.width=Math.round(W*dpr); gcan.height=Math.round(H*dpr);}
+  gx.setTransform(dpr,0,0,dpr,0,0); gx.clearRect(0,0,W,H);
+  const padL=36,padB=16,padT=16,padR=8, pw=W-padL-padR, ph=H-padT-padB;
+
+  if(graphMode==='C'){
+    const X=h=>padL+(h/HMAX)*pw, Y=c=>padT+ph-(clamp(c,0,CMAX)/CMAX)*ph;
+    gx.fillStyle='#aeb7c4'; gx.font='9px sans-serif'; gx.fillText('척추 압박력 C (N) vs 높이 (m)',padL,10);
+    gx.strokeStyle='rgba(255,255,255,.1)'; gx.lineWidth=1; gx.fillStyle='#8b94a3';
+    for(let c=0;c<=7000;c+=1000){const y=Y(c); gx.beginPath();gx.moveTo(padL,y);gx.lineTo(W-padR,y);gx.stroke(); gx.fillText((c/1000)+'k',2,y+3);}
+    for(let h=0;h<=3.6;h+=0.9){gx.fillText(h.toFixed(1),X(h)-5,H-4);}
+    gx.strokeStyle='#ffd23e'; gx.setLineDash([4,3]); gx.beginPath(); gx.moveTo(padL,Y(ACT)); gx.lineTo(W-padR,Y(ACT)); gx.stroke();
+    gx.fillStyle='#ffd23e'; gx.fillText('3400 주의',W-padR-50,Y(ACT)-3);
+    gx.strokeStyle='#ff4d4d'; gx.beginPath(); gx.moveTo(padL,Y(MAXC)); gx.lineTo(W-padR,Y(MAXC)); gx.stroke(); gx.setLineDash([]);
+    gx.fillStyle='#ff6b6b'; gx.fillText('6400 위험',W-padR-50,Y(MAXC)-3);
+    const activeKey=curK+'-'+lapPlace;
+    KEYS.forEach(k=>{const tr=traces[k]; gx.strokeStyle=COL[k]; gx.lineWidth=k===activeKey?2.4:1.2; gx.globalAlpha=k===activeKey?1:0.3; gx.beginPath(); let s=false;
+      for(let b=0;b<BINS;b++){const v=tr.curve[b]; if(v==null)continue; const x=X((b+0.5)/BINS*HMAX),y=Y(v); if(!s){gx.moveTo(x,y);s=true;}else gx.lineTo(x,y);} gx.stroke();}); gx.globalAlpha=1;
+    if(curC!=null){gx.fillStyle=COL[activeKey]; gx.beginPath(); gx.arc(X(curH),Y(curC),3.5,0,7); gx.fill();}
+  } else {
+    const X=h=>padL+(h/HMAX)*pw, Y=e=>padT+ph-(clamp(e,0,EMAX)/EMAX)*ph;
+    gx.fillStyle='#aeb7c4'; gx.font='9px sans-serif'; gx.fillText('대사 소모율 E (W) vs 높이 (m)',padL,10);
+    gx.strokeStyle='rgba(255,255,255,.1)'; gx.lineWidth=1; gx.fillStyle='#8b94a3';
+    for(let e=0;e<=1200;e+=300){const y=Y(e); gx.beginPath();gx.moveTo(padL,y);gx.lineTo(W-padR,y);gx.stroke(); gx.fillText(e,2,y+3);}
+    for(let h=0;h<=3.6;h+=0.9){gx.fillText(h.toFixed(1),X(h)-5,H-4);}
+    const activeKey=curK+'-'+lapPlace;
+    KEYS.forEach(k=>{const tr=traces[k]; gx.strokeStyle=COL[k]; gx.lineWidth=k===activeKey?2.4:1.2; gx.globalAlpha=k===activeKey?1:0.3; gx.beginPath(); let s=false;
+      for(let b=0;b<BINS;b++){const v=tr.curveE[b]; if(v==null)continue; const x=X((b+0.5)/BINS*HMAX),y=Y(v); if(!s){gx.moveTo(x,y);s=true;}else gx.lineTo(x,y);} gx.stroke();}); gx.globalAlpha=1;
+    if(curE!=null){gx.fillStyle=COL[activeKey]; gx.beginPath(); gx.arc(X(curH),Y(curE),3.5,0,7); gx.fill();}
+  }
+}
+let resFrame=0;
+function updateResults(){
+  let best=null,bE=1e9, low=null,lP=1e9;
+  KEYS.forEach(k=>{const tr=traces[k]; if(tr.intDone>0&&tr.intDone<bE){bE=tr.intDone;best=k;} if(tr.peakC>0&&tr.peakC<lP){lP=tr.peakC;low=k;}});
+  let rows='';
+  KEYS.forEach(k=>{const tr=traces[k]; const pk=tr.peakC; if(!pk) return; const tag=pk>=MAXC?'<span class="dg">⚠위험</span>':pk>=ACT?'<span class="wn">주의</span>':'';
+    rows+=`<div class="rr"><i style="background:${COL[k]}"></i>${labelOf(k)} <span class="pk">C_max ${Math.round(pk)}N</span>${tag}</div>`;});
+  document.getElementById('res').innerHTML=
+    `<div class="rl">중력 일 W=mgh ≈ <b>${WGRAV} J</b> <span>(자세 무관)</span></div>`+
+    `<div class="rl">대사 에너지 최소(∫Edt): <b style="color:${best?COL[best]:'#fff'}">${best?labelOf(best):'—'}</b></div>`+
+    `<div class="rl">척추부담 최소(C_max): <b style="color:${low?COL[low]:'#fff'}">${low?labelOf(low):'—'}</b></div>`+
+    rows+`<div class="hint2">기준: NIOSH L5/S1 압박력 — 3400N 주의 · 6400N 위험</div>`;
+}
+function renderBtns(){
+  document.getElementById('mbtns').innerHTML=['chest','handle','bottom'].map(k=>`<button data-k="${k}" class="${k===methodKey?'on':''}">${SHORT[k]}</button>`).join('');
+  document.querySelectorAll('#mbtns button').forEach(b=>b.onclick=()=>{methodKey=b.dataset.k; resetWob(); renderBtns(); document.getElementById('mname').textContent=METHODS[methodKey].name;});
+}
+function renderLBtns(){
+  document.getElementById('lbtns').innerHTML=['front','hand','carrier'].map(k=>`<button data-k="${k}" class="${k===lapPlace?'on':''}">${LAPPLACE[k].name}</button>`).join('');
+  document.querySelectorAll('#lbtns button').forEach(b=>b.onclick=()=>{setLaptopPlacement(b.dataset.k); renderLBtns();});
+}
+
+let elapsed=0,playing=true,speed=1,lastT=performance.now(),showJoints=true,showCOM=true;
+const $=id=>document.getElementById(id);
+const elPhase=$('phase'),elH=$('h'),elTau=$('tau'),elCompC=$('compC'),elQuadF=$('quadF'),elMetab=$('metab'),elLoad=$('load'),elColF=$('colF'),elC=$('com'),elSw=$('sw'),elComh=$('comh');
+let MB=90,MS=20,ML=3,MP=5;
+const vBody=new THREE.Vector3(),vSc=new THREE.Vector3(),vLap=new THREE.Vector3(),vBp=new THREE.Vector3(),vTot=new THREE.Vector3(),vSp=new THREE.Vector3();
+const kneeL=new THREE.Vector3(),kneeR=new THREE.Vector3(),heelL=new THREE.Vector3(),heelR=new THREE.Vector3();
+function tick(){
+  const now=performance.now(); let dt=(now-lastT)/1000; lastT=now; dt=clamp(dt,0.001,0.05);
+  const M=METHODS[methodKey]; cadence=M.cadence; baseW=M.baseW; footLift=M.lift; joltK=M.jolt;
+  const dynC=clamp(Math.abs(lastOff)*0.0016,0,0.07); crouchSm+=((M.crouch+dynC)-crouchSm)*0.08; hipH=STANDHIP-crouchSm;
+  ankleAdj=clamp(0.004*lastOff,-0.12,0.12);
+  const distAdj=parseFloat($('distAdj').value); MS=parseFloat($('scW').value); ML=parseFloat($('lapW').value); MP=parseFloat($('bpW').value);
+  const activeKey=methodKey+'-'+lapPlace;
+  if(playing){elapsed+=dt*speed; if(elapsed>totalEff()+1.0){traces[activeKey].intDone=traces[activeKey].intRun; traces[activeKey].intRun=0; elapsed=0; resetWob();}}
+  const {m,p}=findMove(elapsed); const st=applyMove(m,p); poseTo(st,distAdj);
+  scene.updateMatrixWorld(true); wobbles.forEach(w=>updateWob(w,st.facing,dt)); scene.updateMatrixWorld(true);
+  navel.getWorldPosition(vBody); spineO.getWorldPosition(vSp); sc.getWorldPosition(vSc); laptop.getWorldPosition(vLap); backpack.getWorldPosition(vBp);
+
+  let vY = (st.pelvis.y - prevPelvisY) / dt;
+  let aY = (vY - prevVY) / dt;
+  prevVY = vY; prevPelvisY = st.pelvis.y;
+  smoothAY += (clamp(aY, -20, 20) - smoothAY) * clamp(dt * 8, 0, 1);
+  const effG = G + clamp(smoothAY, -4, 4);
+
+  const f=st.facing;
+
+  if(methodKey==='chest'){
+    // 진짜 '안기' — 양팔로 가슴 앞 캐리어를 감싸 안음
+    armR.sh.rotation.set(-0.3, -0.6, 1.0); armR.up.rotation.set(0,0,0); armR.fo.rotation.set(0, 0, 1.5);
+    armL.sh.rotation.set(-0.3,  0.6, 1.0); armL.up.rotation.set(0,0,0); armL.fo.rotation.set(0, 0, 1.5);
+  }else if(methodKey==='handle'){
+    // 한 손으로 손잡이를 자연스럽게 내려 잡음(한손 잡기와 동일), 반대 손은 편하게 내림
+    armR.sh.rotation.set(-0.6, 0, 0.5); armR.up.rotation.set(0,0,0); armR.fo.rotation.set(0, 0, 0.3);
+    armL.sh.rotation.set(-0.2, 0, 0); armL.up.rotation.set(0,0,0); armL.fo.rotation.set(0, 0, 0);
+  }else{
+    armR.sh.rotation.set(-0.3, 0, 0.3); armR.up.rotation.set(0,0,0); armR.fo.rotation.set(0, 0, 0.1);
+    if(lapPlace==='hand'){ armL.sh.rotation.set(-0.2, 0, 0); armL.up.rotation.set(0,0,0); armL.fo.rotation.set(0, 0, 0); }
+    else{ armL.sh.rotation.set(0.3, 0, 0.3); armL.up.rotation.set(0,0,0); armL.fo.rotation.set(0, 0, 0.1); }
+  }
+
+  let colForce=0;
+  legL.thigh.children[0].material.color.setHex(0xf0c800); legR.thigh.children[0].material.color.setHex(0xf0c800);
+  sc.material.color.setHex(0xd9dee5); laptop.material.color.setHex(0x111111);
+
+  legL.thigh.userData.end.getWorldPosition(kneeL); legR.thigh.userData.end.getWorldPosition(kneeR);
+
+  [ {mesh:sc, obj:vSc, hx:0.11, hy:0.25, hz:0.175, wob:wobbles[0], rot:scSwing},
+    {mesh:laptop, obj:vLap, hx:0.075, hy:0.20, hz:0.125, wob:lapWob, rot:lapSwing}
+  ].forEach(it=>{
+    let hit=false;
+    [kneeL,kneeR].forEach(k=>{
+      const cx = clamp(k.x, it.obj.x - it.hx, it.obj.x + it.hx);
+      const cy = clamp(k.y, it.obj.y - it.hy, it.obj.y + it.hy);
+      const cz = clamp(k.z, it.obj.z - it.hz, it.obj.z + it.hz);
+      const dist = Math.hypot(k.x - cx, k.y - cy, k.z - cz);
+      const minDist = 0.085;
+      if(dist<minDist){
+        const pen=minDist-dist; colForce+=pen*3000; hit=true;
+        let nx = k.x - cx, ny = k.y - cy, nz = k.z - cz;
+        const nlen = Math.hypot(nx, ny, nz);
+        if(nlen > 0.001) { nx/=nlen; ny/=nlen; nz/=nlen; } else { nx=0; ny=0; nz=1; }
+        if(it.wob){it.wob.vF -= nz*25; it.wob.vL -= nx*25;}
+        it.rot.rotation.z -= nx*0.4; it.rot.rotation.x += nz*0.4;
+      }
+    });
+    if(hit) it.mesh.material.color.setHex(0xff4d4d);
+  });
+
+  const lf=M.loadFrac, eMS=MS*lf, eML=ML*lf, eMP=MP, MTd=MB+eMS+eML+eMP;
+  vTot.set((MB*vBody.x+eMS*vSc.x+eML*vLap.x+eMP*vBp.x)/MTd,(MB*vBody.y+eMS*vSc.y+eML*vLap.y+eMP*vBp.y)/MTd,(MB*vBody.z+eMS*vSc.z+eML*vLap.z+eMP*vBp.z)/MTd);
+  bodyCOM.position.copy(vBody); totalCOM.position.copy(vTot); comLine.position.set(vTot.x,vTot.y/2,vTot.z); comLine.scale.y=Math.max(0.01,vTot.y);
+  joints.forEach(j=>j.visible=showJoints); comObjs.forEach(o=>o.visible=showCOM);
+  const midX=(st.fL.x+st.fR.x)/2, midZ=(st.fL.z+st.fR.z)/2;
+  const off=((vTot.x-midX)*Math.cos(f)+(vTot.z-midZ)*(-Math.sin(f)))*100;
+  const latOff=((vTot.x-midX)*Math.sin(f)+(vTot.z-midZ)*Math.cos(f))*100;
+  leanFwd+=(clamp(0.006*off,-0.22,0.22)-leanFwd)*0.12; leanLat+=(clamp(-0.005*latOff,-0.20,0.20)-leanLat)*0.12;
+  function mom(v,mass){const dx=v.x-vSp.x,dz=v.z-vSp.z; return [mass*(dx*Math.cos(f)-dz*Math.sin(f)), mass*(dx*Math.sin(f)+dz*Math.cos(f))];}
+  const a1=mom(vSc,eMS),a2=mom(vLap,eML),a3=mom(vBp,eMP);
+
+  let tau=effG*Math.hypot(a1[0]+a2[0]+a3[0], a1[1]+a2[1]+a3[1]);
+  tau += colForce * 0.45;
+
+  const W_above=(0.68*MB+eMS+eML+eMP)*effG;
+  const F_m=tau/0.05;
+  const compC=F_m+W_above*Math.cos(leanFwd);
+  const totalW=(MB+eMS+eML+eMP)*effG;
+  const quadF=3.87*totalW*(1+crouchSm*3.5);
+  const tauKnee=quadF*0.05;
+  // 정규화 대사 소모율: 문헌의 τ^1.64 비례를 기준토크로 정규화하고 W 스케일 적용
+  const TAU_REF=100, kMet=250;
+  const metabolicPower=kMet*(Math.pow(tau/TAU_REF,1.64)+0.3*Math.pow(tauKnee/TAU_REF,1.64));
+
+  const h=st.pelvis.y-ANKLE-hipH; const bin=clamp(Math.floor(h/HMAX*BINS),0,BINS-1);
+  const tr=traces[activeKey]; tr.curve[bin]=compC; tr.curveE[bin]=metabolicPower; tr.peakC=Math.max(tr.peakC,compC); tr.intRun+=metabolicPower*dt;
+  const swDeg=Math.hypot(lapWob.aF,lapWob.aL)*180/Math.PI;
+  elPhase.textContent= m.type==='stand'?PT.stand:m.type==='turn'?PT.turn:m.type==='finish'?PT.finish:(m.k<=6?PT.s1:PT.s2);
+  elH.textContent=Math.max(0,h).toFixed(2)+' m';
+  elTau.textContent=Math.round(tau)+' N·m';
+  elCompC.textContent=Math.round(compC)+' N'+(compC>=MAXC?' ⚠위험':compC>=ACT?' 주의':''); elCompC.style.color=compC>=MAXC?'#ff4d4d':compC>=ACT?'#ffd23e':'#7fe7a6';
+  elQuadF.textContent=Math.round(quadF)+' N'; elQuadF.style.color='#aeb7c4';
+  elMetab.textContent=Math.round(metabolicPower)+' W'; elMetab.style.color=metabolicPower>900?'#ff4d4d':metabolicPower>600?'#ffd23e':'#7fe7a6';
+  elLoad.textContent=(eMS+eML+eMP).toFixed(0)+' kg'+(lf<1?' (계단지지)':'');
+  elColF.textContent=Math.round(colForce)+' N'; elColF.style.color=colForce>100?'#ff4d4d':'#aeb7c4';
+  elC.textContent=off.toFixed(0)+' cm'; elC.style.color=Math.abs(off)>18?'#ff6b6b':'#fff';
+  elSw.textContent=swDeg.toFixed(0)+'°'; elSw.style.color=swDeg>16?'#ff6b6b':swDeg>8?'#ffd23e':'#7fe7a6';
+  elComh.textContent=vTot.y.toFixed(2)+' m';
+  lastOff=off;
+  drawGraph(methodKey,Math.max(0,h),compC,metabolicPower); if((resFrame++%12)===0) updateResults();
+  updateCamera(st.pelvis.y); renderer.render(scene,camera); requestAnimationFrame(tick);
+}
+
+let camR=6.6,camTheta=0.85,camPhi=1.15,tgtY=1.6; const camTarget=new THREE.Vector3(1.0,1.6,0.4);
+function updateCamera(py){tgtY+=((py*0.55+0.9)-tgtY)*0.05; camTarget.set(0.9,tgtY,0.4); const sp=Math.sin(camPhi);
+  camera.position.set(camTarget.x+camR*sp*Math.cos(camTheta),camTarget.y+camR*Math.cos(camPhi),camTarget.z+camR*sp*Math.sin(camTheta)); camera.lookAt(camTarget);}
+let drag=false,px=0,py=0,dragged=false;
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;dragged=false;});
+window.addEventListener('pointerup',e=>{ drag=false;
+  if(!dragged && e.target===renderer.domElement){const b=$('bioInfo'); b.style.display=(b.style.display==='block')?'none':'block';} });
+window.addEventListener('pointermove',e=>{if(!drag)return; dragged=true; camTheta-=(e.clientX-px)*0.008; camPhi=clamp(camPhi-(e.clientY-py)*0.006,0.35,1.5); px=e.clientX; py=e.clientY;});
+renderer.domElement.addEventListener('wheel',e=>{e.preventDefault(); camR=clamp(camR+e.deltaY*0.004,3,14);},{passive:false});
+
+['distAdj','scW','lapW','bpW'].forEach(id=>{const el=$(id),valEl=$('val_'+id);
+  const upd=()=>{valEl.textContent=(id==='distAdj')?parseFloat(el.value).toFixed(2)+' m':el.value+' kg';};
+  el.addEventListener('input',upd);
+  el.addEventListener('wheel',e=>{e.preventDefault(); const step=parseFloat(el.step)||1; el.value=clamp(parseFloat(el.value)-Math.sign(e.deltaY)*step,parseFloat(el.min),parseFloat(el.max)); upd();},{passive:false});
+});
+$('btnGC').onclick=function(){graphMode='C'; this.classList.add('on'); $('btnGE').classList.remove('on');};
+$('btnGE').onclick=function(){graphMode='E'; this.classList.add('on'); $('btnGC').classList.remove('on');};
+$('play').onclick=function(){playing=!playing; this.textContent=playing?'⏸':'▶';};
+$('restart').onclick=()=>{elapsed=0; resetWob();};
+$('speed').oninput=function(){speed=parseFloat(this.value);};
+$('tj').onclick=function(){showJoints=!showJoints; this.classList.toggle('on',showJoints);};
+$('tc').onclick=function(){showCOM=!showCOM; this.classList.toggle('on',showCOM);};
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize); resize();
+setLaptopPlacement('carrier'); renderBtns(); renderLBtns(); updateResults();
+$('mname').textContent=METHODS[methodKey].name; tick();
+</script>

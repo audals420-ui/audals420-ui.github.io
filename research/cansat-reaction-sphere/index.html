@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이중 구형 캔위성 자세 제어 · 박명민</title>
-<meta name="description" content="바깥 구를 리액션 휠처럼 돌려, 떨어지는 동안 안쪽 본체의 회전을 줄이고 원하는 방향을 유지하는 캔위성">
+<meta name="description" content="바깥 구를 리액션 휠처럼 돌려 낙하 중 안쪽 본체의 회전을 줄이는 캔위성. 설계를 마치고, 직류 모터의 역기전력이 제어 시간을 제한한다는 것을 이론과 시뮬레이션으로 예측했다.">
 <meta property="og:title" content="이중 구형 캔위성 자세 제어 · 박명민">
-<meta property="og:description" content="바깥 구를 리액션 휠처럼 돌려, 떨어지는 동안 안쪽 본체의 회전을 줄이고 원하는 방향을 유지하는 캔위성">
+<meta property="og:description" content="바깥 구를 리액션 휠처럼 돌려 낙하 중 안쪽 본체의 회전을 줄이는 캔위성. 설계를 마치고, 직류 모터의 역기전력이 제어 시간을 제한한다는 것을 이론과 시뮬레이션으로 예측했다.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
@@ -16,6 +16,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]})"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -48,10 +51,11 @@
 <main id="main" class="wrap">
   <a class="back" href="../#eng">← RESEARCH · 공학 · 제작</a>
   <section class="page-head">
-    <div class="chips"><span class="label red">공학 · 제작 · 탐구 준비</span><span class="chip on"><span class="status"><span class="dot plan"></span>주제 설정</span></span><span class="chip">2026.11~</span><span class="chip">물리</span></div>
+    <div class="chips"><span class="label red">공학 · 제작 · 물리 수행평가 · 2인 팀</span><span class="chip on"><span class="status"><span class="dot doing"></span>설계 완료 · 제작 준비</span></span><span class="chip">2026.11~12</span><span class="chip">물리</span></div>
     <h1>이중 구형 캔위성 자세 제어</h1>
-    <p class="lede">바깥 구를 리액션 휠처럼 돌려, 떨어지는 동안 안쪽 본체의 회전을 줄이고 원하는 방향을 유지하는 캔위성</p>
-    <dl class="specs"><div><dt>구분</dt><dd>탐구 준비</dd></div><div><dt>구조</dt><dd>바깥 구 + 안쪽 본체</dd></div><div><dt>원리</dt><dd>각운동량 보존</dd></div><div><dt>제어</dt><dd>PID</dd></div></dl>
+    <p class="lede">바깥 구를 리액션 휠처럼 돌려 낙하 중 안쪽 본체의 회전을 줄이는 캔위성. 설계를 마치고, 직류 모터의 역기전력이 제어 시간을 제한한다는 것을 이론과 시뮬레이션으로 예측했다.</p>
+    <dl class="specs"><div><dt>구분</dt><dd>전자기와 양자 수행평가 · 2인</dd></div><div><dt>구조</dt><dd>바깥 구 Ø170 + 안쪽 본체 Ø100 mm</dd></div><div><dt>제어</dt><dd>ESP32-S3 · MPU6050 · 100 Hz PID</dd></div><div><dt>구동</dt><dd>엔코더 기어모터 · 링기어 9 : 1</dd></div></dl>
+    
   </section>
   <div class="detail">
     <nav class="toc" aria-label="이 페이지 목차">
@@ -62,34 +66,38 @@
         <li><a href="#results">결과</a></li>
         <li><a href="#limits">한계와 피드백</a></li>
         <li><a href="#next">다음 단계</a></li>
-        <li><a href="#media">사진 · 영상</a></li>
+        <li><a href="#media">그림 · 사진</a></li>
         <li><a href="#docs">문서</a></li>
       </ol>
     </nav>
     <div>
       <section class="sec" id="question" aria-labelledby="h-question">
         <div class="sec-head"><span class="label">01</span><h2 id="h-question">탐구 질문</h2></div>
-        <div class="sec-body prose"><p class="question">캔위성은 떨어지면서 제멋대로 돈다. 바깥 껍질을 반대로 돌려 본체의 회전을 상쇄할 수 있을까?</p></div>
+        <div class="sec-body prose"><p class="question">낙하산에 매달린 캔위성은 줄이 꼬이고 바람을 받아 계속 돈다. 바람 같은 외부 요인이 있을 때 PID 제어는 안쪽 본체의 회전과 방위 오차를 얼마나 줄일 수 있을까? 그리고 그 제어는 낙하하는 동안 얼마나 오래 버틸 수 있을까?</p></div>
       </section>
       <section class="sec" id="method" aria-labelledby="h-method">
         <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
-        <div class="sec-body prose"><ol class="steps"><li>바깥 구와 안쪽 본체로 된 이중 구형 캔위성을 만든다.</li><li>바깥 구를 회전체로 삼아, 각운동량 보존으로 본체에 반대 방향 토크를 준다.</li><li>PID 제어로 본체가 목표 방위를 유지하게 한다.</li></ol></div>
+        <div class="sec-body prose"><ol class="steps"><li><div><strong>원리</strong>: 외부 토크가 없으면 두 물체의 각운동량 합은 일정하다. \( I_b\omega_b + I_s\omega_s = L_0 + \tau_d t \) 모터가 바깥 구를 가속하면 안쪽 본체는 반대 방향 토크를 받는다.</div></li><li><div><strong>구조</strong>: 반구 네 개와 링기어(톱니 144개), 중심축을 PETG로 3D프린팅한다. 바깥 구는 양 극의 베어링 두 개로 축에 얹혀 돌고, 전자부품과 모터는 모두 안쪽 본체에 둔다. 전체 크기 170 × 170 × 172 mm, 약 0.55 kg.</div></li><li><div><strong>회로</strong>: ESP32-S3, MPU6050 자이로, BME280 기압 센서, GPS, DRV8833 모터 드라이버. KiCad로 회로도를 그려 전기 규칙 검사 오류 0개를 확인했다.</div></li><li><div><strong>제어</strong>: 투하 전 3초 동안 자이로 영점을 잡고, 자유낙하를 감지하면 그 순간의 방위를 목표로 100 Hz PID 루프를 돈다. 바깥 구가 회전 한계에 가까워지면 출력을 제한하고 적분을 멈춘다(안티와인드업).</div></li><li><div><strong>모터 모델</strong>: 토크는 전류에 비례하고 \( \tau = ki \), 역기전력은 각속도에 비례한다 \( \varepsilon = k\omega \). 회로 방정식 \( V = iR + k\omega \) 에서 감속비 \(N\)을 거친 바깥 구 축의 토크는 \( \tau_s = \dfrac{Nk}{R}\left(V - Nk\,\omega_r\right) \) 이다.</div></li><li><div><strong>시뮬레이션</strong>: 이 모터 모델을 넣은 운동 방정식을 Python으로 0.001초 간격 오일러 방법으로 풀고, PID는 0.01초마다 계산했다.</div></li></ol></div>
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><div class="ph">결과를 적을 자리: 측정값, 그래프, 관찰한 것</div></div>
+        <div class="sec-body prose"><ul><li>역기전력이 전원 전압과 같아지면 토크가 0이 되어 바깥 구는 더 빨라지지 못한다(포화). 최대 각속도는 \( \omega_{\max} = \dfrac{V}{Nk} \) 이다.</li><li><strong>모자란 것은 토크가 아니라 회전수였다.</strong> 정지 상태의 토크는 외란 토크의 2000배가 넘지만, 바깥 구는 포화 속도까지만 각운동량을 저장할 수 있다.</li><li>감속비는 9에서 6으로 낮추는 쪽이 맞다는 결론을 얻었다. 최대 회전수와 저장할 수 있는 각운동량이 1.5배가 된다.</li><li>설계 단계에서 구매 부품의 실제 크기를 3D 모델에 넣어 겹침이 없음을 확인했다(가장 좁은 곳 0.5 mm 이상).</li></ul><div class="tbl-wrap"><table class="tbl num">
+          <thead><tr><th>모터 전원 전압</th><th>최대 회전수</th><th>저장할 수 있는 각운동량</th><th>포화까지 걸리는 시간</th></tr></thead>
+          <tbody><tr><td>6 V (승압 모듈)</td><td>111 rpm</td><td>\(6.7\times10^{-3}\) kg·m²/s</td><td>약 36 s</td></tr>
+          <tr><td>3.7 V (배터리 직결)</td><td>69 rpm</td><td>\(4.2\times10^{-3}\) kg·m²/s</td><td>약 19 s</td></tr></tbody></table></div>
+          <p class="note">이론 계산으로 구한 예상값. 낙하 시간은 35초~1분이라, 배터리를 그대로 연결하면 낙하 도중 포화한다. 그래서 모터 전원에 승압 모듈을 넣어 6 V로 올리도록 설계를 바꿨다.</p></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
-        <div class="sec-body prose"><div class="ph">한계와 받은 피드백을 적을 자리</div></div>
+        <div class="sec-body prose"><ul><li>아직 실물을 만들어 투하하지 않았다. 표의 값은 예상값이다.</li><li>모터 상수와 코일 저항은 가정값, 관성모멘트와 외란 토크는 추정값이다. 실제 모터의 무부하 회전수와 구속 전류, 3D 모델의 질량 특성, 낙하 시험 기록으로 확인해야 한다.</li><li>지자기 센서가 없어 자이로 오차가 시간에 따라 쌓인다. 지상에서 1분 동안의 드리프트를 재서 해석에 반영한다.</li></ul></div>
       </section>
       <section class="sec" id="next" aria-labelledby="h-next">
         <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
-        <div class="sec-body prose"><ul><li>탐구 동기와 주제 설정 문서 완성</li><li>구조 설계와 시제품 제작</li></ul></div>
+        <div class="sec-body prose"><ul><li>부품 출력과 조립, 맞춤 확인</li><li>매달아 놓고 선풍기 바람을 주는 지상 실험: 제어 OFF와 PID를 각각 5회 이상 비교(방위 오차 RMS, 최대 각속도, 정착 시간)</li><li>낙하산을 단 저고도 시험 뒤 100 m 최종 투하</li></ul></div>
       </section>
       <section class="sec" id="media" aria-labelledby="h-media">
-        <div class="sec-head"><span class="label">06</span><h2 id="h-media">사진 · 영상</h2></div>
-        <div class="sec-body prose"><div class="media-grid"><figure><div class="media ph">장치 · 실험 사진</div><figcaption>사진을 넣을 자리</figcaption></figure><figure><div class="media ph">작동 · 실험 영상</div><figcaption>영상을 넣을 자리</figcaption></figure></div></div>
+        <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 사진</h2></div>
+        <div class="sec-body prose"><div class="fig-grid"><figure class="shot"><a href="../../assets/img/research/cansat-reaction-sphere/section.webp"><img src="../../assets/img/research/cansat-reaction-sphere/section.webp" alt="최종 설계의 3/4 단면. 회색은 바깥 구, 파랑은 안쪽 본체, 노랑은 축, 주황은 링기어와 피니언" loading="lazy"></a><figcaption>최종 설계의 3/4 단면. 회색은 바깥 구, 파랑은 안쪽 본체, 노랑은 축, 주황은 링기어와 피니언</figcaption></figure><figure class="shot"><a href="../../assets/img/research/cansat-reaction-sphere/assembly.webp"><img src="../../assets/img/research/cansat-reaction-sphere/assembly.webp" alt="단면 조립도와 분해도" loading="lazy"></a><figcaption>단면 조립도와 분해도</figcaption></figure><figure class="shot"><a href="../../assets/img/research/cansat-reaction-sphere/drawing.webp"><img src="../../assets/img/research/cansat-reaction-sphere/drawing.webp" alt="정면 단면 치수도 (단위 mm)" loading="lazy"></a><figcaption>정면 단면 치수도 (단위 mm)</figcaption></figure><figure class="shot"><a href="../../assets/img/research/cansat-reaction-sphere/block.webp"><img src="../../assets/img/research/cansat-reaction-sphere/block.webp" alt="전원 공급(실선)과 신호 이동(점선) 블록도" loading="lazy"></a><figcaption>전원 공급(실선)과 신호 이동(점선) 블록도</figcaption></figure><figure class="shot"><a href="../../assets/img/research/cansat-reaction-sphere/motor.webp"><img src="../../assets/img/research/cansat-reaction-sphere/motor.webp" alt="직류 모터 등가 회로와, 계산한 바깥 구 축의 회전수-토크 관계" loading="lazy"></a><figcaption>직류 모터 등가 회로와, 계산한 바깥 구 축의 회전수-토크 관계</figcaption></figure><figure class="shot"><a href="../../assets/img/research/cansat-reaction-sphere/sim.webp"><img src="../../assets/img/research/cansat-reaction-sphere/sim.webp" alt="자세 제어 시뮬레이션: 본체 각속도, 방향, 바깥 구 회전수, 모터 전압과 전류" loading="lazy"></a><figcaption>자세 제어 시뮬레이션: 본체 각속도, 방향, 바깥 구 회전수, 모터 전압과 전류</figcaption></figure><figure class="shot"><a href="../../assets/img/research/cansat-reaction-sphere/saturation.webp"><img src="../../assets/img/research/cansat-reaction-sphere/saturation.webp" alt="적분 항의 효과(6 V)와 전원 전압에 따른 포화" loading="lazy"></a><figcaption>적분 항의 효과(6 V)와 전원 전압에 따른 포화</figcaption></figure></div></div>
       </section>
       <section class="sec" id="docs" aria-labelledby="h-docs">
         <div class="sec-head"><span class="label">07</span><h2 id="h-docs">문서</h2></div>
