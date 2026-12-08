@@ -788,3 +788,16 @@ _upd("elnino-cheongju-rain", figs=[("slide-obs-temp.webp", "발표 자료: 청�
      ("slide-winter.webp", "겨울: 엘니뇨일수록 따뜻하고 강수량이 많았다"), ("slide-summer.webp", "여름: ONI와 여름 강수 사이에는 관계가 없었다"),
      ("slide-monthly.webp", "달별 분석: 영향은 11~12월에 몰리고 1월에는 사라진다"), ("slide-model.webp", "겨울 기온 예측식 세 가지의 비교"),
      ("slide-forecast.webp", "회귀선과 80 % 예측구간으로 본 2026~27년 겨울"), ("slide-summer-split.webp", "부록: 여름 강수를 장마 전 · 중 · 후로 나누어 본 것")] + _r["figs"])
+
+_REP = " (보고서에 실은 그림)"
+_upd("asset-optimization", figs=[("budget.webp", "한 번에 쓰는 금액과 한 달 횟수로 본 예산 경계: 곡선 위쪽이 위험 구역, 아래쪽이 안전 구역" + _REP),
+     ("coffee.webp", "커피 잔 수에 따른 누적 행복: 선형 모형과 베버-페히너 모형의 차이"), ("price.webp", "식사 가격에 따른 행복의 변화. 가격이 오를수록 늘어나는 폭이 줄어든다")])
+_upd("tardiness-probability-map", figs=[("curves.webp", "계단 흐름 곡선, 우회 기준 밀도, 쉬는 시간에 따른 지각 확률" + _REP),
+     ("factors.webp", "어떤 요인이 지각 확률을 가장 많이 바꾸는지 비교한 민감도 분석")])
+_upd("worldcup-fuzzy-analytics", figs=[("membership.webp", "퍼지 집합 설계: 입력 변수마다 정한 소속 함수" + _REP), ("mamdani.webp", "맘다니 퍼지 추론: 잘라 낸 소속 함수를 합쳐 무게중심으로 하나의 점수를 구한다"),
+     ("compare.webp", "두 팀의 경기 지표를 정규화해 비교한 것"), ("radar.webp", "정규화한 10개 지표의 레이더 그림"),
+     ("voronoi.webp", "선수 위치 히트맵으로 가중한 보로노이 영역과 공간 효율"), ("heatmap.webp", "히트맵으로 본 선수별 활동 영역과 유효 사용 면적")])
+_upd("niti-selective-oxidation", figs=[("layers.webp", "가열 전과 대기 중 고온 가열 뒤의 단면 모식도: TiO₂ 층, Ni₃Ti 층, Ti 결핍 영역" + _REP),
+     ("wires.webp", "같은 두께의 산화막이 생겨도 가는 와이어일수록 잃는 Ti의 비율이 크다 (겉넓이/부피 = 4/d)"), ("procedure.webp", "설계한 열처리 실험 절차")])
+_upd("neuron-robot-control", figs=[("ap.webp", "활동전위와 불응기 구간" + _REP), ("lif.webp", "입력 세기에 따른 발화율 예측 (LIF 모형)"),
+     ("length-tension.webp", "근육 길이와 장력의 관계 예측"), ("emd.webp", "근전도(EMG)와 근음도(MMG) 사이의 시간차 예측"), ("stdp.webp", "발화 순서에 따른 시냅스 세기 변화 (STDP)")])
