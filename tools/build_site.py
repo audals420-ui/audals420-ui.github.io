@@ -770,6 +770,10 @@ def dv_box(rid):
             f'<div class="dv-ctl">{ctl}</div><canvas role="img" aria-label="{title}"></canvas><p class="dv-msg note">{desc}</p></figure>')
 
 
+def _alt(c):
+    return re.sub(r"<[^>]+>", "", c.replace("\\(", "").replace("\\)", "").replace("^2", "²"))
+
+
 def exhibit_page(r):
     lst = by_subj[r["subject"]]; i = lst.index(r)
     prev_r = lst[i - 1] if i > 0 else None
@@ -799,7 +803,7 @@ def exhibit_page(r):
                   + "".join(f'<div><span>{lb}</span><audio controls preload="none" src="../../assets/audio/{f}"></audio></div>' for f, lb in r["audio"][0])
                   + f'</div><p class="note">{r["audio"][1]}</p></figure>')
     if r.get("figs"):
-        media += '<div class="fig-grid">' + "".join(f'<figure class="shot"><a href="../../assets/img/research/{r["id"]}/{f}"><img src="../../assets/img/research/{r["id"]}/{f}" alt="{c}" loading="lazy"></a><figcaption>{c}</figcaption></figure>' for f, c in r["figs"]) + "</div>"
+        media += '<div class="fig-grid">' + "".join(f'<figure class="shot"><a href="../../assets/img/research/{r["id"]}/{f}"><img src="../../assets/img/research/{r["id"]}/{f}" alt="{_alt(c)}" loading="lazy"></a><figcaption>{c}</figcaption></figure>' for f, c in r["figs"]) + "</div>"
     if media:
         secs.append(("media", "그림 · 자료" if r["id"] in DV or r["id"] not in ANIM else "그림 · 애니메이션", media))
     if r["id"] in DOCS:
