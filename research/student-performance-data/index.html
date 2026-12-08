@@ -51,10 +51,10 @@
 <main id="main" class="wrap">
   <a class="back" href="../#cs">← RESEARCH · 정보</a>
   <section class="page-head">
-    <div class="chips"><span class="label red">정보 · 모둠 데이터 탐구</span><span class="chip on"><span class="status"><span class="dot done"></span>보고서 제출</span></span><span class="chip">2026.10</span><span class="chip">수학</span></div>
+    <div class="chips"><span class="label red">정보 · 모둠 데이터 탐구</span><span class="chip on"><span class="status"><span class="dot done"></span>포스터 제출</span></span><span class="chip">2026.10</span><span class="chip">수학</span></div>
     <h1>수면 시간과 공부 시간의 상관관계</h1>
     <p class="lede">학생 성적 요인 공개 데이터(StudentPerformanceFactors)에서 수면 시간과 공부 시간의 관계를 살펴본 모둠 탐구</p>
-    <dl class="specs"><div><dt>구분</dt><dd>모둠 탐구 보고서</dd></div><div><dt>자료</dt><dd>StudentPerformanceFactors</dd></div><div><dt>주제</dt><dd>수면 · 공부 시간</dd></div><div><dt>방법</dt><dd>상관 분석</dd></div></dl>
+    <dl class="specs"><div><dt>구분</dt><dd>데이터 포스터 · 3인 모둠</dd></div><div><dt>자료</dt><dd>Kaggle · Student Performance Factors</dd></div><div><dt>주제</dt><dd>수면 · 공부 시간 · 성적</dd></div><div><dt>도구</dt><dd>MATLAB</dd></div></dl>
     
   </section>
   <div class="detail">
@@ -67,32 +67,42 @@
         <li><a href="#limits">한계와 피드백</a></li>
         <li><a href="#next">다음 단계</a></li>
         <li><a href="#media">그림 · 자료</a></li>
+        <li><a href="#docs">문서</a></li>
+        <li><a href="#report">보고서 전문 · 각주 해설</a></li>
       </ol>
     </nav>
     <div>
       <section class="sec" id="question" aria-labelledby="h-question">
         <div class="sec-head"><span class="label">01</span><h2 id="h-question">탐구 질문</h2></div>
-        <div class="sec-body prose"><p class="question">공부를 오래 하는 학생은 잠을 덜 잘까? 두 시간 사이에는 어떤 관계가 있을까?</p></div>
+        <div class="sec-body prose"><p class="question">하루는 24시간뿐이니, 공부를 오래 하는 학생은 잠을 덜 자지 않을까? 공부 시간과 수면 시간은 반비례할 것이라는 가설에서 출발했다.</p></div>
       </section>
       <section class="sec" id="method" aria-labelledby="h-method">
         <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
-        <div class="sec-body prose"><ol class="steps"><li><div>공개 데이터셋에서 수면 시간과 공부 시간 변수를 골랐다.</div></li><li><div>두 변수의 상관관계를 분석하고 자료 세 개로 정리했다.</div></li><li><div>탐구 동기, 연계 교과, 핵심 키워드, 결론과 제언 순으로 보고서를 썼다.</div></li></ol></div>
+        <div class="sec-body prose"><ol class="steps"><li><div>공개 자료에서 수면 시간, 주당 공부 시간, 시험 점수를 골랐다. 100점을 넘는 이상치 한 명은 뺐다.</div></li><li><div>주당 공부 시간에 따라 학생을 6개 집단으로 나누고, 집단별 평균 수면 시간을 선그래프로 나타냈다.</div></li><li><div>공부 시간과 수면 시간, 그리고 각각과 성적 사이의 상관계수를 구했다.</div></li><li><div>수면 시간 × 공부 시간 칸마다 평균 점수를 구해 히트맵과 3차원 곡면으로 그렸다 (MATLAB).</div></li></ol></div>
       </section>
       <section class="sec" id="results" aria-labelledby="h-results">
         <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
-        <div class="sec-body prose"><ul><li>원자료에서 다시 계산하면, 공부 시간과 수면 시간의 상관계수는 \(r = 0.01\)로 <strong>거의 관계가 없다.</strong> 공부를 오래 하는 학생이 잠을 덜 자는 경향은 이 자료에서는 보이지 않는다.</li><li>시험 점수와의 상관은 출석률(\(r = 0.58\))과 공부 시간(\(r = 0.45\))이 뚜렷했고, 수면 시간(\(r = -0.02\))은 거의 없었다.</li></ul></div>
+        <div class="sec-body prose"><ul><li><strong>가설은 맞지 않았다.</strong> 모든 집단의 평균 수면 시간이 약 7시간으로 비슷했고, 공부 시간과 수면 시간의 상관계수는 약 \(0.011\)로 선형 관계가 거의 없었다.</li><li>성적과의 상관계수는 공부 시간이 \(0.45\), 수면 시간이 \(-0.02\)였다.</li><li>해석: 수면 시간을 \(S\), 공부 시간을 \(P\), 나머지 활동 시간을 \(C\)라 하면 \(S + P + C = 24\)이다. \(C\)가 모두에게 같다면 \(S\)와 \(P\)는 완전한 음의 상관을 보여야 한다. 상관이 0에 가깝다는 것은 <strong>나머지 활동 시간이 학생마다 다르다</strong>는 뜻으로 읽을 수 있다.</li></ul></div>
       </section>
       <section class="sec" id="limits" aria-labelledby="h-limits">
         <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
-        <div class="sec-body prose"><ul><li>연습용으로 공개된 자료라서 실제 학생 집단을 대표한다고 볼 수 없다.</li><li>상관계수는 직선 관계만 잰다. 그리고 상관관계는 원인을 증명하지 않는다.</li></ul></div>
+        <div class="sec-body prose"><ul><li>연습용으로 공개된 자료라서 실제 학생 집단을 대표한다고 볼 수 없다.</li><li>공부 시간은 주당, 수면 시간은 하루 평균이라 단위가 다르고, 나머지 활동 시간은 자료에 없어 직접 확인하지 못했다.</li><li>상관계수는 직선 관계만 잰다. 그리고 상관관계는 원인을 증명하지 않는다.</li></ul></div>
       </section>
       <section class="sec" id="next" aria-labelledby="h-next">
         <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
-        <div class="sec-body prose"><div class="ph">이어서 할 일을 적을 자리</div></div>
+        <div class="sec-body prose"><ul><li>시간 배분 구조(나머지 활동 시간)를 담은 자료로 다시 분석한다.</li></ul></div>
       </section>
       <section class="sec" id="media" aria-labelledby="h-media">
         <div class="sec-head"><span class="label">06</span><h2 id="h-media">그림 · 자료</h2></div>
         <div class="sec-body prose"><figure class="dv" data-dv="students" data-src="../../assets/data/students.json"><div class="dv-head"><b>학생 6,607명의 자료에서 두 변수의 관계 보기</b><span class="tag-real">공개 자료 그대로</span></div><div class="dv-ctl"><span class="label">가로</span><div class="seg" role="group"><button type="button" data-x="Hours_Studied" aria-pressed="true">공부 시간</button><button type="button" data-x="Sleep_Hours" aria-pressed="false">수면 시간</button><button type="button" data-x="Attendance" aria-pressed="false">출석률</button><button type="button" data-x="Previous_Scores" aria-pressed="false">이전 성적</button></div><span class="label">세로</span><div class="seg" role="group"><button type="button" data-y="Sleep_Hours" aria-pressed="true">수면 시간</button><button type="button" data-y="Exam_Score" aria-pressed="false">시험 점수</button><button type="button" data-y="Hours_Studied" aria-pressed="false">공부 시간</button></div></div><canvas role="img" aria-label="학생 6,607명의 자료에서 두 변수의 관계 보기"></canvas><p class="dv-msg note">탐구에 쓴 공개 자료(StudentPerformanceFactors)를 그대로 그렸습니다. 실제 학생을 조사한 것이 아니라 연습용으로 공개된 자료라는 점에 주의해야 합니다. 빨간 선은 최소제곱 직선, r은 상관계수입니다.</p></figure></div>
+      </section>
+      <section class="sec" id="docs" aria-labelledby="h-docs">
+        <div class="sec-head"><span class="label">07</span><h2 id="h-docs">문서</h2></div>
+        <div class="sec-body prose"><div class="docs"><a class="doc" href="../../files/student-performance-data/sleep_study_score.csv" download><span class="ext">CSV</span><span class="dn"><b>분석에 쓴 자료 (수면 · 공부 시간 · 점수 6,607명)</b><span>sleep_study_score.csv</span></span><span class="sz">52 KB</span><span class="go">내려받기 ↓</span></a><a class="doc" href="../../files/student-performance-data/fig3_heatmap.m" download><span class="ext">M</span><span class="dn"><b>자료 3 히트맵을 그리는 MATLAB 코드</b><span>fig3_heatmap.m</span></span><span class="sz">7 KB</span><span class="go">내려받기 ↓</span></a><a class="doc" href="../../files/student-performance-data/fig3_surface3d.m" download><span class="ext">M</span><span class="dn"><b>3차원 곡면 그림을 그리는 MATLAB 코드</b><span>fig3_surface3d.m</span></span><span class="sz">5 KB</span><span class="go">내려받기 ↓</span></a></div></div>
+      </section>
+      <section class="sec" id="report" aria-labelledby="h-report">
+        <div class="sec-head"><span class="label">08</span><h2 id="h-report">보고서 전문 · 각주 해설</h2></div>
+        <div class="sec-body prose"><div class="report" data-report><div class="report-bar"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-rmode="plain" aria-pressed="true">원문</button><button type="button" data-rmode="notes" aria-pressed="false">각주 해설 <span>5</span></button></div><span class="report-meta">약 1,400자</span><button type="button" class="small" data-rexpand>전체 펼치기</button></div><div class="report-body"><p>수면시간과 공부시간에 관한 상관관계 탐구</p><p>탐구 동기</p><p>학생의 본분은 공부라는 말이 있을정도로 학생에게는 공부가 중요한 덕목이다. 그리고 대한민국은 학구열이 너무 높고 수면 시간이 부족하다는 기사를 흔히 볼 수 있다. 따라서 공부를 하느라 시간이 너무 없을거란 생각이 들어 공부시간과 수면시간은 반비례 할거란 <mark class="fnm">가설</mark><sup class="fn">1</sup>을 설정하고 탐구를 시작하였다. </p><aside class="fnbox"><p><b>1</b><span><em>가설</em> 탐구를 시작할 때 세우는 잠정적인 답. 자료로 맞는지 틀리는지 확인할 수 있어야 한다.</span></p></aside><p>연계 교과</p><p>수학 - 통계(평균, 상관관계 및 회귀분석) · 정보 - 데이터 분석 및 시각화</p><p>핵심 키워드</p><p><mark class="fnm">상관계수</mark><sup class="fn">2</sup>(r) · 공부시간· 수면시간· 상관관계 </p><aside class="fnbox"><p><b>2</b><span><em>상관계수</em> 두 값이 함께 변하는 정도를 −1에서 1 사이의 수로 나타낸 것. 0에 가까우면 직선 관계가 거의 없다는 뜻이다.</span></p></aside><p>자료 1 · 공부시간 집단별 평균 수면시간</p><p>주당 공부시간에 따라 학생들을 6개 집단으로 나누고, 집단별 하루 평균 수면시간을 선그래프로 나타냈다. 분석 결과 모든 집단의 평균 수면시간이 약 7시간으로 유사했으며, 공부시간이 증가함에 따라 수면시간이 일정하게 증가하거나 감소하는 경향은 확인되지 않았다. </p><p>자료1에서 공부 시간과 수면 시간의 상관계수는 약 0.011로, <mark class="fnm">선형 상관관계</mark><sup class="fn">3</sup>가 거의 나타나지 않았다. 이는 학생마다 다른 활동에 사용하는 시간이 다르기 때문일 수 있으며, 추후 시간 배분 구조에 대한 추가 분석이 필요하다. </p><aside class="fnbox"><p><b>3</b><span><em>선형 상관관계</em> 한 값이 늘 때 다른 값이 일정한 비율로 늘거나 주는 직선 모양의 관계.</span></p></aside><p>자료 2 · 확장: 공부시간과 수면시간이 성적에 미치는 영향</p><p>추가로 과연 공부시간과 수면시간이 각각 성적에 어떤 상관관계가 있을지 과연 두 변인이 같이 연관된다면 성적과 어떤 상관관계가 나타내는지 상관관계를 확인 해 보았다. 그결과 </p><p>공부 시간과 성적의 상관계수가 0.45, 수면시간과 성적의 상관계수가 -0.02 두 값과 성적의 상관계수가 0.447로 미묘한 차이가 있었다.</p><p>공부시간과 수면시간과 성적의 상관관계를 확인해보니 각각의 값과 상관관계를 구했을 때와 달리 공부시간이 많은 학생 중에서 미약하지만 수면시간이 많은 학생이 성적이 높은 경향성이 나타났다. </p><p>결론 및 제언</p><p>시간은 절대적이므로 주당 공부량이 많을수록 수면 시간이 줄어들 것으로 예상했으나, 실제로는 상관관계가 미약한 것을 확인할 수 있었다. </p><p>공부 시간과 수면 시간의 <mark class="fnm">피어슨 상관계수</mark><sup class="fn">4</sup>는 약 0.011로 나타났다. 따라서 두 변수 사이의 선형 상관관계는 극히 약하다고 판단할 수 있다. 이는 초기 예상과 다른 결과이다. 하루는 24시간으로 고정되어 있으므로, 하루 평균 수면 시간을 (S), 공부 시간을 (P), 나머지 활동 시간을 (C)라 하면 (S+P+C=24)가 성립한다. 만약 (C)가 모든 학생에게 일정하다면 (S)와 (P)는 완전한 음의 선형 상관관계를 가져야 한다. 그러나 실제 분석에서는 상관계수가 0에 가까웠으므로, 나머지 활동 시간이 학생마다 달라진다는 것을 추론할 수 있다. 결과적으로 공부 시간과 수면 시간 사이에 뚜렷한 선형 상관관계가 나타나지 않은 현상은 학생마다 다른 시간 배분 구조를 고려하여 해석할 수 있다. </p><aside class="fnbox"><p><b>4</b><span><em>피어슨 상관계수</em> 가장 널리 쓰는 상관계수. 두 변수의 공분산을 각 표준편차의 곱으로 나눈 \(r = \dfrac{\sum (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum (x_i-\bar x)^2}\sqrt{\sum (y_i-\bar y)^2}}\) 이다.</span></p></aside><p>자료 출처</p><p><mark class="fnm">Kaggle</mark><sup class="fn">5</sup> – Student Performance Factors </p><aside class="fnbox"><p><b>5</b><span><em>Kaggle</em> 데이터 과학 연습용 자료와 대회가 모여 있는 사이트. 누구나 자료를 올리고 내려받을 수 있다.</span></p></aside></div><p class="note">제출한 데이터 포스터의 글입니다. 함께한 모둠원의 이름은 빼고 실었습니다. 포스터의 그래프는 아래 MATLAB 코드로 다시 그릴 수 있습니다.</p></div></div>
       </section>
       <nav class="pn" aria-label="같은 과목의 다른 탐구"><span></span><a class="nx" href="../upper-limb-statistics/"><span class="label">다음 →</span><b>웨어러블 로봇은 누구에게 가장 필요할까</b></a></nav>
     </div>

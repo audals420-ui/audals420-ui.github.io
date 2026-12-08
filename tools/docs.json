@@ -153,5 +153,44 @@
    89859
   ]
  ],
- "upper-limb-statistics": []
+ "upper-limb-statistics": [],
+ "samara-autorotation": [
+  [
+   "본실험_위치추적_프레임별.csv",
+   "원자료: 낙하 41회의 프레임별 위치 (11,000행)",
+   562915
+  ],
+  [
+   "본실험_낙하별_판정표.csv",
+   "원자료: 낙하별 조건과 판정",
+   8272
+  ],
+  [
+   "figs_report.m",
+   "보고서 그림을 그린 MATLAB 코드",
+   23379
+  ],
+  [
+   "samara_figures.ipynb",
+   "그림 작업용 노트북",
+   44362
+  ]
+ ],
+ "student-performance-data": [
+  [
+   "sleep_study_score.csv",
+   "분석에 쓴 자료 (수면 · 공부 시간 · 점수 6,607명)",
+   52936
+  ],
+  [
+   "fig3_heatmap.m",
+   "자료 3 히트맵을 그리는 MATLAB 코드",
+   7491
+  ],
+  [
+   "fig3_surface3d.m",
+   "3차원 곡면 그림을 그리는 MATLAB 코드",
+   5088
+  ]
+ ]
 }
