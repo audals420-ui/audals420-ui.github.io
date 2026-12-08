@@ -645,3 +645,7 @@ blockquote.own p { margin: 0 0 10px; }
 .report-body .tbl th, .report-body .tbl td { white-space: nowrap; }
 .report-body .tbl td:last-child { white-space: normal; min-width: 120px; }
 .report-body .tbl th { white-space: normal; min-width: 52px; }
+
+.files .row a { text-decoration: none; }
+.files .row a:hover b { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+.files .row a.sub { color: var(--muted); font-size: 13px; }

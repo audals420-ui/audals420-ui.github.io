@@ -865,11 +865,24 @@ archive = """  <section class="page-head">
   <section class="sec" aria-labelledby="h-files">
     <div class="sec-head"><span class="label">FILES</span><h2 id="h-files">자료 목록</h2></div>
     <div class="sec-body files">
-      <div class="row head"><span>CODE</span><span>자료</span><span>분류</span><span>날짜</span></div>
-      <div class="row" id="example"><span class="code">example</span><span><span class="ph-inline">자료 이름 · 파일 형식</span></span><span>발표 자료</span><span class="date">YYYY.MM.DD</span></div>
-      <div class="row"><span class="code">—</span><span class="ph">새 자료 자리. 파일을 files/ 폴더에 넣고 한 줄 추가합니다.</span><span></span><span></span></div>
+{ARCHIVE_ROWS}
     </div>
   </section>"""
+
+
+def archive_rows():
+    out = ['      <div class="row head" id="example"><span>형식</span><span>자료</span><span>분류</span><span>시기</span></div>']
+    n = 0
+    for sid, sname in SUBJECTS:
+        for r in by_subj[sid]:
+            for fn, lb, sz in DOCS.get(r["id"], []):
+                n += 1
+                out.append(f'      <div class="row"><span class="code">{fn.rsplit(".", 1)[-1].upper()}</span><span><a href="../files/{r["id"]}/{fn}" download><b>{lb}</b></a><br><a class="sub" href="../research/{r["id"]}/">{r["title"]}</a> <span class="date">· {fsize(sz)}</span></span><span>{sname}</span><span class="date">{r["when"]}</span></div>')
+    return "\n".join(out), n
+
+
+_rows, _nfiles = archive_rows()
+archive = archive.replace("{ARCHIVE_ROWS}", _rows).replace("발표나 수업에서 링크 · QR로 안내한 자료를 여기서 내려받을 수 있습니다. 자료 코드를 알면 바로 이동합니다.", f"탐구 전시에 실은 보고서, 발표 자료, 코드, 원자료 {_nfiles}개를 한곳에서 내려받을 수 있습니다. 함께한 사람들의 이름이 든 파일은 이름을 빼고 올렸습니다.")
 
 t_example = """<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
