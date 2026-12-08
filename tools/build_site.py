@@ -153,6 +153,7 @@ ANIM = {
     "wind-tunnel-ai": ("wind", "연기로 보는 흐름과 압력 탭 측정값을 함께 놓고 해석한다"),
     "niti-selective-oxidation": ("oxide", "포물선 속도 법칙: 600 ℃에서는 산화막이 훨씬 빨리 자란다"),
     "shape-memory-alloy": ("sma", "식히고, 변형하고, 데우는 동안 결정 구조와 와이어 모양이 바뀌는 과정"),
+    "park-yeol-history": ("timeline", "박열의 생애 연표: 1923년에 붙잡혀 1945년에 풀려날 때까지 22년 2개월을 갇혀 있었다"),
     "ilseongjeongsiui": ("stardial", "북극 둘레를 도는 별의 각도로 밤 시각을 읽는 원리"),
     "feynman-pechakucha": ("feynman", "파인만 도형과 경로 적분: 두 전자가 광자를 주고받는 과정과, 가능한 모든 경로를 더한다는 생각"),
 }
@@ -774,6 +775,9 @@ def _alt(c):
     return re.sub(r"<[^>]+>", "", c.replace("\\(", "").replace("\\)", "").replace("^2", "²"))
 
 
+ANIM_NOTE = {"park-yeol-history": "널리 알려진 연보를 따라 만든 연표입니다. 발표 자료의 그림은 다른 사람의 사진이 많아 싣지 않았습니다."}
+
+
 def exhibit_page(r):
     lst = by_subj[r["subject"]]; i = lst.index(r)
     prev_r = lst[i - 1] if i > 0 else None
@@ -793,7 +797,7 @@ def exhibit_page(r):
         nm, cap = ANIM[r["id"]]
         media += (f'<figure class="anim-box"><canvas class="anim" data-anim="{nm}" role="img" aria-label="{cap}"></canvas>'
                   f'<figcaption><span>{cap}</span><button type="button" class="small" data-anim-toggle>멈춤</button></figcaption>'
-                  '<p class="note">원리를 보여 주려고 만든 애니메이션입니다. 실제 측정 자료가 아닙니다.</p></figure>')
+                  f'<p class="note">{ANIM_NOTE.get(r["id"], "원리를 보여 주려고 만든 애니메이션입니다. 실제 측정 자료가 아닙니다.")}</p></figure>')
     if r.get("video"):
         vf, vcap, vnote = r["video"]
         media += (f'<figure class="clip"><video controls loop muted playsinline preload="none" poster="../../assets/video/{vf}.webp" aria-label="{vcap}"><source src="../../assets/video/{vf}.mp4" type="video/mp4"></video>'

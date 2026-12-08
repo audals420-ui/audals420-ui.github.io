@@ -506,6 +506,23 @@
     steps(c, w, h, C, ["연기로 흐름을 본다", "압력 탭으로 수치를 잰다", "둘을 함께 해석한다"], Math.floor((t / 3) % 3));
   };
 
+
+  /* 박열 연표: 생애의 주요 사건을 시간 순서로 */
+  A.timeline = function (c, w, h, t, C) {
+    var E = [[1902, "경북 문경 출생"], [1919, "3·1 운동 참여, 일본으로"], [1922, "흑우회 결성"], [1923, "관동 대지진 직후 체포"], [1926, "사형 선고 → 무기 징역"], [1945, "22년 2개월 만에 석방"], [1949, "귀국"], [1950, "6·25 전쟁 중 납북"], [1974, "서거"]];
+    var x0 = w * 0.07, x1 = w * 0.93, y = h * 0.5, a = 1900, b = 1976, X = function (yr) { return x0 + (yr - a) / (b - a) * (x1 - x0); }, T = 18, u = (t % T) / T, cur = Math.min(E.length - 1, Math.floor(u * E.length)), narrow = w < 560;
+    c.strokeStyle = C.rule; c.lineWidth = 2; line(c, x0, y, x1, y);
+    c.strokeStyle = C.red; c.lineWidth = 6; c.globalAlpha = 0.35; line(c, X(1923.7), y, X(1945.8), y); c.globalAlpha = 1; txt(c, "수감 22년 2개월", (X(1923.7) + X(1945.8)) / 2, y + 26, C.red, 11, "center");
+    for (var d = 1900; d <= 1970; d += 10) { c.strokeStyle = C.rule; c.lineWidth = 1; line(c, X(d), y - 4, X(d), y + 4); txt(c, String(d), X(d), y + 44, C.muted, 10, "center"); }
+    c.strokeStyle = C.ink; c.lineWidth = 2; line(c, x0, y, lerp(x0, X(E[cur][0]), 1), y);
+    E.forEach(function (e, k) { var on = k === cur, past = k <= cur; c.fillStyle = on ? C.red : past ? C.ink : C.panel; c.strokeStyle = past ? C.ink : C.rule; c.lineWidth = 1.5; c.beginPath(); c.arc(X(e[0]), y, on ? 7 : 4.5, 0, TAU); c.fill(); c.stroke();
+      if (!narrow && !on) { var up = k % 2 === 0; c.strokeStyle = C.rule; c.lineWidth = 1; line(c, X(e[0]), y + (up ? -8 : 8), X(e[0]), y + (up ? -h * 0.12 : h * 0.2)); txt(c, String(e[0]), X(e[0]), y + (up ? -h * 0.14 : h * 0.24), past ? C.muted : C.rule, 10, "center"); } });
+    var e = E[cur], ex = Math.max(x0 + 90, Math.min(x1 - 90, X(e[0])));
+    c.strokeStyle = C.red; c.lineWidth = 1.5; line(c, X(e[0]), y - 10, X(e[0]), h * 0.27);
+    btxt(c, String(e[0]), ex, h * 0.16, C.red, narrow ? 20 : 26, "center"); btxt(c, e[1], ex, h * 0.24, C.ink, narrow ? 13 : 15, "center");
+    txt(c, (cur + 1) + " / " + E.length, x1, h - 16, C.muted, 11, "right"); txt(c, "박열 (1902~1974) 연표", x0, h - 16, C.muted, 11);
+  };
+
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function colors() { var s = getComputedStyle(document.documentElement), g = function (n) { return s.getPropertyValue(n).trim(); }; return { ink: g("--ink"), red: g("--red"), muted: g("--muted"), rule: g("--rule"), panel: g("--panel"), paper: g("--paper") }; }
   Array.prototype.forEach.call(document.querySelectorAll("canvas.anim"), function (cv) {
