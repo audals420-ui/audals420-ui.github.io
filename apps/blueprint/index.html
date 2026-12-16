@@ -92,6 +92,11 @@ body.embed .back { display: none; }
 .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--red); }
 .tabs .tab-sep { align-self: center; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--muted); padding: 0 8px 0 14px; margin-left: 6px; border-left: 1px solid var(--rule); white-space: nowrap; }
 #compass-frame { display: block; width: 100%; min-height: 70vh; border: 0; background: transparent; }
+.undo { font-size: 13px; color: var(--muted); margin: 0 0 6px; min-height: 0; }
+.undo:empty { display: none; }
+.item.ahead .t { color: var(--ink); }
+.item .pull { color: var(--blue); }
+.next-note { list-style: none; font-size: 13px; color: var(--blue); background: var(--blue-bg); border-radius: 8px; padding: 8px 12px; margin: 4px 0 6px; }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .merge-note { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
 body.embed .tab-sep { display: none; }
@@ -336,7 +341,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       <div>
         <span class="label red">CHUNGKWAK BLUEPRINT</span>
         <h1>충곽 블루프린트</h1>
-        <p>3년 설계도와 이번 주 작업 지시서를 한 화면에서. 마감에서 거꾸로 계산해 언제 시작할지 알려 주고, 전공에 맞춘 3년 과목 · 탐구 로드맵까지 짭니다. 충곽 3년 나침반을 합쳤습니다.</p>
+        <p>3년 설계도와 이번 주 작업 지시서를 한 화면에서. 마감에서 거꾸로 계산해 언제 시작할지 알려 주고, 전공에 맞춘 3년 과목 · 탐구 로드맵까지 짭니다. 과제와 자습 시간은 모든 화면이 함께 씁니다.</p>
       </div>
       <div class="tblock" id="chips"></div>
     </div>
@@ -348,13 +353,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <button role="tab" id="tab-winter" aria-controls="p-winter" aria-selected="false"><span class="n">02</span>겨울방학<span class="season" id="tab-winter-chip"></span></button>
     <button role="tab" id="tab-week" aria-controls="p-week" aria-selected="false"><span class="n">03</span>이번 주 · 병목</button>
     <button role="tab" id="tab-matrix" aria-controls="p-matrix" aria-selected="false"><span class="n">04</span>3×3 매트릭스</button>
-    <button role="tab" id="tab-road" aria-controls="p-road" aria-selected="false"><span class="n">05</span>3년 설계도</button>
+    <button role="tab" id="tab-road" aria-controls="p-road" aria-selected="false" data-ctab="roadmap"><span class="n">05</span>3년 설계도</button>
     <button role="tab" id="tab-tasks" aria-controls="p-tasks" aria-selected="false"><span class="n">06</span>과제 관리</button>
-    <span class="tab-sep" aria-hidden="true">3년 설계</span>
     <button role="tab" id="tab-setup" aria-controls="p-compass" aria-selected="false" data-ctab="setup"><span class="n">07</span>내 정보 · 진단</button>
-    <button role="tab" id="tab-roadmap" aria-controls="p-compass" aria-selected="false" data-ctab="roadmap"><span class="n">08</span>과목 · 탐구 로드맵</button>
-    <button role="tab" id="tab-check" aria-controls="p-compass" aria-selected="false" data-ctab="check"><span class="n">09</span>수준 점검</button>
-    <button role="tab" id="tab-contest" aria-controls="p-compass" aria-selected="false" data-ctab="contest"><span class="n">10</span>외부 대회</button>
+    <button role="tab" id="tab-check" aria-controls="p-compass" aria-selected="false" data-ctab="check"><span class="n">08</span>수준 점검</button>
+    <button role="tab" id="tab-contest" aria-controls="p-compass" aria-selected="false" data-ctab="contest"><span class="n">09</span>외부 대회</button>
   </nav>
 </div>
 
@@ -366,7 +369,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <div id="today-winter"></div>
     <div class="two">
       <div class="card">
-        <div class="card-head"><h2>오늘 할 일</h2><span class="hint" id="today-date"></span></div>
+        <div class="card-head"><h2 id="today-head">오늘 할 일</h2><span class="hint" id="today-date"></span></div>
+        <p class="undo" id="today-undo" aria-live="polite"></p>
         <ul class="list" id="today-list"></ul>
       </div>
       <div class="card">
@@ -448,7 +452,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <div class="card">
       <div class="card-head"><h2>3년 설계도</h2><span class="hint">학기마다 목표를 세워 두면 지금 학기가 강조됩니다 · 파란 칸은 겨울방학</span></div>
       <div class="road" id="road"></div>
-      <p class="hint" style="font-size:13px;color:var(--muted);margin-top:12px">과목별 수행평가 주제와 공부 로드맵 자동 생성은 <a href="../compass/">충곽 3년 나침반</a>에서 할 수 있어요.</p>
+      <p class="hint" style="font-size:13px;color:var(--muted);margin-top:12px">위는 내가 직접 적는 목표, 아래는 전공과 수준에 맞춰 자동으로 짠 과목 · 탐구 로드맵입니다. 로드맵 쪽에 넣은 마감(직접 넣은 것, '로드맵 권장 일정 넣어보기'로 넣은 것)은 앞뒤 넉 달 안의 것이 과제 목록에 자동으로 들어옵니다.</p>
     </div>
   </section>
 
@@ -497,8 +501,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   </section>
   <!-- 07~10 3년 설계: 충곽 3년 나침반에서 온 화면 -->
   <section class="panel" id="p-compass" role="tabpanel" aria-labelledby="tab-setup" hidden>
-    <p class="merge-note">전공과 수준을 넣으면 3년 동안의 과목과 탐구 흐름을 짜 주는 화면입니다. 충곽 3년 나침반에서 옮겨 왔고, 전에 넣어 둔 정보는 그대로 남아 있습니다.</p>
-    <iframe id="compass-frame" title="3년 설계 화면" loading="lazy" scrolling="no"></iframe>
+    <iframe id="compass-frame" title="3년 설계 화면" scrolling="no"></iframe>
   </section>
 </main>
 
@@ -573,6 +576,60 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   }
   S = load();
 
+  /* ---------- 로드맵(나침반) 자료와 하나로 묶기 ----------
+     과제와 자습 시간은 두 저장소에 같은 값으로 둔다. 로드맵 화면에서 바뀌면 pull, 여기서 바뀌면 push. */
+  var CKEY = "cgcompass.v1", cframe = document.getElementById("compass-frame");
+  function cRead() { try { var r = localStorage.getItem(CKEY); var c = r ? JSON.parse(r) : null; return c && Array.isArray(c.tasks) ? c : null; } catch (e) { return null; } }
+  function cWrite(c) {
+    try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) { return; }
+    try { if (cframe.contentWindow && cframe.contentWindow.BP) cframe.contentWindow.BP.reload(); } catch (e) {}
+  }
+  function isDate(s) { return typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s); }
+  function pull() {
+    var c = cRead(); if (!c) return false;
+    var before = JSON.stringify([S.tasks, S.set.weekday, S.set.weekend]);
+    var t0 = today(), lo = addDays(t0, -7), hi = addDays(t0, 120), ids = {}, mine = {}, add = [];
+    c.tasks.forEach(function (x) { ids[x.id] = x; });
+    S.tasks = S.tasks.filter(function (t) { return !t.cid || ids[t.cid]; });          /* 로드맵에서 지운 과제 */
+    S.tasks.forEach(function (t) { if (t.cid) mine[t.cid] = t; });
+    c.tasks.forEach(function (x) {
+      if (!isDate(x.due)) return;
+      var m = mine[x.id], h = Math.max(0.5, +x.hours || 2);
+      if (!m) {   /* 두 곳에 같은 과제를 따로 적어 둔 경우(이름과 마감이 같음)는 하나로 잇는다 */
+        for (var k = 0; k < S.tasks.length; k++) { var o = S.tasks[k]; if (!o.cid && !o.example && o.deadline === x.due && o.title.trim() === String(x.title || "").trim()) { o.cid = x.id; mine[x.id] = o; return; } }
+      }
+      if (m) { m.title = String(x.title || "과제"); m.subject = String(x.course || "기타"); m.deadline = x.due; m.hours = h; m.doneH = Math.min(h, +x.doneH || 0); m.done = !!x.done; }
+      else if (x.due >= lo && x.due <= hi && !(x.done && x.due < t0))
+        add.push({ id: "c_" + x.id, cid: x.id, title: String(x.title || "과제"), subject: String(x.course || "기타"), deadline: x.due, hours: h, imp: x.type === "T" ? 3 : 2, done: !!x.done, doneH: Math.min(h, +x.doneH || 0) });
+    });
+    if (add.length) { S.tasks = S.tasks.filter(function (t) { return !t.example; }).concat(add); S.example = false; }
+    if (c.profile && (S.linked || !c.example)) {
+      if (+c.profile.weekday >= 0) S.set.weekday = +c.profile.weekday;
+      if (+c.profile.weekend >= 0) S.set.weekend = +c.profile.weekend;
+    }
+    return JSON.stringify([S.tasks, S.set.weekday, S.set.weekend]) !== before;
+  }
+  function push() {
+    var c = cRead(); if (!c) return;
+    var before = JSON.stringify([c.tasks, c.profile]), cur = {};
+    S.tasks.forEach(function (t) { if (t.cid) cur[t.cid] = t; });
+    (S.cids || []).forEach(function (id) { if (!cur[id]) c.tasks = c.tasks.filter(function (x) { return x.id !== id; }); });   /* 여기서 지운 과제 */
+    S.tasks.forEach(function (t) {
+      if (t.example) return;
+      var x = null; if (t.cid) for (var i = 0; i < c.tasks.length; i++) if (c.tasks[i].id === t.cid) { x = c.tasks[i]; break; }
+      var dh = Math.min(t.hours, t.doneH || 0);
+      if (x) { x.title = t.title; x.course = t.subject; x.due = t.deadline; x.hours = t.hours; x.doneH = dh; x.done = !!t.done; }
+      else if (!t.cid) { t.cid = "bp_" + t.id; c.tasks.push({ id: t.cid, course: t.subject, title: t.title, type: "X", due: t.deadline, hours: t.hours, doneH: dh, done: !!t.done, src: "blueprint" }); }
+    });
+    if (!c.profile || typeof c.profile !== "object") c.profile = {};
+    c.profile.weekday = +S.set.weekday; c.profile.weekend = +S.set.weekend;
+    S.cids = S.tasks.filter(function (t) { return t.cid; }).map(function (t) { return t.cid; });
+    S.linked = true;
+    if (JSON.stringify([c.tasks, c.profile]) !== before) cWrite(c);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+  pull(); push();
+
   /* ---------- 계산 ---------- */
   function capacity(day) {
     var st = S.set, h = (dow(day) === 0 || dow(day) === 6) ? +st.weekend : +st.weekday;
@@ -588,7 +645,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   // 마감 전날부터 거꾸로 채우는 역산 배분 (나침반)
   function allocate() {
-    var t0 = today(), used = {}, byDay = {}, short = {};
+    var t0 = today(), used = {}, byDay = {}, short = {}, logged = (S.log && +S.log[t0]) || 0;
     var list = S.tasks.filter(function (t) { return !t.done && remain(t) > 0.05; })
       .sort(function (a, b) { return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : b.imp - a.imp; });
     list.forEach(function (t) {
@@ -596,7 +653,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       if (d < t0) d = t0;
       var guard = 0;
       while (left > 0.05 && d >= t0 && guard++ < 400) {
-        var cap = capacity(d) - (used[d] || 0);
+        var cap = capacity(d) - (used[d] || 0) - (d === t0 ? logged : 0);   /* 오늘 이미 한 시간만큼은 다시 채우지 않는다 */
         var take = Math.min(cap, 2.5, left);
         if (take >= 0.3 || (take > 0 && Math.abs(take - left) < 1e-9)) {
           take = r1(take);
@@ -751,7 +808,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     var next = open.slice().sort(function (a, b) { return a.deadline < b.deadline ? -1 : 1; })[0];
     var nextD = next ? diff(next.deadline, t0) : null;
     document.getElementById("today-stats").innerHTML =
-      '<div class="stat"><b>' + r1(todayH) + 'h</b><span>오늘 할 시간 (가용 ' + r1(capacity(t0)) + 'h)</span></div>' +
+      '<div class="stat"><b>' + r1(todayH) + 'h</b><span>오늘 남은 시간 (한 시간 ' + r1((S.log && +S.log[t0]) || 0) + 'h · 가용 ' + r1(capacity(t0)) + 'h)</span></div>' +
       '<div class="stat"><b>' + open.length + '</b><span>남은 과제</span></div>' +
       '<div class="stat' + (shortN ? " alert" : "") + '"><b>' + shortN + '</b><span>지금 시작해도 시간 부족</span></div>' +
       '<div class="stat' + (nextD !== null && nextD <= 1 ? " alert" : "") + '"><b>' + (next ? (nextD <= 0 ? "D-day" : "D-" + nextD) : "—") + '</b><span>' + (next ? esc(next.title) : "다음 마감 없음") + "</span></div>";
@@ -762,12 +819,29 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         ". 자습 시간을 늘리거나 선생님께 마감 조정을 여쭤보세요.</div>"
       : "";
     document.getElementById("today-date").textContent = md(t0) + " (" + DAYS[dow(t0)] + ")";
-    document.getElementById("today-list").innerHTML = slots.length ? slots.map(function (x) {
+    /* 오늘 몫을 다 끝냈으면 기다리지 않고 다음 날 몫을 앞으로 당겨 보여 준다 */
+    var ahead = [];
+    if (!slots.length) {
+      Object.keys(A.byDay).filter(function (d) { return d > t0; }).sort().some(function (d) {
+        A.byDay[d].forEach(function (x) { if (ahead.length < 3) ahead.push({ id: x.id, h: x.h, d: d }); });
+        return ahead.length >= 3;
+      });
+    }
+    var doneToday = (S.log && +S.log[t0]) || 0;
+    function row(x) {
       var t = byId(x.id);
-      return '<li class="item"><input type="checkbox" data-log="' + t.id + '" data-h="' + x.h + '" aria-label="' + esc(t.title) + ' ' + x.h + '시간 했음">' +
-        '<div><div class="t">' + esc(t.title) + '</div><div class="s"><span>' + esc(t.subject) + "</span><span>마감 " + md(t.deadline) + "</span></div></div>" +
+      return '<li class="item' + (x.d ? " ahead" : "") + '"><input type="checkbox" data-log="' + t.id + '" data-h="' + x.h + '" aria-label="' + esc(t.title) + ' ' + x.h + '시간 했음">' +
+        '<div><div class="t">' + esc(t.title) + '</div><div class="s"><span>' + esc(t.subject) + "</span><span>마감 " + md(t.deadline) + "</span>" +
+        (x.d ? '<span class="pull">앞당겨 하기 · 원래 ' + md(x.d) + " (" + DAYS[dow(x.d)] + ")</span>" : "") + "</div></div>" +
         '<div class="r"><span class="mono">' + x.h + "h</span>" + ddayHtml(t) + "</div></li>";
-    }).join("") : '<li class="empty">오늘 배정된 일이 없어요. 우선순위 목록에서 미리 시작해도 좋아요.</li>';
+    }
+    document.getElementById("today-head").textContent = slots.length || !ahead.length ? "오늘 할 일" : "다음 할 일";
+    document.getElementById("today-list").innerHTML =
+      (!slots.length && ahead.length ? '<li class="next-note">' + (doneToday ? "오늘 몫은 끝났어요. " : "오늘 배정된 일은 없어요. ") + "다음 일을 바로 이어서 할 수 있게 앞으로 당겨 왔습니다.</li>" : "") +
+      (slots.length ? slots.map(row).join("") : ahead.length ? ahead.map(row).join("") : '<li class="empty">남은 일이 없어요.</li>');
+    var L = S.last, lt = L && L.d === t0 ? byId(L.id) : null;
+    document.getElementById("today-undo").innerHTML = lt
+      ? "방금 끝냄: <b>" + esc(lt.title) + "</b> " + L.h + 'h <button type="button" class="linkbtn" data-undo="1">되돌리기</button>' : "";
 
     var sorted = selectionSortByMax(open);
     document.getElementById("prio-list").innerHTML = sorted.length ? sorted.slice(0, 8).map(function (t, i) {
@@ -879,11 +953,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     A = allocate();
     renderChips(); renderToday(); renderWinter(); renderWeek(); renderMatrix(); renderRoad(); renderTasks();
   }
-  function commit() { S.example = S.example && S.tasks.every(function (t) { return t.example; }); save(); render(); }
+  function commit() { S.example = S.example && S.tasks.every(function (t) { return t.example; }); push(); save(); render(); }
 
   /* ---------- 탭 ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  var cframe = document.getElementById("compass-frame"), cnow = null;
+  var cnow = null;
+  function ctabEl(t) { return document.getElementById(t === "roadmap" ? "tab-road" : "tab-" + t); }
+  cframe.addEventListener("load", function () { if (cnow) { try { cframe.contentWindow.postMessage({ bp: "show", tab: cnow }, location.origin); } catch (e) {} } });
   function showCompass(ct) {
     if (!cframe.getAttribute("src")) cframe.setAttribute("src", "compass.html#" + ct);
     else if (cnow !== ct) { try { cframe.contentWindow.postMessage({ bp: "show", tab: ct }, location.origin); } catch (e) {} }
@@ -892,9 +968,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   function select(tab, quiet) {
     var panel = tab.getAttribute("aria-controls");
     tabs.forEach(function (b) { var on = b === tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
-    Array.prototype.forEach.call(document.querySelectorAll('main > [role="tabpanel"]'), function (p) { p.hidden = p.id !== panel; });
     var ct = tab.getAttribute("data-ctab");
+    Array.prototype.forEach.call(document.querySelectorAll('main > [role="tabpanel"]'), function (p) { p.hidden = !(p.id === panel || (ct && p.id === "p-compass")); });
     if (ct) { document.getElementById("p-compass").setAttribute("aria-labelledby", tab.id); showCompass(ct); }
+    document.getElementById("p-compass").style.marginTop = tab.id === "tab-road" ? "18px" : "";
     if (!quiet) { try { history.replaceState(null, "", ct ? "#" + ct : tab.id === "tab-winter" ? "#winter" : location.pathname + location.search); } catch (e) {} }
     var bar = tab.parentNode;   /* 고른 탭이 가로 스크롤 밖에 있으면 탭 줄만 옮긴다 */
     if (bar && bar.scrollWidth > bar.clientWidth) { var l = tab.offsetLeft - bar.offsetLeft - 16; if (l < bar.scrollLeft || tab.offsetLeft - bar.offsetLeft + tab.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l); }
@@ -905,7 +982,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     if (e.data.bp === "tab") {
       var t = e.data.tab;
       if (t === "week" || t === "load") { cnow = t; }  /* 나침반의 주간 계획 · 병목 분석은 같은 화면 안에서 그대로 연다 */
-      else if (document.getElementById("tab-" + t) && document.getElementById("p-compass").hidden === false && cnow !== t) { cnow = t; select(document.getElementById("tab-" + t)); window.scrollTo(0, 0); }
+      else if (ctabEl(t) && document.getElementById("p-compass").hidden === false && cnow !== t) { cnow = t; select(ctabEl(t)); window.scrollTo(0, 0); }
+    }
+    if (e.data.bp === "saved") {   /* 로드맵 쪽에서 무언가 바뀜 → 과제와 자습 시간을 가져온다 */
+      if (pull()) { save(); render(); }
+      push();
     }
   });
   tabs.forEach(function (b, i) {
@@ -921,13 +1002,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       cnow = ct;                                   /* select 가 로드맵 화면으로 되돌리지 않게 먼저 표시 */
       if (!cframe.getAttribute("src")) cframe.setAttribute("src", "compass.html#" + ct);
       else { try { cframe.contentWindow.postMessage({ bp: "show", tab: ct }, location.origin); } catch (e) {} }
-      var tab = document.getElementById("tab-roadmap");
+      var tab = document.getElementById("tab-road");
       tabs.forEach(function (x) { var on = x === tab; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
       Array.prototype.forEach.call(document.querySelectorAll('main > [role="tabpanel"]'), function (p) { p.hidden = p.id !== "p-compass"; });
       window.scrollTo(0, 0);
     });
   });
-  select(document.getElementById("tab-" + location.hash.slice(1)) || tabs[0], true);
+  var h0 = location.hash.slice(1), first = h0 === "roadmap" || h0 === "road" ? ctabEl("roadmap") : document.getElementById("tab-" + h0);
+  select(first || tabs[0], true);
+  window.addEventListener("hashchange", function () {
+    var h = location.hash.slice(1), el = h === "roadmap" || h === "road" ? ctabEl("roadmap") : document.getElementById("tab-" + h);
+    if (el && el.getAttribute("aria-selected") !== "true") select(el, true);
+  });
+  if (!document.body.classList.contains("embed") && !cframe.getAttribute("src")) cframe.setAttribute("src", "compass.html#" + (cnow || "roadmap"));
 
   /* ---------- 대화상자 ---------- */
   function ask(msg, ok) {
@@ -969,7 +1056,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     var el = e.target;
     if (el.dataset.wchk) { var wd = wState().done; if (el.checked) wd[el.dataset.wchk] = true; else delete wd[el.dataset.wchk]; save(); render(); return; }
     if (el.dataset.done) { var t = byId(el.dataset.done); t.done = el.checked; commit(); }
-    if (el.dataset.log) { var t2 = byId(el.dataset.log); t2.doneH = r1((t2.doneH || 0) + (+el.dataset.h)); if (t2.doneH >= t2.hours - 0.05) t2.done = true; commit(); }
+    if (el.dataset.log) {
+      var t2 = byId(el.dataset.log), hh = +el.dataset.h, d0 = today();
+      S.last = { id: t2.id, h: hh, d: d0, done: !!t2.done, doneH: t2.doneH || 0 };
+      t2.doneH = r1((t2.doneH || 0) + hh); if (t2.doneH >= t2.hours - 0.05) t2.done = true;
+      if (!S.log || typeof S.log !== "object") S.log = {};
+      Object.keys(S.log).forEach(function (k) { if (k < addDays(d0, -14)) delete S.log[k]; });
+      S.log[d0] = r1((+S.log[d0] || 0) + hh);
+      commit();
+      var nx = document.querySelector("#today-list input[data-log]"); if (nx) nx.focus();   /* 바로 다음 일로 */
+    }
     if (el.id && el.id.indexOf("s-") === 0) {
       S.set.weekday = Math.max(0, +document.getElementById("s-weekday").value || 0);
       S.set.weekend = Math.max(0, +document.getElementById("s-weekend").value || 0);
@@ -982,6 +1078,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   document.addEventListener("click", function (e) {
     var el = e.target.closest("button"); if (!el) return;
     if (el.dataset.wk !== undefined) { wSel = +el.dataset.wk; renderWinter(); var nb = document.querySelector('.wk[data-wk="' + wSel + '"]'); if (nb) nb.focus(); return; }
+    if (el.dataset.undo && S.last) {
+      var u = byId(S.last.id); if (u) { u.doneH = S.last.doneH; u.done = S.last.done; }
+      if (S.log && S.log[S.last.d]) S.log[S.last.d] = Math.max(0, r1(S.log[S.last.d] - S.last.h));
+      S.last = null; commit(); return;
+    }
     if (el.dataset.goto === "winter") { select(document.getElementById("tab-winter")); window.scrollTo(0, 0); return; }
     if (el.dataset.del) { var t = byId(el.dataset.del); ask("'" + t.title + "' 과제를 지울까요?", function () { S.tasks = S.tasks.filter(function (x) { return x.id !== t.id; }); commit(); }); }
     if (el.dataset.edit) {

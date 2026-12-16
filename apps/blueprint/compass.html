@@ -1870,7 +1870,11 @@ buildAll(); render();
 /* ---- 블루프린트와 주고받기: 높이, 지금 화면, 화면 바꾸기 ---- */
 (function(){
   if(window.parent===window){try{location.replace('./#'+(S.tab||'setup'))}catch(e){} return}
-  let lastTab=null,lastH=0;
+  let lastTab=S.tab,lastH=0,noted=false;
+  /* 저장할 때마다 바깥(블루프린트)에 알려서 과제 · 자습 시간을 함께 쓴다 */
+  const save0=save; save=function(){save0(); if(!noted){noted=true;setTimeout(()=>{noted=false;parent.postMessage({bp:'saved'},location.origin)},0)}};
+  window.BP={reload(){const tab=S.tab;S=load();S.tab=tab;buildAll();render()}};
+  save();
   function tell(){const w=document.querySelector('.wrap');const h=Math.ceil((w?w.getBoundingClientRect().height:document.body.scrollHeight)+8);if(h!==lastH){lastH=h;parent.postMessage({bp:'height',h:h},location.origin)}if(S.tab!==lastTab){lastTab=S.tab;parent.postMessage({bp:'tab',tab:S.tab},location.origin)}}
   try{new ResizeObserver(tell).observe(document.body)}catch(e){} setInterval(tell,400); tell();
   function place(){try{const r=frameElement.getBoundingClientRect();const vis=Math.min(r.bottom,parent.innerHeight)-r.top;document.documentElement.style.setProperty('--bp-vis',Math.max(60,vis)+'px')}catch(e){}}
