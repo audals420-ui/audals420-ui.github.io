@@ -116,14 +116,14 @@ def page(title, depth, current, body, desc=None):
 WORKS = [
     dict(no="01", title="충곽 블루프린트", area="ENGINEERING", page="engineering/blueprint/",
          app="apps/blueprint/", year="2026.11",
-         summary="충곽 3년 나침반의 3년 설계도와 수행평가 플래너의 우선순위 정렬을 합친 계획 도구. 마감에서 거꾸로 계산해 오늘 할 일을 정해 줍니다.",
+         summary="충곽 3년 나침반과 수행평가 플래너를 하나로 합친 계획 도구. 전공에 맞춘 3년 과목 · 탐구 로드맵부터 마감에서 거꾸로 계산한 오늘 할 일까지 한곳에서 봅니다.",
          role="개인 프로젝트", tools=["JavaScript", "역산 배분", "선택 정렬", "SVG 차트"],
          status=("doing", "운영 중"), thumb="assets/img/blueprint/today.webp", featured=True),
     dict(no="02", title="충곽 3년 나침반", area="ENGINEERING", page="engineering/compass/",
-         app="apps/compass/", year="2026.10",
-         summary="세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가 · 공부 로드맵과 마감 병목을 보여 주는 웹 도구",
+         app="apps/blueprint/#roadmap", year="2026.10",
+         summary="세부 전공과 현재 수준을 넣으면 3년 동안의 수행평가 · 공부 로드맵과 마감 병목을 보여 주는 웹 도구. 지금은 블루프린트에 합쳐졌습니다.",
          role="개인 프로젝트", tools=["HTML · CSS · JS", "jsdom 테스트", "axe-core"],
-         status=("done", "완료"), thumb="assets/img/compass/01-week.webp", featured=True),
+         status=("done", "블루프린트로 통합"), thumb="assets/img/compass/01-week.webp", featured=False),
     dict(no="03", title="수행평가 플래너", area="ENGINEERING", page="engineering/planner/",
          app=None, year="2026.07",
          summary="3×3 아이젠하워 매트릭스와 최댓값 선택 정렬로 수행평가 우선순위를 정하는 정보 수행평가 프로젝트. 지금은 블루프린트에 합쳐졌습니다.",
@@ -420,7 +420,7 @@ home = f"""  <section class="hero">
       <div class="plan-text">
         <span class="label red">CHUNGKWAK BLUEPRINT</span>
         <h3>충곽 블루프린트</h3>
-        <p class="plan-lede">3년 설계도와 이번 주 작업 지시서를 한 화면에. 충곽 3년 나침반과 수행평가 플래너를 하나로 합쳤습니다.</p>
+        <p class="plan-lede">3년 설계도와 이번 주 작업 지시서를 한 화면에. 충곽 3년 나침반과 수행평가 플래너를 하나로 합쳤고, 전공 맞춤 3년 로드맵도 여기서 엽니다.</p>
         <ol class="plan-list">
           <li><b>3년 설계도</b><span>학기마다 탐구 · 대회 · 공부 · 진로 목표를 세워 둡니다.</span></li>
           <li><b>겨울방학 12주</b><span>12/7부터 2/28까지 과목별 주차 진도를 체크하며 따라갑니다.</span></li>
@@ -615,6 +615,7 @@ COMPASS = {
     "_resources": '<a href="https://github.com/audals420-ui/chungkwak-compass-">GitHub 저장소 ↗</a>',
 }
 
+COMPASS["intro"] = '<div class="banner-note">이 프로그램은 지금 <a href="../blueprint/">충곽 블루프린트</a>에 합쳐져 있습니다. 내 정보 · 진단, 과목 · 탐구 로드맵, 수준 점검, 외부 대회 화면을 블루프린트의 07~10번 탭에서 그대로 쓸 수 있고, 전에 넣어 둔 정보도 남아 있습니다.</div>\n        ' + COMPASS.get("intro", "")
 compass = eng_detail(WORKS[1], '<a class="btn" href="https://github.com/audals420-ui/chungkwak-compass-">GitHub 저장소</a>', COMPASS)
 
 BIMG = "../../assets/img/blueprint/"
@@ -645,7 +646,11 @@ BLUEPRINT = {
             <tr><td>04 3×3 매트릭스</td><td>중요도 3단계 × 긴급도 3단계에 과제 배치</td><td>플래너</td></tr>
             <tr><td>05 3년 설계도</td><td>6학기 목표(탐구 · 대회 · 공부 · 진로) 추가 · 삭제, 겨울방학 칸</td><td>나침반</td></tr>
             <tr><td>06 과제 관리</td><td>추가 · 고치기 · 지우기, 한꺼번에 붙여넣기, 자습 시간 · 시험 기간 설정</td><td>둘 다</td></tr>
-          </tbody>
+          <tr><td>07 내 정보 · 진단</td><td>세부 전공, 키워드, 자습 시간, 현재 수준 진단</td><td>나침반 (화면 그대로)</td></tr>
+            <tr><td>08 과목 · 탐구 로드맵</td><td>6학기 과목별 탐구 스토리라인, 수행평가 예상 일정</td><td>나침반 (화면 그대로)</td></tr>
+            <tr><td>09 수준 점검</td><td>학기별 점검 문항과 보충 계획</td><td>나침반 (화면 그대로)</td></tr>
+            <tr><td>10 외부 대회</td><td>대회 일정과 준비 시기</td><td>나침반 (화면 그대로)</td></tr>
+            </tbody>
         </table></div>""",
     "architecture": """<div class="flow">
           <div><span class="label red">INPUT</span><h3>입력</h3><ul><li>과제: 마감 · 예상 시간 · 중요도</li><li>자습 시간 · 시험 기간</li><li>학기별 목표</li></ul></div>
@@ -956,7 +961,7 @@ for rel, html in files.items():
 (ROOT / "files/.gitkeep").write_text("", encoding="utf-8")
 (ROOT / "apps/compass").mkdir(parents=True, exist_ok=True)
 (ROOT / "apps/planner/index.html").write_text(planner_app, encoding="utf-8")
-urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/compass/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
+urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://audals420-ui.github.io/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://audals420-ui.github.io/sitemap.xml\n", encoding="utf-8")
 print("built", len(files) + 2, "pages")

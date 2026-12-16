@@ -90,6 +90,11 @@ body.embed .back { display: none; }
 .tabs button { background: none; border: 0; padding: 13px 14px 12px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s, background 0.15s; }
 .tabs button:hover { color: var(--ink); background: var(--soft); }
 .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--red); }
+.tabs .tab-sep { align-self: center; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--muted); padding: 0 8px 0 14px; margin-left: 6px; border-left: 1px solid var(--rule); white-space: nowrap; }
+#compass-frame { display: block; width: 100%; min-height: 70vh; border: 0; background: transparent; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.merge-note { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+body.embed .tab-sep { display: none; }
 .tabs .n { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--red); margin-right: 6px; }
 .tabs .season { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--blue); background: var(--blue-bg); border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
 
@@ -331,7 +336,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       <div>
         <span class="label red">CHUNGKWAK BLUEPRINT</span>
         <h1>충곽 블루프린트</h1>
-        <p>3년 설계도와 이번 주 작업 지시서를 한 화면에서. 마감에서 거꾸로 계산해 언제 시작할지 알려 줍니다.</p>
+        <p>3년 설계도와 이번 주 작업 지시서를 한 화면에서. 마감에서 거꾸로 계산해 언제 시작할지 알려 주고, 전공에 맞춘 3년 과목 · 탐구 로드맵까지 짭니다. 충곽 3년 나침반을 합쳤습니다.</p>
       </div>
       <div class="tblock" id="chips"></div>
     </div>
@@ -345,6 +350,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     <button role="tab" id="tab-matrix" aria-controls="p-matrix" aria-selected="false"><span class="n">04</span>3×3 매트릭스</button>
     <button role="tab" id="tab-road" aria-controls="p-road" aria-selected="false"><span class="n">05</span>3년 설계도</button>
     <button role="tab" id="tab-tasks" aria-controls="p-tasks" aria-selected="false"><span class="n">06</span>과제 관리</button>
+    <span class="tab-sep" aria-hidden="true">3년 설계</span>
+    <button role="tab" id="tab-setup" aria-controls="p-compass" aria-selected="false" data-ctab="setup"><span class="n">07</span>내 정보 · 진단</button>
+    <button role="tab" id="tab-roadmap" aria-controls="p-compass" aria-selected="false" data-ctab="roadmap"><span class="n">08</span>과목 · 탐구 로드맵</button>
+    <button role="tab" id="tab-check" aria-controls="p-compass" aria-selected="false" data-ctab="check"><span class="n">09</span>수준 점검</button>
+    <button role="tab" id="tab-contest" aria-controls="p-compass" aria-selected="false" data-ctab="contest"><span class="n">10</span>외부 대회</button>
   </nav>
 </div>
 
@@ -409,6 +419,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   <!-- 03 이번 주 · 병목 -->
   <section class="panel" id="p-week" role="tabpanel" aria-labelledby="tab-week" hidden>
+    <p class="merge-note">과목별 수행평가 마감을 학기 전체로 보고 싶다면 <button type="button" class="linkbtn" data-open-compass="load">로드맵 기준 병목 분석</button>, 로드맵에서 뽑은 주간 계획은 <button type="button" class="linkbtn" data-open-compass="week">로드맵 주간 계획</button>에서 볼 수 있습니다.</p>
     <div class="card">
       <div class="card-head"><h2>오늘부터 7일</h2><span class="hint">마감 전날부터 거꾸로 하루 최대 2.5시간씩 배분</span></div>
       <div class="week" id="week"></div>
@@ -483,6 +494,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
         <p class="msg" id="store-msg" style="margin-top:8px"></p>
       </div>
     </div>
+  </section>
+  <!-- 07~10 3년 설계: 충곽 3년 나침반에서 온 화면 -->
+  <section class="panel" id="p-compass" role="tabpanel" aria-labelledby="tab-setup" hidden>
+    <p class="merge-note">전공과 수준을 넣으면 3년 동안의 과목과 탐구 흐름을 짜 주는 화면입니다. 충곽 3년 나침반에서 옮겨 왔고, 전에 넣어 둔 정보는 그대로 남아 있습니다.</p>
+    <iframe id="compass-frame" title="3년 설계 화면" loading="lazy" scrolling="no"></iframe>
   </section>
 </main>
 
@@ -867,12 +883,31 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   /* ---------- 탭 ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  function select(tab) {
-    tabs.forEach(function (b) {
-      var on = b === tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1;
-      document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
-    });
+  var cframe = document.getElementById("compass-frame"), cnow = null;
+  function showCompass(ct) {
+    if (!cframe.getAttribute("src")) cframe.setAttribute("src", "compass.html#" + ct);
+    else if (cnow !== ct) { try { cframe.contentWindow.postMessage({ bp: "show", tab: ct }, location.origin); } catch (e) {} }
+    cnow = ct;
   }
+  function select(tab, quiet) {
+    var panel = tab.getAttribute("aria-controls");
+    tabs.forEach(function (b) { var on = b === tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+    Array.prototype.forEach.call(document.querySelectorAll('main > [role="tabpanel"]'), function (p) { p.hidden = p.id !== panel; });
+    var ct = tab.getAttribute("data-ctab");
+    if (ct) { document.getElementById("p-compass").setAttribute("aria-labelledby", tab.id); showCompass(ct); }
+    if (!quiet) { try { history.replaceState(null, "", ct ? "#" + ct : tab.id === "tab-winter" ? "#winter" : location.pathname + location.search); } catch (e) {} }
+    var bar = tab.parentNode;   /* 고른 탭이 가로 스크롤 밖에 있으면 탭 줄만 옮긴다 */
+    if (bar && bar.scrollWidth > bar.clientWidth) { var l = tab.offsetLeft - bar.offsetLeft - 16; if (l < bar.scrollLeft || tab.offsetLeft - bar.offsetLeft + tab.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = Math.max(0, l); }
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.bp === "height") cframe.style.height = Math.max(400, e.data.h) + "px";
+    if (e.data.bp === "tab") {
+      var t = e.data.tab;
+      if (t === "week" || t === "load") { cnow = t; }  /* 나침반의 주간 계획 · 병목 분석은 같은 화면 안에서 그대로 연다 */
+      else if (document.getElementById("tab-" + t) && document.getElementById("p-compass").hidden === false && cnow !== t) { cnow = t; select(document.getElementById("tab-" + t)); window.scrollTo(0, 0); }
+    }
+  });
   tabs.forEach(function (b, i) {
     b.addEventListener("click", function () { select(b); });
     b.addEventListener("keydown", function (e) {
@@ -880,7 +915,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       if (n) { var nb = tabs[(i + n + tabs.length) % tabs.length]; select(nb); nb.focus(); }
     });
   });
-  select(location.hash === "#winter" ? document.getElementById("tab-winter") : tabs[0]);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-open-compass]"), function (el) {
+    el.addEventListener("click", function () {
+      var ct = el.getAttribute("data-open-compass");
+      cnow = ct;                                   /* select 가 로드맵 화면으로 되돌리지 않게 먼저 표시 */
+      if (!cframe.getAttribute("src")) cframe.setAttribute("src", "compass.html#" + ct);
+      else { try { cframe.contentWindow.postMessage({ bp: "show", tab: ct }, location.origin); } catch (e) {} }
+      var tab = document.getElementById("tab-roadmap");
+      tabs.forEach(function (x) { var on = x === tab; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
+      Array.prototype.forEach.call(document.querySelectorAll('main > [role="tabpanel"]'), function (p) { p.hidden = p.id !== "p-compass"; });
+      window.scrollTo(0, 0);
+    });
+  });
+  select(document.getElementById("tab-" + location.hash.slice(1)) || tabs[0], true);
 
   /* ---------- 대화상자 ---------- */
   function ask(msg, ok) {
