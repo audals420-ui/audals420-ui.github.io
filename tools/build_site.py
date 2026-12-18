@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from research_data import R, SUBJECTS
+from record_data import RECORD
 
 ROOT = Path(__file__).resolve().parent.parent  # 저장소 루트
 NAME = "박명민"
@@ -27,9 +28,10 @@ ANIMJS = '\n<script src="{pre}assets/anim.js"></script>'
 DVJS = '\n<script src="{pre}assets/dataviz.js"></script>'
 
 NAV = [("about", "#about", "ABOUT"), ("work", "work/", "WORK"),
-       ("research", "research/", "RESEARCH"), ("archive", "archive/", "ARCHIVE"),
-       ("contact", "#contact", "CONTACT")]
+       ("research", "research/", "RESEARCH"), ("record", "record/", "RECORD"),
+       ("archive", "archive/", "ARCHIVE"), ("contact", "#contact", "CONTACT")]
 FOOT = [("research/", "RESEARCH · 탐구 전시"), ("work/", "WORK · 전체 작업"),
+        ("record/", "RECORD · 생기부 정리"),
         ("archive/", "ARCHIVE · 자료실"), ("rules/", "RULES · 게시 원칙"),
         ("#about", "ABOUT · 소개"), ("#contact", "CONTACT · 연락")]
 
@@ -928,6 +930,36 @@ notfound = """  <section class="notfound">
     <p><a class="btn" href="/">홈으로</a> <a class="btn" href="/archive/">자료실</a></p>
   </section>"""
 
+# ===================== 생기부 정리 (학기 · 과목별) =====================
+_by_id = {r["id"]: r for r in R}
+
+
+def record_body():
+    n_all = sum(len(s["ids"]) for t in RECORD for s in t["subjects"])
+    out = [f"""  <section class="page-head">
+    <span class="label red">RECORD</span>
+    <h1>생기부 정리</h1>
+    <p class="lede">학기마다 과목별 세부능력 및 특기사항의 근거가 된 탐구와 제출물 {n_all}건을 모았습니다. 학교생활기록부에 적힌 문구가 아니라, 직접 한 활동을 기준으로 정리했습니다.</p>
+  </section>"""]
+    for t in RECORD:
+        links = "\n      ".join(f'<a href="#r{t["key"]}-{s["key"]}">{s["name"]}<span>{len(s["ids"])}</span></a>' for s in t["subjects"])
+        out.append(f"""  <nav class="subj-nav" aria-label="{t["term"]} 과목">
+      {links}
+  </nav>""")
+        for s in t["subjects"]:
+            sid = f'r{t["key"]}-{s["key"]}'
+            out.append(f"""  <section class="sec subj" id="{sid}" aria-labelledby="h-{sid}">
+    <div class="sec-head"><span class="label">{t["term"]} · {len(s["ids"])}건</span><h2 id="h-{sid}">{s["name"]}</h2></div>
+    <p class="rec-link"><b>교과 연결</b>{s["link"]}</p>
+    <div class="r-list">
+{r_rows("../", [_by_id[i] for i in s["ids"]])}
+    </div>
+  </section>""")
+    return "\n".join(out)
+
+
+record = record_body()
+
 # ===================== 쓰기 =====================
 for old in ["about", "projects"]:
     shutil.rmtree(ROOT / old, ignore_errors=True)
@@ -939,6 +971,7 @@ files = {
     "engineering/planner/index.html": page("수행평가 플래너", 2, "work", planner, desc=WORKS[2]["summary"]),
     "engineering/blueprint/index.html": page("충곽 블루프린트 만든 과정", 2, "work", blueprint, desc=WORKS[0]["summary"]),
     "research/index.html": page("탐구 전시", 1, "research", research, desc=f"{NAME}의 탐구 {len(R)}건을 물리, 화학, 생명과학, 지구과학, 수학, 정보, 공학으로 나눠 정리한 전시"),
+    "record/index.html": page("생기부 정리", 1, "record", record, desc=f"{NAME}의 학기별 · 과목별 탐구와 제출물을 세부능력 및 특기사항의 근거 활동 기준으로 정리한 목록"),
     "archive/index.html": page("자료실", 1, "archive", archive, desc="발표와 수업에서 안내한 자료를 자료 코드로 찾아 내려받는 곳"),
     "rules/index.html": page("게시 원칙", 1, None, rules, desc="이 사이트에 탐구 자료를 올릴 때 지키는 기준: 팀원 동의, 저작권, 개인정보"),
     "404.html": page("페이지 없음", -1, None, notfound),
@@ -961,7 +994,7 @@ for rel, html in files.items():
 (ROOT / "files/.gitkeep").write_text("", encoding="utf-8")
 (ROOT / "apps/compass").mkdir(parents=True, exist_ok=True)
 (ROOT / "apps/planner/index.html").write_text(planner_app, encoding="utf-8")
-urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
+urls = ["", "work/", "research/", "record/", "archive/", "rules/", "apps/blueprint/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://audals420-ui.github.io/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://audals420-ui.github.io/sitemap.xml\n", encoding="utf-8")
 print("built", len(files) + 2, "pages")

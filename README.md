@@ -15,6 +15,7 @@ apps/compass/                  충곽 3년 나침반 앱
 apps/planner/                  → apps/blueprint/로 이동
 research/                      탐구 전시 목록
 research/<id>/                 탐구 전시 페이지 (tools/research_data.py에서 생성)
+record/                        생기부 정리 (학기 · 과목별, tools/record_data.py에서 생성)
 archive/                       자료실 (자료 코드로 찾기)
 t/<코드>/                      자료 짧은 주소 (QR용) → 자료실로 이동
 files/                         자료 파일 보관
@@ -29,6 +30,7 @@ tools/build_site.py            페이지 생성기 (python3 tools/build_site.py)
 ## 추가하는 법
 
 - 탐구 전시: `tools/research_data.py`의 목록에 항목을 하나 추가하고 `python3 tools/build_site.py` 실행 (과목별 목록과 상세 페이지가 함께 생김)
+- 생기부 정리: `tools/record_data.py`에 학기나 과목을 추가하고 탐구 id를 적는다. 제목 · 구분 · 상태는 `research_data.py`의 같은 id에서 가져온다. 생기부에 적힌 문구는 싣지 않는다.
 - 개발 작업: `engineering/compass/`를 복사해 같은 방식으로 추가, 메인과 `work/` 목록에 카드 추가
 - 자료: 파일을 `files/`에 넣고 `archive/` 목록에 한 줄, `t/<코드>/index.html` 이동 페이지 추가
 
