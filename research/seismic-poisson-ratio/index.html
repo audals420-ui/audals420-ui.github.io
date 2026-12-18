@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P파는 왜 S파보다 1.7배 빠를까 · 박명민</title>
+<meta name="description" content="교과서의 '약 1.7배'를 탄성파 속도식에서 직접 유도하고, 같은 식을 지구 내부와 공학 재료 15종에 넣어 지진학과 초음파 비파괴검사가 같은 방법임을 보인 탐구">
+<meta property="og:title" content="P파는 왜 S파보다 1.7배 빠를까 · 박명민">
+<meta property="og:description" content="교과서의 '약 1.7배'를 탄성파 속도식에서 직접 유도하고, 같은 식을 지구 내부와 공학 재료 15종에 넣어 지진학과 초음파 비파괴검사가 같은 방법임을 보인 탐구">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://audals420-ui.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]})"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../../">myeongmin<b>.</b></a>
+    <nav aria-label="주요 메뉴">
+      <a href="../../#about">ABOUT</a>
+      <a href="../../work/">WORK</a>
+      <a href="../../research/" aria-current="page">RESEARCH</a>
+      <a href="../../archive/">ARCHIVE</a>
+      <a href="../../#contact">CONTACT</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="overlay">MENU ＋</button>
+  </div>
+</header>
+<div class="overlay" id="overlay" hidden>
+  <div class="o-top"><a class="logo" href="../../">myeongmin<b>.</b></a><button class="o-close" type="button" aria-label="메뉴 닫기">×</button></div>
+  <span class="label">EXPLORE THE INDEX</span>
+  <ol>
+    <li><a href="../../#about"><span>01</span>ABOUT</a></li>
+    <li><a href="../../work/"><span>02</span>WORK</a></li>
+    <li><a href="../../research/"><span>03</span>RESEARCH</a></li>
+    <li><a href="../../archive/"><span>04</span>ARCHIVE</a></li>
+    <li><a href="../../#contact"><span>05</span>CONTACT</a></li>
+  </ol>
+</div>
+
+<main id="main" class="wrap">
+  <a class="back" href="../#earth">← RESEARCH · 지구과학</a>
+  <section class="page-head">
+    <div class="chips"><span class="label red">지구과학 · 지구시스템과학 질문 노트</span><span class="chip on"><span class="status"><span class="dot done"></span>원고 작성</span></span><span class="chip">2026.11</span><span class="chip">물리</span><span class="chip">공학 · 제작</span></div>
+    <h1>P파는 왜 S파보다 1.7배 빠를까</h1>
+    <p class="lede">교과서의 '약 1.7배'를 탄성파 속도식에서 직접 유도하고, 같은 식을 지구 내부와 공학 재료 15종에 넣어 지진학과 초음파 비파괴검사가 같은 방법임을 보인 탐구</p>
+    <dl class="specs"><div><dt>구분</dt><dd>지구시스템과학 질문 노트</dd></div><div><dt>자료</dt><dd>표준 지구 모델 PREM 81개 깊이</dd></div><div><dt>개념</dt><dd>포아송비 · 완화 시간</dd></div><div><dt>도구</dt><dd>Python (Colab)</dd></div></dl>
+    
+  </section>
+  <div class="detail">
+    <nav class="toc" aria-label="이 페이지 목차">
+      <span class="label">ON THIS PAGE</span>
+      <ol>
+        <li><a href="#question">탐구 질문</a></li>
+        <li><a href="#method">방법</a></li>
+        <li><a href="#results">결과</a></li>
+        <li><a href="#limits">한계와 피드백</a></li>
+        <li><a href="#next">다음 단계</a></li>
+      </ol>
+    </nav>
+    <div>
+      <section class="sec" id="question" aria-labelledby="h-question">
+        <div class="sec-head"><span class="label">01</span><h2 id="h-question">탐구 질문</h2></div>
+        <div class="sec-body prose"><p class="question">P파와 S파의 속도비는 무엇이 결정할까? 맨틀은 흐른다는데 왜 S파가 통과할까? 같은 원리로 공학 재료와 지구 내부를 함께 설명할 수 있을까?</p></div>
+      </section>
+      <section class="sec" id="method" aria-labelledby="h-method">
+        <div class="sec-head"><span class="label">02</span><h2 id="h-method">방법</h2></div>
+        <div class="sec-body prose"><ol class="steps"><li><div>두 속도식 \( V_p = \sqrt{\dfrac{K + \frac{4}{3}\mu}{\rho}} \), \( V_s = \sqrt{\dfrac{\mu}{\rho}} \) 를 나누어 밀도를 없앴다.</div></li><li><div>포아송비 \(\nu\)로 정리하면 \( \dfrac{V_p}{V_s} = \sqrt{\dfrac{2(1-\nu)}{1-2\nu}} \) 이다.</div></li><li><div>맨틀이 변형을 흐름으로 풀어 버리는 데 걸리는 완화 시간 \( \tau = \dfrac{\eta}{\mu} \) 를, PREM의 밀도와 S파 속도로 구한 전단계수 \( \mu = \rho V_s^2 \) 와 맨틀 점성 약 \(10^{21}\) Pa·s로 계산했다.</div></li><li><div>식을 거꾸로 풀어 \( \nu = \dfrac{r^2 - 2}{2r^2 - 2} \) (\(r = V_p/V_s\)) 를 만들고, PREM 수치표의 81개 깊이와 금속 · 유리 · 고분자 15종의 음속 자료에 똑같이 적용했다.</div></li><li><div>반올림 오차, 두 번째 음속 자료, 맨틀 점성을 100배 바꾼 경우로 계산을 다시 확인했다.</div></li></ol></div>
+      </section>
+      <section class="sec" id="results" aria-labelledby="h-results">
+        <div class="sec-head"><span class="label">03</span><h2 id="h-results">결과</h2></div>
+        <div class="sec-body prose"><ul><li>\(\nu = 0.25\)를 넣으면 속도비는 \(\sqrt{3} \approx 1.73\)이다. 교과서의 1.7은 자연 상수가 아니라 포아송비 0.25에 해당하는 대표값이다.</li><li>전단계수 \(\mu = 0\)을 넣으면 \(V_s = 0\)이 된다. S파가 액체를 지나지 못하는 것도 같은 식에서 나온다.</li><li>깊이 80 km에서 맨틀의 완화 시간은 약 470년이다. 지진파의 주기(1~100초)보다 훨씬 길고 대류(수백만 년)보다 훨씬 짧아서, 맨틀은 지진파에는 탄성 고체로, 대류에는 유체로 행동한다.</li><li>지구 내부에 포아송비가 정확히 0.25인 곳은 없었다. 지각과 맨틀은 0.255~0.306, 외핵은 0.5, 고체인 내핵은 0.44였다.</li><li><strong>상부 맨틀(깊이 220 km)과 강철은 포아송비가 0.292로 같았고</strong>, 내핵은 납(0.441)과 같았다. 그러나 P파 속도는 맨틀 8.56 km/s, 강철 5.94 km/s로 달라, 포아송비만으로는 물질을 가려낼 수 없다.</li><li>초음파로 재료의 탄성계수를 재는 표준(ASTM E494)이 같은 식을 쓴다. 지진학은 지구를 대상으로 한 비파괴검사라고 할 수 있다.</li></ul></div>
+      </section>
+      <section class="sec" id="limits" aria-labelledby="h-limits">
+        <div class="sec-head"><span class="label">04</span><h2 id="h-limits">한계와 피드백</h2></div>
+        <div class="sec-body prose"><ul><li>PREM은 지구 전체의 평균 모델이라 지역별 차이를 담지 못한다.</li><li>맨틀 점성은 자릿수만 알려져 있어 완화 시간도 자릿수 수준으로만 믿을 수 있다.</li><li>내핵이 '녹기 직전의 철'이라는 해석은 순수한 철을 계산한 연구 하나에 기대고 있다.</li></ul></div>
+      </section>
+      <section class="sec" id="next" aria-labelledby="h-next">
+        <div class="sec-head"><span class="label">05</span><h2 id="h-next">다음 단계</h2></div>
+        <div class="sec-body prose"><ul><li>맨틀 광물의 고압 · 고온 실험 연구를 찾아, 하부 맨틀에서 포아송비가 커지는 원인이 압력인지 온도인지 가려낸다.</li><li>소리로 내부 상태를 알아내는 탐구와 이어진다. → <a href="../snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></li></ul></div>
+      </section>
+      <nav class="pn" aria-label="같은 과목의 다른 탐구"><a href="../elnino-cheongju-rain/"><span class="label">← 이전</span><b>엘니뇨와 라니냐가 청주에 끼치는 영향</b></a><a class="nx" href="../geology-field-survey/"><span class="label">다음 →</span><b>학교 주변 지질 조사</b></a></nav>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <p class="sign">박명민의 탐구와 제작 기록</p>
+      <p class="copy">© 2026 박명민. 팀 연구 자료의 저작권은 함께 연구한 팀에 있습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="../../research/">RESEARCH · 탐구 전시</a>
+      <a href="../../work/">WORK · 전체 작업</a>
+      <a href="../../archive/">ARCHIVE · 자료실</a>
+      <a href="../../rules/">RULES · 게시 원칙</a>
+      <a href="../../#about">ABOUT · 소개</a>
+      <a href="../../#contact">CONTACT · 연락</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../../assets/site.js"></script>
+</body>
+</html>
