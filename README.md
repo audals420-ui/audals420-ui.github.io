@@ -18,6 +18,7 @@ research/<id>/                 탐구 전시 페이지 (tools/research_data.py�
 archive/                       자료실 (자료 코드로 찾기)
 t/<코드>/                      자료 짧은 주소 (QR용) → 자료실로 이동
 files/                         자료 파일 보관
+progress/                      한 일과 할 일 (tools/progress.py에서 생성, 한 일 목록은 탐구 status에서 자동)
 rules/                         게시 원칙
 404.html                       없는 주소
 assets/style.css, site.js      공통 스타일 · 스크립트

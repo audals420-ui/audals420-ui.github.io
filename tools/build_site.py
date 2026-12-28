@@ -28,9 +28,9 @@ DVJS = '\n<script src="{pre}assets/dataviz.js"></script>'
 
 NAV = [("about", "#about", "ABOUT"), ("work", "work/", "WORK"),
        ("research", "research/", "RESEARCH"), ("archive", "archive/", "ARCHIVE"),
-       ("contact", "#contact", "CONTACT")]
+       ("progress", "progress/", "PROGRESS"), ("contact", "#contact", "CONTACT")]
 FOOT = [("research/", "RESEARCH · 탐구 전시"), ("work/", "WORK · 전체 작업"),
-        ("archive/", "ARCHIVE · 자료실"), ("rules/", "RULES · 게시 원칙"),
+        ("archive/", "ARCHIVE · 자료실"), ("progress/", "PROGRESS · 한 일과 할 일"), ("rules/", "RULES · 게시 원칙"),
         ("#about", "ABOUT · 소개"), ("#contact", "CONTACT · 연락")]
 
 
@@ -392,7 +392,7 @@ home = f"""  <section class="hero">
   </section>
 
   <section class="sec" aria-labelledby="h-career">
-    <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2></div>
+    <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2><a class="more" href="progress/">한 일과 할 일 →</a></div>
     <div class="sec-body timeline">
       <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><a href="research/cansat-reaction-sphere/">이중 구형 캔위성</a> 제작, <a href="research/diy-lidar/">자작 라이다 v0</a>, 새 과학전람회 주제 선정</span></div>
       <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제72회 충북과학전람회 학생부 물리 부문 출품 · <a href="research/snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></span></div>
@@ -928,6 +928,81 @@ notfound = """  <section class="notfound">
     <p><a class="btn" href="/">홈으로</a> <a class="btn" href="/archive/">자료실</a></p>
   </section>"""
 
+# ===================== 한 일과 할 일 (자료는 progress.py) =====================
+import progress as PG
+_byid = {r["id"]: r for r in R}
+_done = [r for r in R if r["status"][0] == "done"]
+_doing = [r for r in R if r["status"][0] == "doing"]
+assert {r["id"] for r in _doing} == {d[0] for d in PG.DOING}, "progress.py의 DOING과 research_data.py의 status가 다름"
+
+
+def pg_txt(t):
+    def link(m):
+        assert m[1] in _byid, m[1]
+        return f'<a href="../research/{m[1]}/">{m[2]}</a>'
+    return re.sub(r"\{r:([^|}]+)\|([^}]+)\}", link, t)
+
+
+def pg_ul(items):
+    return "<ul>" + "".join(f"<li>{pg_txt(x)}</li>" for x in items) + "</ul>"
+
+
+def pg_end(r):
+    """끝난 달. '2026.03~11' → 11, 달을 적지 않았으면 0"""
+    m = re.search(r"(\d{2})$", r["when"][4:])
+    return int(m[1]) if m else 0
+
+
+def pg_done():
+    groups = [("2학기", "9~12월", 9, 12), ("여름", "8월", 8, 8), ("1학기", "3~7월", 3, 7), ("달을 적지 않은 것", "2026년", 0, 0)]
+    out, seen = [], 0
+    for name, span, a, b in groups:
+        rows = sorted((r for r in _done if a <= pg_end(r) <= b), key=lambda r: -pg_end(r))
+        seen += len(rows)
+        if rows:
+            out.append(f'      <div class="pg-term"><h3>{name}</h3><span class="label">{span} · {len(rows)}건</span></div>\n      <ul class="pg-done">' + "".join(
+                f'\n        <li><span class="mono">{r["when"]}</span><a href="../research/{r["id"]}/">{r["title"]}</a><span class="k">{r["kind"]} · {r["status"][1]}</span></li>' for r in rows) + "\n      </ul>")
+    assert seen == len(_done)
+    return "\n".join(out)
+
+
+progress = f"""  <section class="page-head">
+    <span class="label red">PROGRESS</span>
+    <h1>한 일과 할 일</h1>
+    <p class="lede">지금까지 끝낸 탐구 {len(_done)}건과 진행 중인 {len(_doing)}건, 앞으로 할 일을 한 장에 정리했습니다. {PG.ASOF} 기준입니다.</p>
+    <nav class="pg-jump" aria-label="이 페이지 목차"><a href="#now">지금 하는 일</a><a href="#todo">할 일</a><a href="#done">한 일</a></nav>
+  </section>
+
+  <section class="sec" id="now" aria-labelledby="h-now">
+    <div class="sec-head"><h2 id="h-now">지금 하는 일</h2></div>
+    <div class="sec-body pg-now">
+""" + "\n".join(f"""      <article>
+        <h3><a href="../research/{i}/">{_byid[i]["title"]}</a></h3>
+        <span class="status"><span class="dot doing"></span>{_byid[i]["status"][1]}</span>
+        <dl><div><dt>지금까지</dt><dd>{a}</dd></div><div><dt>다음</dt><dd>{b}</dd></div></dl>
+      </article>""" for i, a, b in PG.DOING) + """
+    </div>
+  </section>
+
+  <section class="sec" id="todo" aria-labelledby="h-todo">
+    <div class="sec-head"><h2 id="h-todo">할 일</h2><a class="more" href="../apps/blueprint/#winter">주차별 체크는 블루프린트에서 ↗</a></div>
+    <div class="sec-body timeline pg-todo">
+""" + "\n".join(f'      <div><span class="when">{w}</span><span class="kind">{k}</span><div class="what">{pg_ul(x)}</div></div>' for w, k, x in PG.TODO) + """
+    </div>
+    <h3 class="pg-sub">날짜를 정하지 않은 것</h3>
+    <div class="pg-later">
+""" + "\n".join(f"      <div><h4>{h}</h4>{pg_ul(x)}</div>" for h, x in PG.LATER) + f"""
+    </div>
+  </section>
+
+  <section class="sec" id="done" aria-labelledby="h-done">
+    <div class="sec-head"><h2 id="h-done">한 일</h2><a class="more" href="../research/">과목별로 보기 →</a></div>
+    <div class="sec-body">
+      <p class="pg-note">끝난 달을 기준으로 최근 것부터 놓았습니다. 도구는 <a href="../engineering/blueprint/">충곽 블루프린트</a>를 만들어 <a href="../engineering/compass/">3년 나침반</a>과 <a href="../engineering/planner/">수행평가 플래너</a>를 합쳤습니다.</p>
+{pg_done()}
+    </div>
+  </section>"""
+
 # ===================== 쓰기 =====================
 for old in ["about", "projects"]:
     shutil.rmtree(ROOT / old, ignore_errors=True)
@@ -940,6 +1015,7 @@ files = {
     "engineering/blueprint/index.html": page("충곽 블루프린트 만든 과정", 2, "work", blueprint, desc=WORKS[0]["summary"]),
     "research/index.html": page("탐구 전시", 1, "research", research, desc=f"{NAME}의 탐구 {len(R)}건을 물리, 화학, 생명과학, 지구과학, 수학, 정보, 공학으로 나눠 정리한 전시"),
     "archive/index.html": page("자료실", 1, "archive", archive, desc="발표와 수업에서 안내한 자료를 자료 코드로 찾아 내려받는 곳"),
+    "progress/index.html": page("한 일과 할 일", 1, "progress", progress, desc=f"{NAME}이 끝낸 탐구 {len(_done)}건, 진행 중인 탐구 {len(_doing)}건과 앞으로 할 일"),
     "rules/index.html": page("게시 원칙", 1, None, rules, desc="이 사이트에 탐구 자료를 올릴 때 지키는 기준: 팀원 동의, 저작권, 개인정보"),
     "404.html": page("페이지 없음", -1, None, notfound),
 }
@@ -961,7 +1037,7 @@ for rel, html in files.items():
 (ROOT / "files/.gitkeep").write_text("", encoding="utf-8")
 (ROOT / "apps/compass").mkdir(parents=True, exist_ok=True)
 (ROOT / "apps/planner/index.html").write_text(planner_app, encoding="utf-8")
-urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
+urls = ["", "work/", "research/", "archive/", "progress/", "rules/", "apps/blueprint/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://audals420-ui.github.io/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://audals420-ui.github.io/sitemap.xml\n", encoding="utf-8")
 print("built", len(files) + 2, "pages")
