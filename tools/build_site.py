@@ -20,8 +20,8 @@ FONTS = ('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/p
 
 KATEX = """
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\\\(',right:'\\\\)',display:false},{left:'\\\\[',right:'\\\\]',display:true}]})"></script>"""
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body,{delimiters:[{left:'\\\\(',right:'\\\\)',display:false},{left:'\\\\[',right:'\\\\]',display:true}]})"></script>"""
 
 ANIMJS = '\n<script src="{pre}assets/anim.js"></script>'
 DVJS = '\n<script src="{pre}assets/dataviz.js"></script>'
@@ -106,7 +106,7 @@ def page(title, depth, current, body, desc=None):
   </div>
 </footer>
 
-<script src="{pre}assets/site.js"></script>{ANIMJS.format(pre=pre) if 'class="anim"' in body else ""}{DVJS.format(pre=pre) if 'class="dv"' in body else ""}
+<script src="{pre}assets/site.js"></script>{ANIMJS.format(pre=pre) if 'class="anim"' in body else ""}{DVJS.format(pre=pre) if 'class="dv"' in body else ""}{f'<script src="{pre}assets/progress.js"></script>' if 'id="pg-root"' in body else ""}
 </body>
 </html>
 """
@@ -928,80 +928,85 @@ notfound = """  <section class="notfound">
     <p><a class="btn" href="/">홈으로</a> <a class="btn" href="/archive/">자료실</a></p>
   </section>"""
 
-# ===================== 한 일과 할 일 (자료는 progress.py) =====================
-import progress as PG
+# ===================== 한 일과 할 일 =====================
+# 화면에 보이는 자료는 live 브랜치의 progress.json (주인이 사이트에서 직접 고침, assets/progress.js).
+# 여기서는 그 파일을 못 읽을 때 보일 기본 내용(tools/progress.json)과, status가 'done'인 탐구 목록을 페이지에 넣는다.
+PGD = json.load(open(Path(__file__).resolve().parent / "progress.json", encoding="utf-8"))
 _byid = {r["id"]: r for r in R}
-_done = [r for r in R if r["status"][0] == "done"]
-_doing = [r for r in R if r["status"][0] == "doing"]
-assert {r["id"] for r in _doing} == {d[0] for d in PG.DOING}, "progress.py의 DOING과 research_data.py의 status가 다름"
+_plain = lambda t: _html.unescape(re.sub(r"<[^>]+>", "", t))
+_have = {x.get("id") for x in PGD["done"] + PGD["now"]} | set(PGD["removed"])
+PGD["done"] += [{"when": r["when"], "t": _plain(r["title"]), "id": r["id"], "kind": _plain(f'{r["kind"]} · {r["status"][1]}')}
+                for r in R if r["status"][0] == "done" and r["id"] not in _have]
+_pgbase = json.dumps({"data": PGD, "research": [[r["id"], _plain(r["title"])] for r in R]}, ensure_ascii=False).replace("<", "\\u003c")
+_e = _html.escape
 
 
-def pg_txt(t):
-    def link(m):
-        assert m[1] in _byid, m[1]
-        return f'<a href="../research/{m[1]}/">{m[2]}</a>'
-    return re.sub(r"\{r:([^|}]+)\|([^}]+)\}", link, t)
+def pg_a(x):
+    return f'<a href="../research/{x["id"]}/">{_e(x["t"])}</a>' if x.get("id") in _byid else _e(x["t"])
 
 
 def pg_ul(items):
-    return "<ul>" + "".join(f"<li>{pg_txt(x)}</li>" for x in items) + "</ul>"
+    return "<ul>" + "".join(f"<li>{pg_a(x)}</li>" for x in items) + "</ul>"
 
 
-def pg_end(r):
-    """끝난 달. '2026.03~11' → 11, 달을 적지 않았으면 0"""
-    m = re.search(r"(\d{2})$", r["when"][4:])
-    return int(m[1]) if m else 0
-
-
-def pg_done():
-    groups = [("2학기", "9~12월", 9, 12), ("여름", "8월", 8, 8), ("1학기", "3~7월", 3, 7), ("달을 적지 않은 것", "2026년", 0, 0)]
-    out, seen = [], 0
-    for name, span, a, b in groups:
-        rows = sorted((r for r in _done if a <= pg_end(r) <= b), key=lambda r: -pg_end(r))
-        seen += len(rows)
-        if rows:
-            out.append(f'      <div class="pg-term"><h3>{name}</h3><span class="label">{span} · {len(rows)}건</span></div>\n      <ul class="pg-done">' + "".join(
-                f'\n        <li><span class="mono">{r["when"]}</span><a href="../research/{r["id"]}/">{r["title"]}</a><span class="k">{r["kind"]} · {r["status"][1]}</span></li>' for r in rows) + "\n      </ul>")
-    assert seen == len(_done)
-    return "\n".join(out)
-
-
-progress = f"""  <section class="page-head">
+progress = f"""  <div id="pg-root">
+  <section class="page-head">
     <span class="label red">PROGRESS</span>
     <h1>한 일과 할 일</h1>
-    <p class="lede">지금까지 끝낸 탐구 {len(_done)}건과 진행 중인 {len(_doing)}건, 앞으로 할 일을 한 장에 정리했습니다. {PG.ASOF} 기준입니다.</p>
-    <nav class="pg-jump" aria-label="이 페이지 목차"><a href="#now">지금 하는 일</a><a href="#todo">할 일</a><a href="#done">한 일</a></nav>
+    <p class="lede">지금까지 끝낸 일 <span id="pg-n-done">{len(PGD["done"])}</span>건과 진행 중인 <span id="pg-n-now">{len(PGD["now"])}</span>건, 앞으로 할 일을 한 장에 정리했습니다. <span id="pg-asof">{PGD["updated"]}</span>에 마지막으로 고쳤습니다.</p>
+    <nav class="pg-jump" aria-label="이 페이지 목차"><a href="#now">지금 하는 일</a><a href="#todo">할 일</a><a href="#done">한 일</a><button type="button" id="pg-edit" hidden>수정</button></nav>
   </section>
 
   <section class="sec" id="now" aria-labelledby="h-now">
     <div class="sec-head"><h2 id="h-now">지금 하는 일</h2></div>
-    <div class="sec-body pg-now">
+    <div class="sec-body pg-now" id="pg-now">
 """ + "\n".join(f"""      <article>
-        <h3><a href="../research/{i}/">{_byid[i]["title"]}</a></h3>
-        <span class="status"><span class="dot doing"></span>{_byid[i]["status"][1]}</span>
-        <dl><div><dt>지금까지</dt><dd>{a}</dd></div><div><dt>다음</dt><dd>{b}</dd></div></dl>
-      </article>""" for i, a, b in PG.DOING) + """
+        <h3>{pg_a(x)}</h3>
+        <span class="status"><span class="dot doing"></span>{_e(x["state"])}</span>
+        <dl><div><dt>지금까지</dt><dd>{_e(x["sofar"])}</dd></div><div><dt>다음</dt><dd>{_e(x["next"])}</dd></div></dl>
+      </article>""" for x in PGD["now"]) + """
     </div>
   </section>
 
   <section class="sec" id="todo" aria-labelledby="h-todo">
     <div class="sec-head"><h2 id="h-todo">할 일</h2><a class="more" href="../apps/blueprint/#winter">주차별 체크는 블루프린트에서 ↗</a></div>
-    <div class="sec-body timeline pg-todo">
-""" + "\n".join(f'      <div><span class="when">{w}</span><span class="kind">{k}</span><div class="what">{pg_ul(x)}</div></div>' for w, k, x in PG.TODO) + """
+    <div class="sec-body timeline pg-todo" id="pg-todo">
+""" + "\n".join(f'      <div><span class="when">{_e(g["when"])}</span><span class="kind">{_e(g["kind"])}</span><div class="what">{pg_ul(g["items"])}</div></div>' for g in PGD["todo"]) + """
     </div>
     <h3 class="pg-sub">날짜를 정하지 않은 것</h3>
-    <div class="pg-later">
-""" + "\n".join(f"      <div><h4>{h}</h4>{pg_ul(x)}</div>" for h, x in PG.LATER) + f"""
+    <div class="pg-later" id="pg-later">
+""" + "\n".join(f'      <div><h4>{_e(g["h"])}</h4>{pg_ul(g["items"])}</div>' for g in PGD["later"]) + """
     </div>
   </section>
 
   <section class="sec" id="done" aria-labelledby="h-done">
-    <div class="sec-head"><h2 id="h-done">한 일</h2><a class="more" href="../research/">과목별로 보기 →</a></div>
+    <div class="sec-head"><h2 id="h-done">한 일</h2><a class="more" href="../research/">탐구를 과목별로 보기 →</a></div>
     <div class="sec-body">
       <p class="pg-note">끝난 달을 기준으로 최근 것부터 놓았습니다. 도구는 <a href="../engineering/blueprint/">충곽 블루프린트</a>를 만들어 <a href="../engineering/compass/">3년 나침반</a>과 <a href="../engineering/planner/">수행평가 플래너</a>를 합쳤습니다.</p>
-{pg_done()}
+      <div id="pg-done"><ul class="pg-done">
+""" + "\n".join(f'        <li><span class="mono">{_e(x["when"])}</span><span>{pg_a(x)}</span><span class="k">{_e(x["kind"])}</span></li>' for x in PGD["done"]) + f"""
+      </ul></div>
     </div>
-  </section>"""
+  </section>
+  </div>
+  <div class="pg-bar" id="pg-bar" hidden></div>
+  <dialog class="pg-dlg" id="pg-dlg" aria-labelledby="pg-dlg-h">
+    <form method="dialog" autocomplete="off">
+      <h2 id="pg-dlg-h">수정하려면 GitHub를 연결하세요</h2>
+      <p>이 사이트의 주인만 고칠 수 있습니다. 처음 한 번만 키를 만들어 붙이면 됩니다.</p>
+      <ol>
+        <li><a href="https://github.com/settings/personal-access-tokens/new?name=progress-edit&amp;description=PROGRESS+tab+editing&amp;target_name=audals420-ui&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">GitHub 키 만들기 ↗</a>를 엽니다.</li>
+        <li>Repository access에서 <b>Only select repositories</b>를 고르고 <b>audals420-ui.github.io</b> 하나만 선택합니다.</li>
+        <li>Permissions에 <b>Contents: Read and write</b>가 있는지 보고, Generate token을 누른 뒤 나온 키를 복사합니다.</li>
+      </ol>
+      <label for="pg-key">키 붙여 넣기</label>
+      <input id="pg-key" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      <label class="pg-chk"><input id="pg-keep" type="checkbox"> 이 기기에서 기억하기 (내 기기에서만 켜세요)</label>
+      <p class="pg-msg" id="pg-msg" role="status"></p>
+      <div class="pg-act"><button type="button" class="btn pg-x">닫기</button><button type="submit" class="btn primary">연결하고 수정하기</button></div>
+    </form>
+  </dialog>
+  <script type="application/json" id="pg-base">{_pgbase}</script>"""
 
 # ===================== 쓰기 =====================
 for old in ["about", "projects"]:
@@ -1015,7 +1020,7 @@ files = {
     "engineering/blueprint/index.html": page("충곽 블루프린트 만든 과정", 2, "work", blueprint, desc=WORKS[0]["summary"]),
     "research/index.html": page("탐구 전시", 1, "research", research, desc=f"{NAME}의 탐구 {len(R)}건을 물리, 화학, 생명과학, 지구과학, 수학, 정보, 공학으로 나눠 정리한 전시"),
     "archive/index.html": page("자료실", 1, "archive", archive, desc="발표와 수업에서 안내한 자료를 자료 코드로 찾아 내려받는 곳"),
-    "progress/index.html": page("한 일과 할 일", 1, "progress", progress, desc=f"{NAME}이 끝낸 탐구 {len(_done)}건, 진행 중인 탐구 {len(_doing)}건과 앞으로 할 일"),
+    "progress/index.html": page("한 일과 할 일", 1, "progress", progress, desc=f"{NAME}이 끝낸 일, 지금 하는 일과 앞으로 할 일"),
     "rules/index.html": page("게시 원칙", 1, None, rules, desc="이 사이트에 탐구 자료를 올릴 때 지키는 기준: 팀원 동의, 저작권, 개인정보"),
     "404.html": page("페이지 없음", -1, None, notfound),
 }

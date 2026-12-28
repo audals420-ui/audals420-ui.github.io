@@ -18,7 +18,7 @@ research/<id>/                 탐구 전시 페이지 (tools/research_data.py�
 archive/                       자료실 (자료 코드로 찾기)
 t/<코드>/                      자료 짧은 주소 (QR용) → 자료실로 이동
 files/                         자료 파일 보관
-progress/                      한 일과 할 일 (tools/progress.py에서 생성, 한 일 목록은 탐구 status에서 자동)
+progress/                      한 일과 할 일 (자료는 live 브랜치의 progress.json, 아래 참고)
 rules/                         게시 원칙
 404.html                       없는 주소
 assets/style.css, site.js      공통 스타일 · 스크립트
@@ -26,6 +26,13 @@ tools/build_site.py            페이지 생성기 (python3 tools/build_site.py)
 ```
 
 공통 머리 · 바닥과 작업 목록은 `tools/build_site.py`에서 고친 뒤 다시 실행하면 모든 페이지에 반영됩니다. 앱(`apps/`) 파일은 생성기가 건드리지 않습니다.
+
+## 한 일과 할 일 (PROGRESS)
+
+- 보이는 내용의 원본은 **`live` 브랜치의 `progress.json`** 하나다. 페이지의 "수정" 버튼으로 고치면 `assets/progress.js`가 GitHub API로 이 파일에 저장한다. 고칠 때는 `live`의 최신 파일을 먼저 받아서 고친다. `main`과는 따로라 저장할 때마다 사이트를 다시 배포하지 않는다.
+- `tools/progress.json`은 `live`를 못 읽을 때 보일 기본 내용이다.
+- `research_data.py`에서 status가 `done`인 탐구는 한 일에 저절로 더해진다. 주인이 지운 것은 `removed`에 남아 다시 나오지 않는다.
+- 편집용 키는 브라우저에만 저장된다. 같은 주소의 다른 페이지가 외부 스크립트를 쓸 때는 버전을 고정하고 `integrity`를 붙인다.
 
 ## 추가하는 법
 
