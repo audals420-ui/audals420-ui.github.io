@@ -28,9 +28,9 @@ DVJS = '\n<script src="{pre}assets/dataviz.js"></script>'
 
 NAV = [("about", "#about", "ABOUT"), ("work", "work/", "WORK"),
        ("research", "research/", "RESEARCH"), ("archive", "archive/", "ARCHIVE"),
-       ("progress", "progress/", "PROGRESS"), ("contact", "#contact", "CONTACT")]
+       ("contact", "#contact", "CONTACT")]
 FOOT = [("research/", "RESEARCH · 탐구 전시"), ("work/", "WORK · 전체 작업"),
-        ("archive/", "ARCHIVE · 자료실"), ("progress/", "PROGRESS · 한 일과 할 일"), ("rules/", "RULES · 게시 원칙"),
+        ("archive/", "ARCHIVE · 자료실"), ("rules/", "RULES · 게시 원칙"),
         ("#about", "ABOUT · 소개"), ("#contact", "CONTACT · 연락")]
 
 
@@ -106,7 +106,7 @@ def page(title, depth, current, body, desc=None):
   </div>
 </footer>
 
-<script src="{pre}assets/site.js"></script>{ANIMJS.format(pre=pre) if 'class="anim"' in body else ""}{DVJS.format(pre=pre) if 'class="dv"' in body else ""}{f'<script src="{pre}assets/progress.js"></script>' if 'id="pg-root"' in body else ""}
+<script src="{pre}assets/site.js"></script>{ANIMJS.format(pre=pre) if 'class="anim"' in body else ""}{DVJS.format(pre=pre) if 'class="dv"' in body else ""}
 </body>
 </html>
 """
@@ -392,7 +392,7 @@ home = f"""  <section class="hero">
   </section>
 
   <section class="sec" aria-labelledby="h-career">
-    <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2><a class="more" href="progress/">한 일과 할 일 →</a></div>
+    <div class="sec-head"><span class="label">03 · CAREER &amp; EXPERIENCE</span><h2 id="h-career">경력과 경험</h2></div>
     <div class="sec-body timeline">
       <div><span class="when">NOW</span><span class="kind">지금</span><span class="what"><a href="research/cansat-reaction-sphere/">이중 구형 캔위성</a> 제작, <a href="research/diy-lidar/">자작 라이다 v0</a>, 새 과학전람회 주제 선정</span></div>
       <div><span class="when">2026</span><span class="kind">대회</span><span class="what">제72회 충북과학전람회 학생부 물리 부문 출품 · <a href="research/snack-acoustic-ndt/">봉지과자 음향 비파괴 검사</a></span></div>
@@ -928,86 +928,6 @@ notfound = """  <section class="notfound">
     <p><a class="btn" href="/">홈으로</a> <a class="btn" href="/archive/">자료실</a></p>
   </section>"""
 
-# ===================== 한 일과 할 일 =====================
-# 화면에 보이는 자료는 live 브랜치의 progress.json (주인이 사이트에서 직접 고침, assets/progress.js).
-# 여기서는 그 파일을 못 읽을 때 보일 기본 내용(tools/progress.json)과, status가 'done'인 탐구 목록을 페이지에 넣는다.
-PGD = json.load(open(Path(__file__).resolve().parent / "progress.json", encoding="utf-8"))
-_byid = {r["id"]: r for r in R}
-_plain = lambda t: _html.unescape(re.sub(r"<[^>]+>", "", t))
-_have = {x.get("id") for x in PGD["done"] + PGD["now"]} | set(PGD["removed"])
-PGD["done"] += [{"when": r["when"], "t": _plain(r["title"]), "id": r["id"], "kind": _plain(f'{r["kind"]} · {r["status"][1]}')}
-                for r in R if r["status"][0] == "done" and r["id"] not in _have]
-_pgbase = json.dumps({"data": PGD, "research": [[r["id"], _plain(r["title"])] for r in R]}, ensure_ascii=False).replace("<", "\\u003c")
-_e = _html.escape
-
-
-def pg_a(x):
-    return f'<a href="../research/{x["id"]}/">{_e(x["t"])}</a>' if x.get("id") in _byid else _e(x["t"])
-
-
-def pg_ul(items):
-    return "<ul>" + "".join(f"<li>{pg_a(x)}</li>" for x in items) + "</ul>"
-
-
-progress = f"""  <div id="pg-root">
-  <section class="page-head">
-    <span class="label red">PROGRESS</span>
-    <h1>한 일과 할 일</h1>
-    <p class="lede">지금까지 끝낸 일 <span id="pg-n-done">{len(PGD["done"])}</span>건과 진행 중인 <span id="pg-n-now">{len(PGD["now"])}</span>건, 앞으로 할 일을 한 장에 정리했습니다. <span id="pg-asof">{PGD["updated"]}</span>에 마지막으로 고쳤습니다.</p>
-    <nav class="pg-jump" aria-label="이 페이지 목차"><a href="#now">지금 하는 일</a><a href="#todo">할 일</a><a href="#done">한 일</a><button type="button" id="pg-edit" hidden>수정</button></nav>
-  </section>
-
-  <section class="sec" id="now" aria-labelledby="h-now">
-    <div class="sec-head"><h2 id="h-now">지금 하는 일</h2></div>
-    <div class="sec-body pg-now" id="pg-now">
-""" + "\n".join(f"""      <article>
-        <h3>{pg_a(x)}</h3>
-        <span class="status"><span class="dot doing"></span>{_e(x["state"])}</span>
-        <dl><div><dt>지금까지</dt><dd>{_e(x["sofar"])}</dd></div><div><dt>다음</dt><dd>{_e(x["next"])}</dd></div></dl>
-      </article>""" for x in PGD["now"]) + """
-    </div>
-  </section>
-
-  <section class="sec" id="todo" aria-labelledby="h-todo">
-    <div class="sec-head"><h2 id="h-todo">할 일</h2><a class="more" href="../apps/blueprint/#winter">주차별 체크는 블루프린트에서 ↗</a></div>
-    <div class="sec-body timeline pg-todo" id="pg-todo">
-""" + "\n".join(f'      <div><span class="when">{_e(g["when"])}</span><span class="kind">{_e(g["kind"])}</span><div class="what">{pg_ul(g["items"])}</div></div>' for g in PGD["todo"]) + """
-    </div>
-    <h3 class="pg-sub">날짜를 정하지 않은 것</h3>
-    <div class="pg-later" id="pg-later">
-""" + "\n".join(f'      <div><h4>{_e(g["h"])}</h4>{pg_ul(g["items"])}</div>' for g in PGD["later"]) + """
-    </div>
-  </section>
-
-  <section class="sec" id="done" aria-labelledby="h-done">
-    <div class="sec-head"><h2 id="h-done">한 일</h2><a class="more" href="../research/">탐구를 과목별로 보기 →</a></div>
-    <div class="sec-body">
-      <p class="pg-note">끝난 달을 기준으로 최근 것부터 놓았습니다. 도구는 <a href="../engineering/blueprint/">충곽 블루프린트</a>를 만들어 <a href="../engineering/compass/">3년 나침반</a>과 <a href="../engineering/planner/">수행평가 플래너</a>를 합쳤습니다.</p>
-      <div id="pg-done"><ul class="pg-done">
-""" + "\n".join(f'        <li><span class="mono">{_e(x["when"])}</span><span>{pg_a(x)}</span><span class="k">{_e(x["kind"])}</span></li>' for x in PGD["done"]) + f"""
-      </ul></div>
-    </div>
-  </section>
-  </div>
-  <div class="pg-bar" id="pg-bar" hidden></div>
-  <dialog class="pg-dlg" id="pg-dlg" aria-labelledby="pg-dlg-h">
-    <form method="dialog" autocomplete="off">
-      <h2 id="pg-dlg-h">수정하려면 GitHub를 연결하세요</h2>
-      <p>이 사이트의 주인만 고칠 수 있습니다. 처음 한 번만 키를 만들어 붙이면 됩니다.</p>
-      <ol>
-        <li><a href="https://github.com/settings/personal-access-tokens/new?name=progress-edit&amp;description=PROGRESS+tab+editing&amp;target_name=audals420-ui&amp;expires_in=90&amp;contents=write" target="_blank" rel="noopener">GitHub 키 만들기 ↗</a>를 엽니다.</li>
-        <li>Repository access에서 <b>Only select repositories</b>를 고르고 <b>audals420-ui.github.io</b> 하나만 선택합니다.</li>
-        <li>Permissions에 <b>Contents: Read and write</b>가 있는지 보고, Generate token을 누른 뒤 나온 키를 복사합니다.</li>
-      </ol>
-      <label for="pg-key">키 붙여 넣기</label>
-      <input id="pg-key" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-      <label class="pg-chk"><input id="pg-keep" type="checkbox"> 이 기기에서 기억하기 (내 기기에서만 켜세요)</label>
-      <p class="pg-msg" id="pg-msg" role="status"></p>
-      <div class="pg-act"><button type="button" class="btn pg-x">닫기</button><button type="submit" class="btn primary">연결하고 수정하기</button></div>
-    </form>
-  </dialog>
-  <script type="application/json" id="pg-base">{_pgbase}</script>"""
-
 # ===================== 쓰기 =====================
 for old in ["about", "projects"]:
     shutil.rmtree(ROOT / old, ignore_errors=True)
@@ -1020,7 +940,6 @@ files = {
     "engineering/blueprint/index.html": page("충곽 블루프린트 만든 과정", 2, "work", blueprint, desc=WORKS[0]["summary"]),
     "research/index.html": page("탐구 전시", 1, "research", research, desc=f"{NAME}의 탐구 {len(R)}건을 물리, 화학, 생명과학, 지구과학, 수학, 정보, 공학으로 나눠 정리한 전시"),
     "archive/index.html": page("자료실", 1, "archive", archive, desc="발표와 수업에서 안내한 자료를 자료 코드로 찾아 내려받는 곳"),
-    "progress/index.html": page("한 일과 할 일", 1, "progress", progress, desc=f"{NAME}이 끝낸 일, 지금 하는 일과 앞으로 할 일"),
     "rules/index.html": page("게시 원칙", 1, None, rules, desc="이 사이트에 탐구 자료를 올릴 때 지키는 기준: 팀원 동의, 저작권, 개인정보"),
     "404.html": page("페이지 없음", -1, None, notfound),
 }
@@ -1042,7 +961,7 @@ for rel, html in files.items():
 (ROOT / "files/.gitkeep").write_text("", encoding="utf-8")
 (ROOT / "apps/compass").mkdir(parents=True, exist_ok=True)
 (ROOT / "apps/planner/index.html").write_text(planner_app, encoding="utf-8")
-urls = ["", "work/", "research/", "archive/", "progress/", "rules/", "apps/blueprint/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
+urls = ["", "work/", "research/", "archive/", "rules/", "apps/blueprint/", "apps/stairs-sim/", "apps/elbow-impact/"] + [k[:-10] for k in files if k.count("/") == 2]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>https://audals420-ui.github.io/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://audals420-ui.github.io/sitemap.xml\n", encoding="utf-8")
 print("built", len(files) + 2, "pages")
